@@ -97,3 +97,17 @@
 - Added after Study N, to test the step-size confound. Pilots 8300–8303 (four arms) and 8304–8307 (four arms plus an isotropic-noise arm) were run and looked at before the protocol was written. The iso1 arm was added before pilot 2.
 - `src/noise.py` gained `mag_from`, `iso` and cumulative-update logging. Study N arms reproduce bit-for-bit (checked on C2, seed 8100, 200 steps; all logs equal).
 - An external review of the revised manuscript was received during this study. It motivated the iso1 arm and the cumulative-update logging. Its other requests are handled as exploratory analyses and are logged separately.
+
+## 2026-12-20T20:12Z — Exploratory analyses responding to an external review (no protocol)
+Logged before any of their results were seen. None of these is confirmatory.
+- Geometry ceiling: `analysis/review/flmax.py`, `run_flmax.py`, applied to existing Study 2 and Study W weights.
+- Procrustes decomposition of the Study I alignment change: `analysis/review/procrustes_decomp.py`. Its aggregate was printed during development; it is reported as is.
+- Orbit-tangent mechanism runs: `src/mechanism.py`, `scripts/run_mechanism.py`, seeds 9300–9307.
+- Common-schedule phase diagram and ratio sweep: `src/phase.py`, `scripts/run_phase.py`, seeds 9400–9407 and 9500–9507.
+- The Schmidt (2026) citation could not be verified (arxiv.org search; the venue listing was seen only in a search snippet). It is removed from the manuscript.
+
+## 2026-12-20T20:28Z — Protocol v3.1 final results
+- All 32 final seeds ran (8310–8341). No exclusions and no non-finite runs. Compute: about 1.2 CPU-h of wall time across 4 workers, run alongside other jobs; under the 1.5 CPU-h cap.
+- Verdicts under the pre-written rule:
+  - R_C1: update size accounts for the effect within the SESOI. R is −0.019 [−0.030, −0.007], so at matched size noise slightly *lowers* alignment.
+  - R_C2: noise effect beyond update size, but below the SESOI. R is +0.049 [+0.007, +0.090]; Holm p = 0.029.

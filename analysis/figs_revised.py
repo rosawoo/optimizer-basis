@@ -142,8 +142,16 @@ def fig_opening():
     ax.set_title(f'(c) outputs agree\nmax diff {np.abs(y0 - y1).max():.0e}', loc='left')
     ax.set_xlabel('$\\hat x$ from W*'); ax.set_ylabel('$\\hat x$ from QW*')
     ax.set_xticks([0, 1]); ax.set_yticks([0, 1])
-    ax = fig.add_subplot(gs[3]); heat(ax, W1T[:, order_features(W1T)], f'(d) (b) after 12k Adam steps\n$\\tilde A$={at_exact(W1T):+.2f}', vmax=v)
-    ax.set_xlabel('40 features (re-sorted)')
+    # (d): same feature order as (a), (b); neurons reordered for display by the mean position of the
+    # features they dominate (a relabelling of rows, which does not change any localization score)
+    b1T = Z['b'][-1, k1].astype(float)
+    y1T = np.maximum(W1T.T @ W1T @ x + b1T, 0)
+    D = W1T[:, o]
+    dom = np.argmax(D ** 2, 0)
+    pos = np.array([np.mean(np.where(dom == j)[0]) if (dom == j).any() else 1e9 for j in range(D.shape[0])])
+    ax = fig.add_subplot(gs[3]); heat(ax, D[np.argsort(pos)],
+        f'(d) (b) after 12k Adam steps\n$\\tilde A$={at_exact(W1T):+.2f}; outputs moved {np.linalg.norm(y1T - y1) / np.linalg.norm(y1):.0%}', vmax=v)
+    ax.set_xlabel('40 features (order of a, b)')
     fig.savefig(f'{OUT}/fig_opening.pdf'); fig.savefig(f'{OUT}/fig_opening.png', dpi=200)
     print('opening seed', seed)
 

@@ -60,3 +60,27 @@ def test_noise_isotropic_arm_matches_perturbation_size():
     logs, W, b = run_noise(cfg, slots, N=128, Bm=32, T=1, log_every=1, n_test=256)
     assert abs(logs[0][-1]['noise_rms'] - logs[1][-1]['noise_rms']) < 1e-6  # same perturbation norm at step 1
     assert not torch.allclose(W[0], W[1])
+
+
+def test_orbit_split_recovers_rotation_and_telescopes():
+    from src.mechanism import orbit_split, run_mech
+    g = torch.Generator().manual_seed(0)
+    W = torch.randn(3, 6, 15, generator=g, dtype=torch.float64)
+    A = torch.randn(3, 6, 6, generator=g, dtype=torch.float64)
+    Om_true = 1e-3 * (A - A.transpose(1, 2))
+    G = torch.randn(3, 15, 15, generator=g, dtype=torch.float64)
+    N = G + G.transpose(1, 2)  # W N with N symmetric is orthogonal to the orbit (like an invariant gradient)
+    for dW, exp_rot in [(Om_true @ W, True), (1e-3 * W @ N, False)]:
+        Om = orbit_split(W, dW)
+        if exp_rot:
+            assert torch.allclose(Om, Om_true, atol=1e-10)
+        else:
+            assert Om.abs().max() < 1e-12
+    cfg = _cfg()
+    slots = [dict(seed=1, opt='adam', lr=0.01), dict(seed=1, opt='sgd', lr=0.1)]
+    logs, W, b = run_mech(cfg, slots, T=30, log_every=30)
+    from src.tms import fl_stat
+    FL, _ = fl_stat(W.double())
+    for k in range(2):
+        L = logs[k][-1]
+        assert abs(L['cum_rot'] + L['cum_geom'] - (float(FL[k]) - logs[k][0]['FL'])) < 1e-8

@@ -1,0 +1,114 @@
+{
+ "I_C1": {
+  "n": 16,
+  "mean": 0.033700177871311986,
+  "n_positive": 16,
+  "t_one_sided": 2.4580787520796568e-11,
+  "signflip_exact_one_sided": 1.52587890625e-05,
+  "wilcoxon_exact_one_sided": 1.52587890625e-05,
+  "min_attainable_signflip": 1.52587890625e-05
+ },
+ "I_C2": {
+  "n": 16,
+  "mean": 0.28838885189186336,
+  "n_positive": 16,
+  "t_one_sided": 6.853968794495022e-19,
+  "signflip_exact_one_sided": 1.52587890625e-05,
+  "wilcoxon_exact_one_sided": 1.52587890625e-05,
+  "min_attainable_signflip": 1.52587890625e-05
+ },
+ "N_C1": {
+  "n": 16,
+  "mean": 0.12869947971479676,
+  "n_positive": 16,
+  "t_one_sided": 4.7594926966033684e-11,
+  "signflip_exact_one_sided": 1.52587890625e-05,
+  "wilcoxon_exact_one_sided": 1.52587890625e-05,
+  "min_attainable_signflip": 1.52587890625e-05
+ },
+ "N_C2": {
+  "n": 16,
+  "mean": 0.376873340842515,
+  "n_positive": 16,
+  "t_one_sided": 9.184122329764049e-11,
+  "signflip_exact_one_sided": 1.52587890625e-05,
+  "wilcoxon_exact_one_sided": 1.52587890625e-05,
+  "min_attainable_signflip": 1.52587890625e-05
+ },
+ "P1_contrast_seed_paired_retained": {
+  "point": 0.518989025918927,
+  "ci95": [
+   0.5091313599315399,
+   0.529208045199319
+  ],
+  "n_boot": 4833
+ },
+ "P1_contrast_seed_paired_all": {
+  "point": 0.5096437443590925,
+  "ci95": [
+   0.5013052549935273,
+   0.5187262209328284
+  ],
+  "n_boot": 5000
+ },
+ "corr_At_Ns": {
+  "pooled_all": {
+   "n": 720,
+   "pearson": 0.9945132923442326,
+   "spearman": 0.9737938344788474,
+   "runs": "all 720 Study 2 L-TMS runs with finite weights: 648 Adam grid (B=512), 12 Adam B=2048 fresh, 12 Adam B=2048 fixed batch, 36 rotated-frame Adam, 12 SGD-m"
+  },
+  "adam_grid": {
+   "n": 648,
+   "pearson": 0.9946975632077073
+  },
+  "within_config": {
+   "C1": {
+    "n": 108,
+    "pearson": 0.9568741557074493,
+    "spearman": 0.9680756809282918
+   },
+   "C2": {
+    "n": 108,
+    "pearson": 0.996593692431802,
+    "spearman": 0.9914639839187555
+   },
+   "C3": {
+    "n": 108,
+    "pearson": 0.9866779379522607,
+    "spearman": 0.9863766707631922
+   },
+   "C4": {
+    "n": 108,
+    "pearson": 0.9677314879519123,
+    "spearman": 0.9604256575876228
+   },
+   "C5": {
+    "n": 108,
+    "pearson": 0.9737680081330796,
+    "spearman": 0.9543189764402145
+   },
+   "C6": {
+    "n": 108,
+    "pearson": 0.9997772929981714,
+    "spearman": 0.9863766707631922
+   }
+  }
+ },
+ "pair_orthogonality_high_cell": {
+  "C2": {
+   "runs": 12,
+   "pairs_mean": 18.333333333333332,
+   "mean_abs_cos_between_pair_directions": 0.0043822418931391,
+   "max_abs_cos_median_over_runs": 0.032930610123746845,
+   "max_abs_cos_max_over_runs": 0.03966318270168901
+  },
+  "C6": {
+   "runs": 12,
+   "pairs_mean": 20.0,
+   "mean_abs_cos_between_pair_directions": 0.004809426852983957,
+   "max_abs_cos_median_over_runs": 0.01910834011421959,
+   "max_abs_cos_max_over_runs": 0.02303655944334993
+  }
+ }
+}
