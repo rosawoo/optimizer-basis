@@ -12,6 +12,16 @@ where g_full is the exact gradient of the empirical objective (mean loss over X_
 the gradient of the same per-sample loss averaged over the sampled minibatch. lam may switch at
 step `switch` (lam_pre before, lam_post from switch+1 on); this gives branches from a common
 checkpoint. Arm 'online' uses fresh samples from the data distribution (infinite data, lam = 1).
+
+Update-size matching (protocol v3.1): a slot with key `mag_from` = <arm name> takes, at every step
+and for each parameter tensor separately, its own Adam step direction rescaled to the Frobenius norm
+of the step that the named arm of the same seed takes at that step. Moments are unaffected; only
+the applied update is rescaled. Without `mag_from` nothing changes.
+
+Isotropic noise (protocol v3.1): a slot with `iso: True` replaces the minibatch perturbation
+lam * (g_batch - g_full) by a Gaussian direction with the same Frobenius norm, per parameter tensor
+and per step (Generator(seed + 777_777)). It keeps the size of the perturbation and discards its
+data-dependent structure.
 """
 import math
 import torch
@@ -63,9 +73,16 @@ def run_noise(cfg, slots, N=2048, Bm=512, T=6000, log_every=250, test_seed=42424
     lam_pre = torch.tensor([float(s['lam_pre']) for s in slots])
     lam_post = torch.tensor([float(s['lam_post']) for s in slots])
     switch = torch.tensor([int(s.get('switch', T)) for s in slots])
+    names = [(s['seed'], s.get('arm')) for s in slots]
+    don = torch.tensor([names.index((s['seed'], s['mag_from'])) if s.get('mag_from') else -1 for s in slots])
+    matched = don >= 0
+    iso = torch.tensor([bool(s.get('iso', False)) for s in slots])
+    iso_gens = {k: torch.Generator().manual_seed(int(s['seed']) + 777_777) for k, s in enumerate(slots) if s.get('iso')}
+    assert not matched[don[matched]].any(), 'a magnitude donor must not itself be matched'
     ng = torch.Generator().manual_seed(null_seed)
     logs = [[] for _ in range(K)]
-    acc = dict(noise=torch.zeros(K), gfull=torch.zeros(K), upd=torch.zeros(K), cnt=0)
+    acc = dict(noise=torch.zeros(K), gfull=torch.zeros(K), upd=torch.zeros(K), updsq=torch.zeros(K), cnt=0)
+    cum = dict(D=torch.zeros(K), V=torch.zeros(K))
     b1, b2, eps = 0.9, 0.999, 1e-8
     for t in range(1, T + 1):
         # sampled minibatch indices per seed (shared across that seed's slots)
@@ -86,16 +103,29 @@ def run_noise(cfg, slots, N=2048, Bm=512, T=6000, log_every=250, test_seed=42424
             dW = None
             for i, p in enumerate(P):
                 sh = (-1,) + (1,) * (p.dim() - 1)
-                g = torch.where(online.view(sh), gb[i], gf[i] + lam.view(sh) * (gb[i] - gf[i]))
+                pert = lam.view(sh) * (gb[i] - gf[i])
+                if iso.any():
+                    pert = pert.clone()
+                    for k, gk in iso_gens.items():
+                        z = torch.randn(p.shape[1:], generator=gk)
+                        pert[k] = z * (pert[k].norm() / z.norm().clamp_min(1e-30))
+                g = torch.where(online.view(sh), gb[i], gf[i] + pert)
                 mom[i].mul_(b1).add_(g, alpha=1 - b1)
                 vel[i].mul_(b2).addcmul_(g, g, value=1 - b2)
                 step = lr.view(sh) * fac * (mom[i] / (1 - b1 ** t)) / ((vel[i] / (1 - b2 ** t)).sqrt() + eps)
+                if matched.any():
+                    nrm = step.flatten(1).norm(dim=1)
+                    scale = torch.where(matched, nrm[don.clamp_min(0)] / nrm.clamp_min(1e-30), torch.ones_like(nrm))
+                    step = step * scale.view(sh)
                 p.sub_(step)
                 if i == 0:
-                    dW = step
-            acc['noise'] += (lam * (gb[0] - gf[0]).flatten(1).norm(dim=1)) ** 2
+                    dW, pW = step, pert
+            acc['noise'] += pW.flatten(1).norm(dim=1) ** 2  # applied perturbation (= lam*(g_b-g_f) unless iso)
             acc['gfull'] += gf[0].flatten(1).norm(dim=1) ** 2
-            acc['upd'] += dW.flatten(1).norm(dim=1)
+            un = dW.flatten(1).norm(dim=1)
+            acc['upd'] += un
+            cum['D'] += un
+            cum['V'] += un ** 2
             acc['cnt'] += 1
         if t % log_every == 0 or t == T:
             with torch.no_grad():
@@ -105,7 +135,9 @@ def run_noise(cfg, slots, N=2048, Bm=512, T=6000, log_every=250, test_seed=42424
                 m['noise_rms'] = (acc['noise'] / acc['cnt']).sqrt()
                 m['gfull_rms'] = (acc['gfull'] / acc['cnt']).sqrt()
                 m['upd_mean'] = acc['upd'] / acc['cnt']
-                acc = dict(noise=torch.zeros(K), gfull=torch.zeros(K), upd=torch.zeros(K), cnt=0)
+                m['cum_D'] = cum['D'].clone()  # sum_t ||dW_t||_F
+                m['cum_V'] = cum['V'].clone()  # sum_t ||dW_t||_F^2
+                acc = dict(noise=torch.zeros(K), gfull=torch.zeros(K), upd=torch.zeros(K), updsq=torch.zeros(K), cnt=0)
                 for k in range(K):
                     logs[k].append(dict(t=t, **{kk: float(v[k]) for kk, v in m.items()}))
     return logs, W.detach(), b.detach()

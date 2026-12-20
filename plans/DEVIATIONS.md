@@ -92,3 +92,8 @@
   steps than the λ=1 arm. Not part of the protocol's primary family. Reported as exploratory.
 - Study N/I/W outcomes: all runs finished, no run had a non-finite test loss, so nothing was
   excluded. Study W used less compute than estimated, so the cap rule was not triggered.
+
+## 2026-12-20T20:05Z — Protocol v3.1 (update-size-matched noise study)
+- Added after Study N, to test the step-size confound. Pilots 8300–8303 (four arms) and 8304–8307 (four arms plus an isotropic-noise arm) were run and looked at before the protocol was written. The iso1 arm was added before pilot 2.
+- `src/noise.py` gained `mag_from`, `iso` and cumulative-update logging. Study N arms reproduce bit-for-bit (checked on C2, seed 8100, 200 steps; all logs equal).
+- An external review of the revised manuscript was received during this study. It motivated the iso1 arm and the cumulative-update logging. Its other requests are handled as exploratory analyses and are logged separately.

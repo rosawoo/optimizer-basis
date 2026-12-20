@@ -36,3 +36,27 @@ def test_noise_duplicate_arms_agree_and_lambda_changes_trajectory():
     logs, W, b = run_noise(cfg, slots, N=128, Bm=32, T=20, log_every=10, n_test=256)
     assert torch.allclose(W[0], W[1])  # duplicate arms agree exactly
     assert not torch.allclose(W[0], W[2])  # noise changes the trajectory
+
+
+def test_noise_update_size_matching():
+    cfg = _cfg()
+    base = dict(seed=5, lr=0.01, switch=10**9, online=False)
+    slots = [dict(base, lam_pre=0.0, lam_post=0.0, arm='lam0'),
+             dict(base, lam_pre=1.0, lam_post=1.0, arm='lam1'),
+             dict(base, lam_pre=0.0, lam_post=0.0, arm='lam0_mag1', mag_from='lam1'),
+             dict(base, lam_pre=1.0, lam_post=1.0, arm='lam1_mag1', mag_from='lam1')]
+    logs, W, b = run_noise(cfg, slots, N=128, Bm=32, T=20, log_every=20, n_test=256)
+    # matching an arm to itself changes nothing
+    assert torch.allclose(W[1], W[3], atol=1e-6)
+    # the matched arm takes steps of the donor's size
+    assert abs(logs[2][-1]['upd_mean'] - logs[1][-1]['upd_mean']) < 1e-6 * max(1.0, logs[1][-1]['upd_mean'])
+    assert abs(logs[0][-1]['upd_mean'] - logs[1][-1]['upd_mean']) > 1e-6
+
+
+def test_noise_isotropic_arm_matches_perturbation_size():
+    cfg = _cfg()
+    base = dict(seed=5, lr=0.01, switch=10**9, online=False, lam_pre=1.0, lam_post=1.0)
+    slots = [dict(base, arm='lam1'), dict(base, arm='iso1', iso=True)]
+    logs, W, b = run_noise(cfg, slots, N=128, Bm=32, T=1, log_every=1, n_test=256)
+    assert abs(logs[0][-1]['noise_rms'] - logs[1][-1]['noise_rms']) < 1e-6  # same perturbation norm at step 1
+    assert not torch.allclose(W[0], W[1])

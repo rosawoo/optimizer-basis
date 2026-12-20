@@ -1,0 +1,5 @@
+done results/noise_matched_pilot/C1__s8302.jsonl 69s
+done results/noise_matched_pilot/C1__s8300.jsonl 70s
+done results/noise_matched_pilot/C2__s8300.jsonl 80s
+done results/noise_matched_pilot/C2__s8302.jsonl 82s
+MATCHED DONE pilot
