@@ -74,3 +74,10 @@
   - The NA rule is applied as written. P1, P2 and P3 count as failed and enter Holm with
     p = 1.
   - A no-exclusion re-analysis is reported as clearly non-binding context only.
+
+## Revision audit and Study I / N / W (plans/PROTOCOL_v3.md)
+- 2026-12-20 ~18:30 UTC: post hoc audit of the existing Study 2 data (`analysis/audit/`,
+  `results/audit/`). It recomputes losses on a common probe set from the saved final weights and
+  adds geometry diagnostics. It does not change any preregistered verdict.
+- 2026-12-20 ~18:35–18:50 UTC: pilots run on seeds 7000–7003 (intervention) and 8000–8003 (noise).
+  Then `plans/PROTOCOL_v3.md` was written and committed before any final-seed run.

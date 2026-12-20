@@ -1,0 +1,5 @@
+done results/noise_pilot/C1__s8002.jsonl 205s
+done results/noise_pilot/C1__s8000.jsonl 209s
+done results/noise_pilot/C2__s8002.jsonl 286s
+done results/noise_pilot/C2__s8000.jsonl 289s
+NOISE DONE pilot
