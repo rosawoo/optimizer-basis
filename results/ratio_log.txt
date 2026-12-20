@@ -1,0 +1,11 @@
+done results/ratio/n80m20__lr0.064.npz 209s
+done results/ratio/n120m20__lr0.064.npz 303s
+done results/ratio/n60m20__lr0.064.npz 125s
+done results/ratio/n160m20__lr0.064.npz 403s
+done results/ratio/n50m20__lr0.064.npz 111s
+done results/ratio/n40m20__lr0.064.npz 89s
+done results/ratio/n20m20__lr0.064.npz 46s
+done results/ratio/n30m20__lr0.064.npz 65s
+done results/ratio/n160m80__lr0.064.npz 493s
+PHASE DONE ratio
+QUEUE DONE

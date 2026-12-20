@@ -5,7 +5,9 @@ This revision changed none of the original manuscript, protocols, logs or result
 - `plans/PLAN.md`, `plans/CONFIRMATORY.md`
 - `results/confirm*`, `results/A*`, `results/B*`
 
-`plans/DEVIATIONS.md` was appended to only. The new protocol is `plans/PROTOCOL_v3.md`. It was pushed at 18:54 UTC, before any final-seed run.
+`plans/DEVIATIONS.md` was appended to only. New protocols:
+- `plans/PROTOCOL_v3.md`, pushed at 18:54 UTC, before any final-seed run.
+- `plans/PROTOCOL_v3.1.md` (step-matched noise), commit 73a2718, pushed at 20:05 UTC, before its final seeds ran.
 
 ## What was run
 
@@ -20,6 +22,13 @@ This revision changed none of the original manuscript, protocols, logs or result
 | Study N: matched-objective noise | confirmatory under protocol v3 | 8100–8115 | 1.70 | `results/noise_final/` |
 | Noise follow-up at larger η | exploratory (added after N results were seen) | 8200–8207 | 0.23 (with other follow-ups) | `results/noise_followup/` |
 | Study W: width vs ratio | exploratory | 9100–9107 | 0.24 | `results/width/` |
+| Step-matched noise | confirmatory under protocol v3.1 | 8310–8341 (pilots 8300–8307) | 1.41 (+0.17 pilots), cap 1.5 | `results/noise_matched_final/` |
+| Geometry ceiling (best rotation, 32 restarts) | exploratory (review response) | existing weights | ~0.3 | `results/review/flmax_*.csv` |
+| Procrustes decomposition of the intervention | exploratory (review response) | existing weights | <0.05 | `results/review/procrustes_*` |
+| Mechanism: rotational vs non-rotational parts of each step | exploratory (review response) | 9300–9307 | 0.1 | `results/mechanism/` |
+| Phase diagram on one schedule, cosine and constant η | exploratory (review response) | 9400–9407 | 0.48 | `results/phase/` |
+| Ratio sweep n/m ∈ {1,…,8}, plus (160,80) | exploratory (review response) | 9500–9507 | 0.51 | `results/ratio/` |
+| Statistics fixes: sign-flip and Wilcoxon tests, paired bootstrap, run counts, plug-in bias | post hoc | — | <0.05 | `results/review/stats_fixes.json` |
 
 No final run was excluded. All seeds are reported. The summary of the primary family is in `results/protocol_v3_summary.json`.
 
@@ -45,9 +54,34 @@ The I-2 stability condition is a secondary decision rule. It requires the 95% up
 - **Full batch at η=0.128 (exploratory).** C2 median Ã is 0.196 with loss 4e-4, so noise is not necessary for alignment.
 - **Width vs ratio.** n/m=2 gives 0.98 / 0.87 / 0.61 at m=10 / 20 / 40; n/m=4 gives 0.14 / 0.12 / 0.02.
 
+## Step-matched noise (protocol v3.1, 32 seeds, no exclusions)
+
+Primary contrast R = Ã(noisy) − Ã(full batch whose steps are rescaled to the noisy arm's norms), with Holm correction over C1 and C2.
+
+| | Estimate [95% CI] | 90% CI | SESOI | Holm p | Verdict |
+|---|---|---|---|---|---|
+| C1 | −0.019 [−0.030, −0.007] | [−0.028, −0.009] | 0.03 | — | step size accounts for it (90% CI within ±SESOI) |
+| C2 | +0.049 [0.007, 0.090] | — | 0.10 | 0.029 | a residual beyond update size, below the SESOI |
+
+- **Arm means, C1 / C2.** Full batch −0.045 / 0.001; noisy 0.073 / 0.372; full batch with large steps 0.092 / 0.323; noisy with small steps −0.063 / 0.005; isotropic noise 0.008 / −0.003.
+- **Share of the noise effect that step size accounts for.** C1 116% [106, 127]; C2 87% [78, 98].
+
+## Review-response analyses (exploratory)
+
+- **Procrustes decomposition.** A rotation of W₀ accounts for 99% (C1) and 99.9% (C2) of the Haar copies' gain at η_c=0.016. At η_c=0.064 the shares are 89% and 37%.
+- **Mechanism.** The rotational part of each step carries 0.7% / 1.6% of its squared norm but drives alignment: cumulative +0.28 / +3.62. The remainder contributes −0.17 / −2.65.
+  - Early anti-alignment deepens at 0.25× initialization and reverses at 4×.
+  - SGD has zero rotational component.
+- **Ceiling.**
+  - Study 2's high cell: 0.25–0.33 at n/m=4 and 0.997–0.999 at n/m=2. Adam reaches 50–58% and 92–100% of it.
+  - Width sweep, n/m=2: 98% / 87% / 62% at m=10 / 20 / 40.
+- **Ratio sweep (m=20).** Ã: 0.975 (n/m=1), 0.47 (1.5, with a ceiling of 0.99), 0.864 (2), then 0.30 to 0.05 for n/m from 2.5 to 8. At (160,80), Ã is 0.331 and was still rising at the end of training.
+- **Phase diagram (one 24k cosine schedule).** C1 crosses zero between η=0.016 and 0.032; C2 between 0.004 and 0.008. A constant η=0.064 destabilizes C2.
+
 ## Remaining uncertainties and blockers
 
-- **Step-size confound.** No arm matches update norms across λ (see `paper/REVIEWER_REPORT.md`).
-- **Blocked literature hosts.** transformer-circuits.pub, lesswrong.com and neurips.cc are blocked by this environment's network policy. Three bibliography details are flagged as unverified in `paper/refs.bib`.
-- **Not an external preregistration.** Protocol v3 is a dated, versioned file in this repository, not an external registry entry.
+- **Generality.** One toy architecture, m ≤ 80. No second exactly symmetric architecture was run, and no transformer (see `paper/REVIEWER_REPORT.md`).
+- **No derivation of the late drift.** The decomposition describes it but does not derive it.
+- **Blocked literature hosts.** transformer-circuits.pub and lesswrong.com are blocked by this environment's network policy. Two bibliography details are flagged as unverified in `paper/refs.bib`. Schmidt (2026) could not be found and was removed.
+- **Not an external preregistration.** Protocols v3 and v3.1 are dated, versioned file in this repository, not an external registry entry.
 - **Not submitted.** Nothing was submitted or published.

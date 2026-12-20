@@ -288,6 +288,210 @@ def fig_noise():
     fig.savefig(f'{OUT}/fig_noise.pdf'); fig.savefig(f'{OUT}/fig_noise.png', dpi=200)
 
 
+def fig_intervene_main():
+    """Primary continuation rate only (eta_c = 0.016), plus the exact Procrustes decomposition."""
+    d = pd.read_csv('results/intervene_final/geometry.csv')
+    pdc = pd.read_csv('results/review/procrustes_decomp.csv')
+    fig, axs = plt.subplots(1, 3, figsize=(6.75, 2.3), gridspec_kw=dict(wspace=0.5, width_ratios=[1, 1, 1.15]))
+    arms = [('reset_I', 'Adam, unrotated', BLUE, '-'), ('reset_H', 'Adam, 4 Haar copies', ORANGE, '-'),
+            ('sgd_H1', 'SGD-m, Haar copy', AQUA, '-')]
+    for j, c in enumerate(['C2', 'C1']):
+        ax = axs[j]
+        g = d[(d.cid == c) & (d.eta_c == 0.016)].copy()
+        g['armg'] = np.where(g.arm.str.startswith('reset_H'), 'reset_H', g.arm)
+        for a, lab, col, ls in arms:
+            h = g[g.armg == a].groupby(['seed', 't']).At.mean().reset_index()
+            st = h.groupby('t').At.apply(lambda s: _ci(s.values)).apply(pd.Series)
+            ax.plot(st.index / 1000, st[0], color=col, ls=ls, lw=1.8, label=lab)
+            ax.fill_between(st.index / 1000, st[1], st[2], color=col, alpha=0.2, lw=0)
+        ax.axhline(0, color='#bbbbbb', lw=0.7, zorder=0)
+        ax.set_title(f'({"ab"[j]}) {c} ({"n/m=2" if c == "C2" else "n/m=4"}), $\\eta_c$=0.016', loc='left')
+        ax.set_xlabel('continuation step (k)')
+        if j == 0:
+            ax.set_ylabel('$\\tilde A$'); ax.legend(frameon=False, fontsize=7, loc='center right')
+        ax.set_ylim(-0.05, 0.9 if c == 'C2' else 0.15)
+    ax = axs[2]
+    f = pdc[(pdc.t == pdc.t.max()) & pdc.arm.str.startswith('reset_H')]
+    f = f.groupby(['cid', 'eta_c', 'seed'])[['rot_part', 'remainder']].mean().reset_index()
+    labels, x = [], 0
+    for c in ['C1', 'C2']:
+        for e in [0.004, 0.016, 0.064]:
+            g = f[(f.cid == c) & (f.eta_c == e)]
+            r, q = g.rot_part.mean(), g.remainder.mean()
+            ax.bar(x, r, width=0.7, color=ORANGE, label='rotation of $W_0$ (same function)' if x == 0 else None)
+            ax.bar(x, q, width=0.7, bottom=r if q >= 0 else 0, color=GREY, label='remainder' if x == 0 else None)
+            labels.append(f'{c}\n{str(e)[1:]}'); x += 1
+    ax.axhline(0, color='#888888', lw=0.7)
+    ax.set_xticks(range(x)); ax.set_xticklabels(labels, fontsize=6.5)
+    ax.set_xlabel('config. and $\\eta_c$', fontsize=7.5)
+    ax.set_ylabel('$\\Delta\\tilde A$ of Haar copies')
+    ax.set_title('(c) rotation vs remainder', loc='left')
+    ax.legend(frameon=False, fontsize=6.5, loc='upper left')
+    fig.savefig(f'{OUT}/fig_intervene_main.pdf'); fig.savefig(f'{OUT}/fig_intervene_main.png', dpi=200)
+
+
+def fig_mechanism():
+    t = pd.read_csv('results/mechanism/trajectories.csv')
+    s = pd.read_csv('results/mechanism/summary.csv')
+    fig, axs = plt.subplots(1, 3, figsize=(6.75, 2.25), gridspec_kw=dict(wspace=0.5, width_ratios=[1, 1, 1.15]))
+    for j, c in enumerate(['C2', 'C1']):
+        ax = axs[j]
+        g = t[(t.cid == c) & (t.cell == 'high') & (t.arm == 'adam')]
+        for col_, lab, col in [('cum_rot', 'rotational part', ORANGE), ('cum_geom', 'non-rotational part', GREY),
+                               ('A', '$\\tilde A$ (net)', BLUE)]:
+            h = g.groupby(['seed', 't'])[col_].mean().reset_index()
+            st = h.groupby('t')[col_].apply(lambda v: _ci(v.values)).apply(pd.Series)
+            base = 0 if col_ == 'A' else 0
+            ax.plot(st.index / 1000, st[0], color=col, lw=1.8, label=lab)
+            ax.fill_between(st.index / 1000, st[1], st[2], color=col, alpha=0.2, lw=0)
+        ax.axhline(0, color='#bbbbbb', lw=0.7, zorder=0)
+        ax.set_xlabel('step (k)')
+        ax.set_title(f'({"ab"[j]}) {c}, $\\eta$=0.064, T=24k', loc='left')
+        if j == 0:
+            ax.set_ylabel('cumulative $\\Delta\\tilde A$'); ax.legend(frameon=False, fontsize=6.8, loc='lower left')
+    ax = axs[2]
+    arms = [('adam_init0.25', '¼'), ('adam', '1'), ('adam_init4', '4'), ('sgd', 'S')]
+    pos = []
+    for gi, c in enumerate(['C1', 'C2']):
+        for i, (a, lab) in enumerate(arms):
+            x = gi * 4.6 + i
+            g = s[(s.cid == c) & (s.cell == 'low') & (s.arm == a)]
+            r, q = g.rot.mean(), g.geom.mean()
+            ax.bar(x, r, width=0.72, color=ORANGE)
+            ax.bar(x, q, width=0.72, bottom=r if (q >= 0) == (r >= 0) else 0, color=GREY)
+            ax.plot(x, g.AT.mean() - g.A0.mean(), marker='_', color=BLUE, ms=11, mew=2.2)
+            pos.append((x, lab))
+        ax.text(gi * 4.6 + 1.5, 0.19, c, ha='center', fontsize=8)
+    ax.axhline(0, color='#888888', lw=0.7)
+    ax.set_xticks([p_[0] for p_ in pos]); ax.set_xticklabels([p_[1] for p_ in pos], fontsize=7)
+    ax.set_xlabel('Adam init. scale; S = SGD-m', fontsize=7.5)
+    ax.set_ylim(-0.2, 0.21)
+    ax.set_title('(c) $\\eta$=0.004, T=1.5k', loc='left')
+    ax.set_ylabel('$\\Delta\\tilde A$')
+    fig.savefig(f'{OUT}/fig_mechanism.pdf'); fig.savefig(f'{OUT}/fig_mechanism.png', dpi=200)
+
+
+def fig_noise2():
+    d = pd.read_csv('results/noise_final/runs.csv')
+    mm = pd.read_csv('results/noise_matched_final/runs.csv')
+    fig, axs = plt.subplots(1, 3, figsize=(6.75, 2.45), gridspec_kw=dict(wspace=0.42, width_ratios=[0.9, 1.55, 1.15]))
+    ax = axs[0]
+    for c, mk in [('C1', 's'), ('C2', 'o')]:
+        g = d[(d.cid == c) & (d.lr == 0.064) & d.arm.isin(['lam0', 'lam0.5', 'lam1'])]
+        piv = g.pivot_table(index='seed', columns='arm', values='At')[['lam0', 'lam0.5', 'lam1']]
+        st = [_ci(piv[a].values) for a in piv.columns]
+        ax.errorbar([0, 0.5, 1], [x[0] for x in st], yerr=np.array([[x[0] - x[1], x[2] - x[0]] for x in st]).T,
+                    color=ORANGE if c == 'C2' else BLUE, marker=mk, ms=4, lw=1.8, label=c)
+    ax.axhline(0, color=GREY, lw=0.8, zorder=0)
+    ax.set_xticks([0, 0.5, 1]); ax.set_xlabel('noise scale $\\lambda$'); ax.set_ylabel('$\\tilde A$ (final)')
+    ax.set_title('(a) $\\eta$=0.064, 16 seeds', loc='left'); ax.legend(frameon=False, fontsize=7)
+    ax = axs[1]
+    arms = [('lam0', 'full'), ('lam1_mag0', 'noisy\nsmall\nsteps'), ('iso1', 'iso-\ntropic'),
+            ('lam0_mag1', 'full\nlarge\nsteps'), ('lam1', 'noisy')]
+    for j, (c, col) in enumerate([('C1', BLUE), ('C2', ORANGE)]):
+        piv = mm[mm.cid == c].pivot_table(index='seed', columns='arm', values='At')
+        for i, (a, lab) in enumerate(arms):
+            m_, lo, hi = _ci(piv[a].values)
+            ax.bar(i + (j - 0.5) * 0.38, m_, width=0.36, color=col, label=c if i == 0 else None)
+            ax.errorbar(i + (j - 0.5) * 0.38, m_, yerr=[[m_ - lo], [hi - m_]], color='#333333', lw=0.9, capsize=0)
+    ax.axhline(0, color='#888888', lw=0.7)
+    ax.set_xticks(range(len(arms))); ax.set_xticklabels([a[1] for a in arms], fontsize=6.5)
+    ax.set_title('(b) matched step size, 32 seeds', loc='left'); ax.legend(frameon=False, fontsize=7, loc='upper left')
+    ax = axs[2]
+    for c, mk in [('C1', 's'), ('C2', 'o')]:
+        for a, col in [('lam0', BLUE), ('lam1_mag0', AQUA), ('iso1', GREY), ('lam0_mag1', '#8e44ad'), ('lam1', ORANGE)]:
+            g = mm[(mm.cid == c) & (mm.arm == a)]
+            ax.scatter(g.cum_D, g.At, s=7, color=col, marker=mk, alpha=0.6, lw=0)
+    ax.set_xscale('log'); ax.axhline(0, color=GREY, lw=0.8, zorder=0)
+    from matplotlib.ticker import FixedLocator, NullLocator
+    ax.xaxis.set_major_locator(FixedLocator([100, 300, 1000])); ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_xticklabels(['100', '300', '1000'])
+    ax.set_xlabel('$\\sum_t\\|\\Delta W_t\\|_F$ (distance moved)'); ax.set_title('(c) per run', loc='left')
+    from matplotlib.lines import Line2D
+    ax.legend(handles=[Line2D([], [], color=c_, marker='o', ls='', label=l_) for c_, l_ in
+                       [(BLUE, 'full batch'), (AQUA, 'noisy, small'), (GREY, 'isotropic'), ('#8e44ad', 'full, large'), (ORANGE, 'noisy')]]
+              + [Line2D([], [], color='#555555', marker='s', ls='', label='C1'), Line2D([], [], color='#555555', marker='o', ls='', label='C2')],
+              frameon=False, fontsize=5.8, loc='upper left', ncol=1, handletextpad=0.2)
+    fig.savefig(f'{OUT}/fig_noise2.pdf'); fig.savefig(f'{OUT}/fig_noise2.png', dpi=200)
+
+
+def _phase_heat(ax, g, title, vmax, cbar=False, mark=None):
+    P = g.pivot_table(index='lr', columns='t', values='At').sort_index(ascending=False)
+    im = ax.imshow(P.values, cmap=CMAP, norm=TwoSlopeNorm(0, -vmax, vmax), aspect='auto')
+    for i in range(P.shape[0]):
+        for j in range(P.shape[1]):
+            v = P.values[i, j]
+            ax.text(j, i, f'{v:+.2f}'.replace('+0.', '.').replace('-0.', '-.'), ha='center', va='center', fontsize=6,
+                    color='white' if abs(v) > 0.6 * vmax else TXT)
+    if mark is not None:
+        for (lr, t) in mark:
+            i = list(P.index).index(lr); j = list(P.columns).index(t)
+            ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, ec='#333333', lw=1.0, ls='--'))
+    ax.set_xticks(range(P.shape[1])); ax.set_xticklabels([f'{t / 1000:g}' for t in P.columns], fontsize=7)
+    ax.set_yticks(range(P.shape[0])); ax.set_yticklabels([f'{x:g}' for x in P.index], fontsize=7)
+    ax.set_xlabel('checkpoint step (k)'); ax.set_title(title, loc='left')
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    return im
+
+
+def fig_phase():
+    d = pd.read_csv('results/phase/runs.csv'); d['cfg'] = np.where(d.m == 10, 'C1', 'C2')
+    a = pd.read_csv('results/audit/confirm_runs.csv')
+    A = a[(a.arm == 'adam') & (a.B == 512)]
+    r = pd.read_csv('results/ratio/runs.csv') if os.path.exists('results/ratio/runs.csv') else None
+    fig, axs = plt.subplots(1, 4, figsize=(6.75, 2.3), gridspec_kw=dict(wspace=0.42, width_ratios=[1.25, 1, 1, 1.05]))
+    ax = axs[0]
+    order = ['C1', 'C3', 'C4', 'C5', 'C2', 'C6']
+    for i, c in enumerate(order):
+        for (lr, T, col, off, nm) in [(0.004, 1500, BLUE, -0.17, 'low'), (0.064, 24000, ORANGE, 0.17, 'high')]:
+            g = A[(A.cid == c) & (A.lr == lr) & (A['T'] == T)]
+            m_, lo, hi = _ci(g.At.values)
+            ax.scatter(np.full(len(g), i + off), g.At, s=5, color=col, alpha=0.35, lw=0)
+            ax.errorbar(i + off, m_, yerr=[[m_ - lo], [hi - m_]], color=col, marker='_', ms=8, lw=1.5,
+                        label=('$\\eta$=.004, T=1.5k' if nm == 'low' else '$\\eta$=.064, T=24k') if i == 0 else None)
+    ax.axhline(0, color=GREY, lw=0.8, zorder=0)
+    ax.axvspan(3.5, 5.5, color='#f2f2f2', zorder=-1, lw=0)
+    ax.set_xticks(range(6)); ax.set_xticklabels(order, fontsize=7)
+    ax.text(1.5, 1.04, 'n/m=4', ha='center', fontsize=7); ax.text(4.5, 1.04, 'n/m=2', ha='center', fontsize=7)
+    ax.set_ylim(-0.2, 1.1); ax.set_ylabel('$\\tilde A$ (final)')
+    ax.set_title('(a) extreme cells', loc='left')
+    ax.legend(frameon=False, fontsize=6, loc='center left', bbox_to_anchor=(-0.02, 0.55), handlelength=1)
+    _phase_heat(axs[1], d[(d.cfg == 'C1') & d.cosine], '(b) C1, 24k cosine', 0.2)
+    axs[1].set_ylabel('peak $\\eta$')
+    _phase_heat(axs[2], d[(d.cfg == 'C2') & d.cosine], '(c) C2, 24k cosine', 1.0)
+    ax = axs[3]
+    if r is not None:
+        g = r[r.t == r.t.max()]
+        g = g[g.m == 20]
+        st = g.groupby('ratio').agg(At=('At', 'mean'), Am=('At_max', 'mean'))
+        ci = g.groupby('ratio').At.apply(lambda v: _ci(v.values)).apply(pd.Series)
+        ax.plot(st.index, st.Am, color=GREY, lw=1.4, ls='--', marker='^', ms=3.5, label='ceiling')
+        ax.errorbar(st.index, ci[0], yerr=[ci[0] - ci[1], ci[2] - ci[0]], color=ORANGE, marker='o', ms=3.5, lw=1.6,
+                    label='m=20')
+        ax.set_xscale('log', base=2); ax.set_xticks([1, 2, 4, 8]); ax.set_xticklabels(['1', '2', '4', '8'])
+        w = r[(r.t == r.t.max()) & (r.m == 80)]
+        if len(w):
+            m_, lo, hi = _ci(w.At.values)
+            ax.errorbar([2.0], [m_], yerr=[[m_ - lo], [hi - m_]], color=BLUE, marker='s', ms=3.5, lw=1.4, ls='none',
+                        label='m=80')
+        ax.set_xlabel('features per neuron n/m'); ax.set_ylim(-0.05, 1.12)
+        ax.legend(frameon=False, fontsize=6, loc='lower left', bbox_to_anchor=(-0.03, 0.0), handlelength=1.3)
+    ax.axhline(0, color=GREY, lw=0.8, zorder=0)
+    ax.set_title('(d) ratio, $\\eta$=.064', loc='left')
+    fig.savefig(f'{OUT}/fig_phase.pdf'); fig.savefig(f'{OUT}/fig_phase.png', dpi=200)
+
+
+def fig_phase_const():
+    d = pd.read_csv('results/phase/runs.csv'); d['cfg'] = np.where(d.m == 10, 'C1', 'C2')
+    fig, axs = plt.subplots(1, 2, figsize=(5.0, 2.2), gridspec_kw=dict(wspace=0.35))
+    _phase_heat(axs[0], d[(d.cfg == 'C1') & ~d.cosine], '(a) C1, constant $\\eta$', 0.2)
+    axs[0].set_ylabel('$\\eta$ after warmup')
+    _phase_heat(axs[1], d[(d.cfg == 'C2') & ~d.cosine], '(b) C2, constant $\\eta$', 1.0,
+                mark=[(0.064, t) for t in [6000, 12000, 24000]])
+    fig.savefig(f'{OUT}/fig_phase_const.pdf'); fig.savefig(f'{OUT}/fig_phase_const.png', dpi=200)
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     names = sys.argv[1:] or ['c2_scatter', 'geometry']

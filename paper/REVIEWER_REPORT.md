@@ -1,42 +1,42 @@
-# Skeptical reviewer report on the revised manuscript
+# Skeptical reviewer report on the revised manuscript (second revision, 2026-12-20)
 
 **Title.** "Same Function, Different Neurons: When Does Adam Align Features with Neuron Axes?"
 
-**Recommendation.** Weak accept to borderline at an ICML main-track standard. This is an assessment, not a prediction of the outcome.
+**Recommendation.** Borderline to weak accept at an ICML main-track standard. This is my assessment, not a prediction of the outcome. The second revision answers the step-size objection with a dedicated protocol (v3.1). It also adds an exact decomposition of Adam's steps into a rotational part and a remainder, which is a partial mechanism, and a ceiling on how much alignment each learned geometry allows. Generality is still the weakest point.
 
 ## Summary
 
-The paper uses a toy model with exact O(m) symmetry and an exact random-rotation null. It shows four things:
-- Adam's neuron alignment changes sign with learning rate η and training length T.
-- Near-perfect alignment is a sign-polysemantic signed permutation of antipodal pairs, and it appears only at n/m=2.
-- Adam rotates prediction-identical copies of a checkpoint back toward the neuron axes. In C2 it stays on the symmetry orbit.
-- On a fixed finite objective, minibatch noise raises alignment at a matched η, but full-batch Adam also aligns at a larger η.
+The paper uses a toy model with exact O(m) symmetry and an analytically characterized random-rotation baseline. It shows:
+- **Checkpoint intervention.** Adam rotates prediction-identical Haar copies of a checkpoint back toward the neuron axes. A Procrustes rotation of the starting weights accounts for 99–99.9% of the gain at η_c=0.016.
+- **Mechanism.** About 1% of each Adam step lies along the symmetry orbit, and that part drives the alignment. The non-rotational remainder of the update pulls the measure back toward chance. Early anti-alignment depends on initialization scale and reverses at 4× initialization.
+- **Sign change.** Alignment changes sign with η and T, including under one shared schedule (exploratory phase diagram).
+- **Geometry ceiling.** It explains most of the difference between ratios. Adam nearly saturates it when the geometry is regular: n/m=1, or n/m=2 with antipodal pairs. At n/m=1.5 the ceiling is 0.99 but Adam reaches only half of it.
+- **Noise.** Minibatch noise raises alignment at a fixed η, but mostly by enlarging Adam's steps. Step size accounts for all of the effect in C1 and 87% in C2. The C2 residual, +0.049, is significant but below the practical threshold. Isotropic noise of the same size does not align.
 
 ## Strengths
 
-- An exact null (Lemma 1) and an equivariance proposition that are checked numerically.
-- Honest disclosure: P1's preregistered failure, the failed I-2 stability rule in C1, and the corrected P5 statistics are all reported.
-- The checkpoint intervention separates rotation from change in geometry better than the endpoint comparisons did. It uses paired copies, a reset control, a continuation control and an equivariant SGD control.
-- The noise intervention holds the objective, data, initialization, schedule, update count and batches fixed across λ.
-- The antipodal-pair analysis changes how the headline numbers should be read. It also gives a concrete warning to interpretability practice: split activations by sign.
+- Exact symmetry. The analytically characterized baseline and the equivariance proposition are checked numerically.
+- Honest disclosure. P1's preregistered failure, the failed C1 stability rule, the corrected P5 statistics and the plug-in bias are all reported.
+- The checkpoint intervention, together with the exact Procrustes decomposition, is the cleanest evidence that Adam picks among functionally equivalent representations.
+- The step-matched noise study was committed before its final seeds and answers the main earlier objection directly. Its result narrows the earlier claim instead of propping it up.
+- Localization versus selectivity has a concrete interpretability consequence: split neurons by sign.
 
 ## Strongest remaining objection
 
-**The noise effect is confounded with effective step size.** This was not ruled out.
+**Generality.** Every result comes from one tied toy model with m ≤ 80, and the clean effects are at m ≤ 20. Alignment, and the share of the ceiling Adam reaches, fall with width at a fixed ratio: 98%, 87%, 62% at m=10, 20, 40 for n/m=2. At m=80 alignment arrives only late in training. No second architecture with an exact symmetry was tested (for example query–key rotations in attention), and there are no transformer results.
 
-Adding minibatch noise around the full gradient raises Adam's per-step update norm by 3–8×. In C1 it goes from 0.015 to 0.114, because Adam normalizes by the second moment. The exploratory full-batch runs at a 2× larger η also align in C2: median 0.20, against 0.37 for λ=1 at the base η.
-
-So "noise raises alignment" may largely mean "noise raises Adam's effective step size". The protocol tested what it promised. But no arm matches update norms across λ, and that is the decisive comparison. A matched-update-norm arm (rescale η per λ arm to equalize the RMS update) was not run. Until it is, the paper should be read as saying that noise is *sufficient to accelerate* alignment at fixed η, not that noise has a specific role beyond step size. The manuscript states this limitation, but a reviewer will still treat it as the main gap.
+A reviewer can fairly ask whether the phenomenon matters at realistic widths. The paper says this plainly. It is still the main reason a reviewer could reject it.
 
 ## Other objections, in decreasing order of weight
 
-1. **Toy scale only.** n ≤ 160, m ≤ 40, a single tied linear-hidden architecture. There is no evidence for transformers. Caples & Neuhaus (2024) and Singh (2026) are closer to practice.
-2. **Self-written protocol.** Studies I and N follow a protocol written by the same team after pilots. Its timestamp precedes the final runs, but it is not an external registry entry.
-3. **Mechanism is unidentified.** The η^aT clock failed (â=1.375 lies outside [1.4, 2.6]), and the sharpness proxy was never tested.
-4. **Fragile high-rate regime.** At η_c=0.064 the continuation control itself degrades in C2 (21/40 features covered). The headline sign reversal's high cell in C2 kept only 3 of 12 runs under the original rule.
-5. **Literature verification.** The Caples & Neuhaus first name and date, Schmidt (2026), and the authorship of Elhage et al. (2023) could not be verified from their primary hosts from this environment. Check these before submission.
+1. **The mechanism is described, not derived.** The decomposition is exact and the initialization-scale result is clean. But there is no derivation of why the rotational component favors the axes late in training. The η^aT clock failed (â=1.375), and the sharpness proxy was not tested.
+2. **Several new analyses are exploratory.** The mechanism runs, phase diagram, ceiling and ratio sweep use 8 seeds each and were run after reading an external review. Their analyses were logged before their results were seen, but they are not confirmatory.
+3. **The ceiling is a lower bound.** It comes from 32 restarts of gradient ascent on a smoothed surrogate, so "share of ceiling" values are upper bounds.
+4. **Self-written protocols.** Protocols v3 and v3.1 were written by the same team after pilots. They are timestamped in git before the final runs but are not external registry entries.
+5. **Fragile high-rate regime.** A constant η=0.064 destabilizes C2. At η_c=0.064 the checkpoint continuation reorganizes the geometry rather than rotating it (rotation share 37% in C2).
+6. **Bibliography.** Caples & Neuhaus (second author's first name and date) and the Elhage, Lasenby & Olah (2023) author list could not be checked from this environment. Schmidt (2026) could not be found and was removed.
 
 ## Minor
 
-- The abstract is about 200 words. It could be shortened further.
-- Appendix G reproduces the original figures with their original labels, for transparency. Those figures contain an η²T axis that the text now discusses only in the appendix.
+- Appendix G reproduces the original figures with their original labels. They use "Study 1/2" names and an η²T axis.
+- The main text uses all 8 pages. Any addition requires a cut.

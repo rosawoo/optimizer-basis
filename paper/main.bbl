@@ -17,6 +17,12 @@ Caples, D. and Neuhaus, R.
 \newblock LessWrong, 2024.
 \newblock \url{https://www.lesswrong.com/posts/yrhu6MeFddnGRSLtQ}.
 
+\bibitem[de~Varda et~al.(2026)de~Varda, D'Elia, Tuckute, Fedorenko, and
+  Khosla]{devarda2026partially}
+de~Varda, A.~G., D'Elia, F., Tuckute, G., Fedorenko, E., and Khosla, M.
+\newblock Partially canonical axes in large language model representations.
+\newblock \emph{arXiv preprint arXiv:2611.26920}, 2026.
+
 \bibitem[Elhage et~al.(2022)Elhage, Hume, Olsson, Schiefer, Henighan, Kravec,
   Hatfield-Dodds, Lasenby, Drain, Chen, Grosse, McCandlish, Kaplan, Amodei,
   Wattenberg, and Olah]{elhage2022tms}
@@ -61,13 +67,6 @@ Li, Z., Wang, T., and Arora, S.
 Malladi, S., Lyu, K., Panigrahi, A., and Arora, S.
 \newblock On the {SDE}s and scaling rules for adaptive gradient algorithms.
 \newblock In \emph{Advances in Neural Information Processing Systems}, 2022.
-
-\bibitem[Schmidt(2026)]{schmidt2026degenerate}
-Schmidt, C.
-\newblock Training selects between loss-degenerate representational geometries
-  in a toy model of superposition.
-\newblock In \emph{Advances in Neural Information Processing Systems}, 2026.
-\newblock Venue listing seen only via search snippet; details unverified.
 
 \bibitem[Singh(2026)]{singh2026loss}
 Singh, D.

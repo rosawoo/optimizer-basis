@@ -17,7 +17,7 @@ tail-class advantage in Zipfian associative memory (Paper B).
   - `paper/CLAIMS_EVIDENCE.md`: claim-to-evidence table
   - `paper/REVIEWER_REPORT.md`: skeptical review naming the strongest remaining objection
   - `results/REVISION_RESULTS.md`: what was run and its status
-- New protocol: `plans/PROTOCOL_v3.md`, pushed before any final run. Deviations are appended to `plans/DEVIATIONS.md`.
+- New protocols: `plans/PROTOCOL_v3.md` and `plans/PROTOCOL_v3.1.md`, each pushed before its final runs. Deviations are appended to `plans/DEVIATIONS.md`.
 
 Reproduce. Each command writes its results to the directory named in its comment. The protocol was capped at 4 CPU-h; the total used is in `results/REVISION_RESULTS.md`.
 
@@ -31,6 +31,13 @@ python scripts/run_noise.py final && python analysis/analyze_noise.py final
 python scripts/run_noise_followup.py && python analysis/summarize_noise_followup.py   # exploratory
 python scripts/run_width.py && python analysis/analyze_width.py   # exploratory
 python analysis/protocol_v3_summary.py   # Holm family + labelling example
+python scripts/run_noise_matched.py final && python analysis/analyze_noise_matched.py final   # protocol v3.1
+python analysis/review/run_flmax.py study2 && python analysis/review/run_flmax.py width   # geometry ceiling
+python analysis/review/procrustes_decomp.py && python analysis/review/summarize_decomp.py
+python analysis/review/stats_fixes.py
+python scripts/run_mechanism.py && python analysis/review/analyze_mechanism.py && python analysis/review/summarize_mechanism.py
+python scripts/run_phase.py phase && python analysis/review/analyze_phase.py phase
+python scripts/run_phase.py ratio && python analysis/review/analyze_phase.py ratio
 python analysis/figs_revised.py          # paper/figs/
 cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
