@@ -1,0 +1,8 @@
+m10_lr0.002 At=-0.101 At_wall=-0.103 At_rownorm=-0.103 At_topm=-0.129 FL_med=+0.301 FL0=+0.379 kurt_ratio=+0.808 rownorm_cv=+0.011 nrep=+40.000 loss=+0.007
+m10_lr0.016 At=-0.060 At_wall=-0.062 At_rownorm=-0.060 At_topm=-0.070 FL_med=+0.324 FL0=+0.379 kurt_ratio=+0.888 rownorm_cv=+0.005 nrep=+40.000 loss=+0.006
+m10_lr0.064 At=+0.079 At_wall=+0.080 At_rownorm=+0.078 At_topm=+0.141 FL_med=+0.395 FL0=+0.380 kurt_ratio=+1.167 rownorm_cv=+0.008 nrep=+40.000 loss=+0.007
+m10_lr0.128 At=+0.187 At_wall=+0.183 At_rownorm=+0.186 At_topm=+0.257 FL_med=+0.463 FL0=+0.378 kurt_ratio=+1.396 rownorm_cv=+0.028 nrep=+29.250 loss=+0.024
+m20_lr0.004 At=-0.058 At_wall=-0.058 At_rownorm=-0.057 At_topm=-0.058 FL_med=+0.196 FL0=+0.246 kurt_ratio=+0.830 rownorm_cv=+0.000 nrep=+40.000 loss=+0.000
+m20_lr0.016 At=+0.003 At_wall=+0.003 At_rownorm=+0.004 At_topm=+0.002 FL_med=+0.233 FL0=+0.246 kurt_ratio=+1.055 rownorm_cv=+0.001 nrep=+40.000 loss=+0.000
+m20_lr0.064 At=+0.641 At_wall=+0.640 At_rownorm=+0.641 At_topm=+0.657 FL_med=+0.740 FL0=+0.246 kurt_ratio=+4.625 rownorm_cv=+0.006 nrep=+39.875 loss=+0.001
+m10_sgdm_lr3.2 At=+0.002 At_wall=+0.002 At_rownorm=+0.001 At_topm=+0.007 FL_med=+0.361 FL0=+0.380 kurt_ratio=+1.003 rownorm_cv=+0.005 nrep=+40.000 loss=+0.006

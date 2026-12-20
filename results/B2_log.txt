@@ -1,0 +1,4 @@
+done results/B2/tune/G5__adam.jsonl 209s
+done results/B2/tune/G5__sgd.jsonl 211s
+done results/B2/tune/G5__muon_ns5.jsonl 210s
+done results/B2/tune/G5__polar.jsonl 241s

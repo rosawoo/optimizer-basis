@@ -1,0 +1,76 @@
+# Deviations log
+
+- 2026-12-20 (before confirmatory runs): The pre-registration was revised per plans/CRITIQUE.md
+  (see "REVISED PRE-REGISTRATION" in PLAN.md).
+  - Disclosure: A-P1's direction (anti-alignment) was informed by the planner pilot (§0) and by
+    the critic's c2 check (16 seeds, tuning-like settings). That is why A1 uses fresh
+    evaluation seeds 100–131.
+  - Disclosure: the critic's c1/c4 ReLU pilots informed the equivalence framing of A2.
+- 2026-12-20, after the A1 core evaluation (sgdm/adam/adam_rotH/muon_polar files) was seen:
+  - Observation: Adam's Ã depends strongly on lr, and its sign flips. At the tuned lr (0.032) Ã
+    is near 0; it is negative at lower lr and positive at higher lr. The pre-registered ε sweep
+    is anchored at the tuned lr, where Ã≈0, so it is weakly informative.
+  - Added a POST-HOC exploratory ε sweep (scripts/run_A_explore.py) at lr=0.008 (anti-aligned
+    regime) and lr=0.064 (aligned regime), on new seeds 200–215 with data_seed=3.
+  - The pre-registered predictions and decision rules are unchanged and are reported as
+    pre-registered. The lr-dependence is reported as an exploratory finding.
+- 2026-12-20, after the full A analysis was seen: added POST-HOC exploratory E4–E6 to
+  scripts/run_A_explore.py. E4: training length. E5: batch size / gradient noise. E6: ReLU
+  models at higher Adam lr. All use new seeds 200–215 and are labelled exploratory in
+  RESULTS.md.
+  - Note on A-P0b: the pre-registered comparison used each arm's own tuned lr (Adam 0.032,
+    Adam-rotH 0.016). Ã depends strongly on lr, so this compares different lrs. The rule is
+    applied as written (REFUTED). A same-lr comparison is reported separately as exploratory.
+- 2026-12-20: B1 tuning crashed when a high-lr spectral arm diverged, because SVD of NaN
+  failed. Fix: diverged models are frozen (their gradient is zeroed) and scored as TR=0 and
+  loss=inf, as pre-registered for NaN runs. Completed tuning files are unaffected (no
+  divergence happens in them before the fix point) and were kept. The container also restarted
+  once, which killed jobs; all jobs are resumable at file granularity.
+- 2026-12-20, B2: the primary config G5 (N=1024) is capacity-floored for every arm tuned so far:
+  SGD, Adam, Polar and Muon-NS5, all 8 lrs. Tail recall stays ≤0.03 and τ50 is censored at
+  4000. Final L_π is 1.76 for all four at their best lr.
+  - By the pre-registered rule (Polar censored on more than half the seeds), the B2 primary
+    tests are INCONCLUSIVE (floored).
+  - To save compute, the remaining 5 G5 arms and the G5 evaluation were NOT run. The G5
+    floor is reported from the tuning seeds.
+  - G1 and G3 (the pre-registered secondary B2 configs) are run as planned.
+
+## Confirmatory study (plans/CONFIRMATORY.md)
+- 2026-12-20 07:40 UTC, written while jobs were running and **before any confirmatory result was
+  looked at** (no analysis had been run on results/confirm/):
+  - Measured cost is above the plan's estimate. The C3 T=24000 job took 1029 s, not the ≈12 min
+    planned. Projected total ≈ 1.6 CPU-h, against the 1.5 CPU-h hard cap.
+  - By the time this was detectable, the C6 T=24000 job (≈80% of C6's cost) had already finished.
+    Dropping C6 now would save only ≈2–3 CPU-min, so the total would still be over the cap.
+  - **Decision:**
+    - Finish the C6 grid. The primary analysis is the full pre-registered C1–C6 design.
+    - The literal cap rule ("C6 grid dropped") is applied as a **sensitivity analysis**: P1–P3
+      recomputed on C1–C5, with the "≥5 of 6" criteria scaled to "≥4 of 5".
+    - If primary and sensitivity verdicts disagree, the disagreement is reported in
+      CONFIRMATORY_RESULTS.md.
+  - Implementation choices not spelled out in the plan, all fixed before looking at results:
+    - Data: L-TMS Adam jobs stack the 3 lrs × 12 seeds into one K=36 batch per (config, T).
+      Each slot draws its own data from Generator(31).
+    - Φ probe: Generator(9999), 8192 samples. Haar rotations for Φ also come from
+      Generator(9999).
+    - Exclusion reference for the rotH, SGD-m and B=2048 controls: the Adam η=0.004 cell of the
+      same config at the control's own T (B=512). For R-AE, the reference is the same arm's
+      η=0.004 cell.
+    - Bootstraps are unpaired: seeds are resampled independently in each cell.
+    - P2 seed bootstrap: resample seed ids jointly across all cells (as in
+      analysis/attack/afit.py).
+    - P5 matched-loss secondary uses L* = 0.0517 from results/A/tuned.json.
+    - Verdict rule:
+      - CONFIRMED: all pre-registered conditions are met and the Holm-adjusted p < 0.05.
+      - REFUTED: a point or threshold condition fails. Per the plan, this includes P2's
+        "CI lower bound ≤ 1.25" and an NA cell.
+      - INCONCLUSIVE: the point conditions hold but CI or Holm significance fails.
+- 2026-12-20, after the confirmatory runs finished:
+  - Total measured compute is 1.63 CPU-h (sum of per-job wall time, 4 single-thread workers),
+    against the 1.5 CPU-h cap. All 30 jobs ran.
+  - The C6-dropped sensitivity analysis gives the same verdicts as the primary analysis.
+  - The exclusion rule made the C2 (η=0.064, T=24k) cells NA (Adam 9/12 excluded, rotH 10/12),
+    because C2 is near-lossless: the 3×-median threshold is 9e-4.
+  - The NA rule is applied as written. P1, P2 and P3 count as failed and enter Holm with
+    p = 1.
+  - A no-exclusion re-analysis is reported as clearly non-binding context only.

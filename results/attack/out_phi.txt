@@ -1,0 +1,7 @@
+adam 0.002 z(Phi)=2.63 rel=+0.0100 At=-0.101 corr(rel,At)=-0.43
+adam 0.016 z(Phi)=1.73 rel=+0.0066 At=-0.062 corr(rel,At)=-0.84
+adam 0.064 z(Phi)=-2.21 rel=-0.0078 At=+0.077 corr(rel,At)=-0.02
+adam 0.128 z(Phi)=-3.92 rel=-0.0182 At=+0.186 corr(rel,At)=-0.69
+sgdm 3.2 z(Phi)=-0.22 rel=-0.0008 At=+0.002 corr(rel,At)=0.44
+signum 0.004 z(Phi)=1.63 rel=+0.0061 At=-0.070 corr(rel,At)=-0.08
+init z=0.11 rel=+0.0007

@@ -1,0 +1,3 @@
+fixed2048_lr0.004 At=-0.059 At_wall=-0.057 At_rownorm=-0.060 At_topm=-0.114 FL_med=+0.324 FL0=+0.381 kurt_ratio=+0.899 rownorm_cv=+0.025 nrep=+39.833 loss=+0.008
+B2048_lr0.004 At=-0.069 At_wall=-0.074 At_rownorm=-0.071 At_topm=-0.117 FL_med=+0.316 FL0=+0.379 kurt_ratio=+0.858 rownorm_cv=+0.003 nrep=+40.000 loss=+0.006
+B64_lr0.004 At=-0.117 At_wall=-0.115 At_rownorm=-0.117 At_topm=-0.166 FL_med=+0.292 FL0=+0.381 kurt_ratio=+0.793 rownorm_cv=+0.011 nrep=+40.000 loss=+0.007

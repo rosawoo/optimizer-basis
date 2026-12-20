@@ -1,0 +1,131 @@
+done results/B/tune/G1__adam.jsonl 26s
+done results/B/tune/G1__sgd.jsonl 27s
+done results/B/tune/G1__muon_ns5.jsonl 31s
+done results/B/tune/G1__polar.jsonl 44s
+done results/B/tune/G1__normsgd.jsonl 25s
+done results/B/tune/G1__kaon_chaos.jsonl 33s
+done results/B/tune/G1__kaon_iid.jsonl 41s
+done results/B/tune/G1__freon_0.25.jsonl 46s
+done results/B/tune/G1__freon_0.75.jsonl 40s
+done results/B/tune/G3__sgd.jsonl 28s
+done results/B/tune/G3__adam.jsonl 27s
+done results/B/tune/G3__polar.jsonl 45s
+done results/B/tune/G3__muon_ns5.jsonl 35s
+done results/B/tune/G3__normsgd.jsonl 28s
+done results/B/tune/G3__kaon_chaos.jsonl 33s
+done results/B/tune/G3__kaon_iid.jsonl 45s
+done results/B/tune/G3__freon_0.25.jsonl 44s
+done results/B/tune/G3__freon_0.75.jsonl 42s
+done results/B/tune/G1_unif__polar.jsonl 41s
+done results/B/tune/G2__sgd.jsonl 15s
+done results/B/tune/G2__adam.jsonl 14s
+done results/B/tune/G2__muon_ns5.jsonl 19s
+done results/B/tune/G2__polar.jsonl 31s
+done results/B/tune/G2__normsgd.jsonl 14s
+done results/B/tune/G2__kaon_chaos.jsonl 20s
+done results/B/tune/G2__kaon_iid.jsonl 29s
+done results/B/tune/G2__freon_0.25.jsonl 33s
+done results/B/tune/G2__freon_0.75.jsonl 26s
+done results/B/tune/G4__sgd.jsonl 15s
+done results/B/tune/G4__adam.jsonl 14s
+done results/B/tune/G4__muon_ns5.jsonl 19s
+done results/B/tune/G4__polar.jsonl 31s
+done results/B/tune/G4__normsgd.jsonl 15s
+done results/B/tune/G4__kaon_chaos.jsonl 20s
+done results/B/tune/G4__kaon_iid.jsonl 30s
+done results/B/tune/G4__freon_0.25.jsonl 31s
+done results/B/tune/G4__freon_0.75.jsonl 27s
+done results/B/tune/OR__sgd.jsonl 9s
+done results/B/tune/G2_unif__polar.jsonl 31s
+done results/B/tune/OR__adam.jsonl 10s
+done results/B/tune/OR__polar.jsonl 28s
+done results/B/tune/OR__normsgd.jsonl 13s
+done results/B/tune/OR__kaon_iid.jsonl 29s
+done results/B/tune/OR__freon_0.25.jsonl 39s
+done results/B/tune/OR__freon_0.75.jsonl 19s
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 48, in mapstar
+    return list(map(*args))
+  File "/home/user/optimizer-basis/scripts/../src/runner.py", line 48, in run_assoc_job
+    res = train(job['arm'], job['lrs'], job['seeds'], kind=job['kind'], N=job['N'], d=job.get('d', 64),
+                alpha=job['alpha'], T=job['T'], data_seed=job.get('data_seed', 1))
+  File "/home/user/optimizer-basis/scripts/../src/assoc.py", line 90, in train
+    s = torch.linalg.svdvals(G) / G.flatten(1).norm(dim=1).clamp_min(1e-30)[:, None]
+        ~~~~~~~~~~~~~~~~~~~~^^^
+torch._C._LinAlgError: linalg.svd: (Batch element 8): The algorithm failed to converge because the input matrix contained non-finite values.
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/optimizer-basis/scripts/run_B.py", line 102, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/optimizer-basis/scripts/run_B.py", line 60, in main
+    pool_map(run_assoc_job, jobs, WORKERS)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/optimizer-basis/scripts/../src/runner.py", line 72, in pool_map
+    return p.map(fn, jobs, chunksize=1)
+           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 774, in get
+    raise self._value
+torch._C._LinAlgError: linalg.svd: (Batch element 8): The algorithm failed to converge because the input matrix contained non-finite values.
+done results/B/tune/OR__kaon_chaos.jsonl 26s
+done results/B/tune/OR__muon_ns5.jsonl 29s
+{"G1": [500, {"sgd": [8.0, 8.0], "adam": [0.0256, 0.0256], "polar": [0.16, 0.16], "muon_ns5": [0.16, 0.16], "normsgd": [0.16, 0.16], "kaon_chaos": [0.16, 0.16], "kaon_iid": [0.16, 0.16], "freon_0.25": [0.16, 0.16], "freon_0.75": [0.16, 0.16]}], "G2": [500, {"sgd": [8.0, 8.0], "adam": [0.0256, 0.0256], "polar": [0.16, 0.16], "muon_ns5": [0.16, 0.16], "normsgd": [0.16, 0.16], "kaon_chaos": [0.16, 0.16], "kaon_iid": [0.16, 0.16], "freon_0.25": [0.16, 0.16], "freon_0.75": [0.16, 0.16]}], "G3": [500, {"sgd": [8.0, 8.0], "adam": [0.0256, 0.0256], "polar": [0.16, 0.16], "muon_ns5": [0.16, 0.16], "normsgd": [0.16, 0.16], "kaon_chaos": [0.16, 0.16], "kaon_iid": [0.16, 0.16], "freon_0.25": [0.16, 0.16], "freon_0.75": [0.16, 0.16]}], "G4": [500, {"sgd": [8.0, 8.0], "adam": [0.0256, 0.0256], "polar": [0.16, 0.16], "muon_ns5": [0.16, 0.16], "normsgd": [0.16, 0.16], "kaon_chaos": [0.16, 0.16], "kaon_iid": [0.16, 0.16], "freon_0.25": [0.16, 0.16], "freon_0.75": [0.16, 0.16]}], "OR": [500, {"sgd": [8.0, 8.0], "adam": [0.0256, 0.0256], "polar": [0.08, 0.08], "muon_ns5": [0.08, 0.08], "normsgd": [0.08, 0.08], "kaon_chaos": [0.08, 0.08], "kaon_iid": [0.08, 0.08], "freon_0.25": [0.08, 0.08], "freon_0.75": [0.16, 0.16]}], "G1_unif": [500, {"polar": [0.16, 0.16]}], "G2_unif": [500, {"polar": [0.16, 0.16]}]}
+done results/B/eval/G1__adam.jsonl 3s
+done results/B/eval/G1__sgd.jsonl 3s
+done results/B/eval/G1__muon_ns5.jsonl 4s
+done results/B/eval/G1__polar.jsonl 5s
+done results/B/eval/G1__normsgd.jsonl 3s
+done results/B/eval/G1__kaon_chaos.jsonl 4s
+done results/B/eval/G1__kaon_iid.jsonl 5s
+done results/B/eval/G1__freon_0.25.jsonl 5s
+done results/B/eval/G1__freon_0.75.jsonl 5s
+done results/B/eval/G3__sgd.jsonl 3s
+done results/B/eval/G3__adam.jsonl 3s
+done results/B/eval/G3__polar.jsonl 5s
+done results/B/eval/G3__muon_ns5.jsonl 4s
+done results/B/eval/G3__normsgd.jsonl 3s
+done results/B/eval/G3__kaon_chaos.jsonl 4s
+done results/B/eval/G3__kaon_iid.jsonl 5s
+done results/B/eval/G3__freon_0.25.jsonl 5s
+done results/B/eval/G3__freon_0.75.jsonl 6s
+done results/B/eval/G2__sgd.jsonl 2s
+done results/B/eval/G1_unif__polar.jsonl 6s
+done results/B/eval/G2__adam.jsonl 3s
+done results/B/eval/G2__muon_ns5.jsonl 5s
+done results/B/eval/G2__polar.jsonl 6s
+done results/B/eval/G2__normsgd.jsonl 3s
+done results/B/eval/G2__kaon_chaos.jsonl 4s
+done results/B/eval/G2__kaon_iid.jsonl 7s
+done results/B/eval/G2__freon_0.25.jsonl 6s
+done results/B/eval/G4__sgd.jsonl 3s
+done results/B/eval/G2__freon_0.75.jsonl 5s
+done results/B/eval/G4__adam.jsonl 2s
+done results/B/eval/G4__muon_ns5.jsonl 3s
+done results/B/eval/G4__polar.jsonl 4s
+done results/B/eval/G4__normsgd.jsonl 2s
+done results/B/eval/G4__kaon_chaos.jsonl 3s
+done results/B/eval/G4__kaon_iid.jsonl 4s
+done results/B/eval/G4__freon_0.25.jsonl 4s
+done results/B/eval/G4__freon_0.75.jsonl 3s
+done results/B/eval/G2_unif__polar.jsonl 4s
+done results/B/eval/OR__sgd.jsonl 1s
+done results/B/eval/OR__adam.jsonl 1s
+done results/B/eval/OR__muon_ns5.jsonl 2s
+done results/B/eval/OR__polar.jsonl 3s
+done results/B/eval/OR__normsgd.jsonl 1s
+done results/B/eval/OR__kaon_chaos.jsonl 2s
+done results/B/eval/OR__kaon_iid.jsonl 3s
+done results/B/eval/OR__freon_0.25.jsonl 3s
+done results/B/eval/OR__freon_0.75.jsonl 3s
+ALL B DONE

@@ -1,0 +1,115 @@
+\begin{thebibliography}{17}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Bernstein et~al.(2018)Bernstein, Wang, Azizzadenesheli, and
+  Anandkumar]{bernstein2018signsgd}
+Bernstein, J., Wang, Y.-X., Azizzadenesheli, K., and Anandkumar, A.
+\newblock {signSGD}: Compressed optimisation for non-convex problems.
+\newblock \emph{arXiv preprint arXiv:1802.04434}, 2018.
+
+\bibitem[Elhage et~al.(2022)Elhage, Hume, Olsson, Schiefer, Henighan, Kravec,
+  Hatfield-Dodds, Lasenby, Drain, Chen, Grosse, McCandlish, Kaplan, Amodei,
+  Wattenberg, and Olah]{elhage2022tms}
+Elhage, N., Hume, T., Olsson, C., Schiefer, N., Henighan, T., Kravec, S.,
+  Hatfield-Dodds, Z., Lasenby, R., Drain, D., Chen, C., Grosse, R., McCandlish,
+  S., Kaplan, J., Amodei, D., Wattenberg, M., and Olah, C.
+\newblock Toy models of superposition.
+\newblock \emph{arXiv preprint arXiv:2209.10652}, 2022.
+
+\bibitem[Elhage et~al.(2023)Elhage, Lasenby, and Olah]{elhage2023privileged}
+Elhage, N., Lasenby, R., and Olah, C.
+\newblock Privileged bases in the transformer residual stream.
+\newblock Transformer Circuits Thread,
+  \url{https://transformer-circuits.pub/2023/privileged-basis/}, 2023.
+
+\bibitem[He et~al.(2024)He, Noci, Paliotta, Schlag, and Hofmann]{he2024outlier}
+He, B., Noci, L., Paliotta, D., Schlag, I., and Hofmann, T.
+\newblock Understanding and minimising outlier features in neural network
+  training.
+\newblock \emph{arXiv preprint arXiv:2405.19279}, 2024.
+
+\bibitem[Jermyn et~al.(2022)Jermyn, Schiefer, and
+  Hubinger]{jermyn2022engineering}
+Jermyn, A.~S., Schiefer, N., and Hubinger, E.
+\newblock Engineering monosemanticity in toy models.
+\newblock \emph{arXiv preprint arXiv:2211.09169}, 2022.
+
+\bibitem[Jordan et~al.(2024)Jordan, Jin, Boza, You, Cesista, Newhouse, and
+  Bernstein]{jordan2024muon}
+Jordan, K., Jin, Y., Boza, V., You, J., Cesista, F., Newhouse, L., and
+  Bernstein, J.
+\newblock Muon: An optimizer for hidden layers in neural networks.
+\newblock Blog post, \url{https://kellerjordan.github.io/posts/muon/}, 2024.
+
+\bibitem[Kingma \& Ba(2014)Kingma and Ba]{kingma2014adam}
+Kingma, D.~P. and Ba, J.
+\newblock Adam: A method for stochastic optimization.
+\newblock \emph{arXiv preprint arXiv:1412.6980}, 2014.
+
+\bibitem[Kunstner et~al.(2023)Kunstner, Chen, Lavington, and
+  Schmidt]{kunstner2023noise}
+Kunstner, F., Chen, J., Lavington, J.~W., and Schmidt, M.
+\newblock Noise is not the main factor behind the gap between {SGD} and {Adam}
+  on transformers, but sign descent might be.
+\newblock \emph{arXiv preprint arXiv:2304.13960}, 2023.
+
+\bibitem[Kunstner et~al.(2024)Kunstner, Yadav, Milligan, Schmidt, and
+  Bietti]{kunstner2024heavy}
+Kunstner, F., Yadav, R., Milligan, A., Schmidt, M., and Bietti, A.
+\newblock Heavy-tailed class imbalance and why {Adam} outperforms gradient
+  descent on language models.
+\newblock \emph{arXiv preprint arXiv:2402.19449}, 2024.
+
+\bibitem[Li et~al.(2025)Li, Wen, and Lyu]{li2025adamsharp}
+Li, X., Wen, H., and Lyu, K.
+\newblock Adam reduces a unique form of sharpness: Theoretical insights near
+  the minimizer manifold.
+\newblock \emph{arXiv preprint arXiv:2511.02773}, 2025.
+
+\bibitem[Li et~al.(2021)Li, Wang, and Arora]{li2021zeroloss}
+Li, Z., Wang, T., and Arora, S.
+\newblock What happens after {SGD} reaches zero loss? -- a mathematical
+  framework.
+\newblock \emph{arXiv preprint arXiv:2110.06914}, 2021.
+
+\bibitem[Liu et~al.(2025)Liu, Su, Yao, et~al.]{liu2025muonscalable}
+Liu, J., Su, J., Yao, X., et~al.
+\newblock Muon is scalable for {LLM} training.
+\newblock \emph{arXiv preprint arXiv:2502.16982}, 2025.
+
+\bibitem[Malladi et~al.(2022)Malladi, Lyu, Panigrahi, and
+  Arora]{malladi2022sde}
+Malladi, S., Lyu, K., Panigrahi, A., and Arora, S.
+\newblock On the {SDE}s and scaling rules for adaptive gradient algorithms.
+\newblock \emph{arXiv preprint arXiv:2205.10287}, 2022.
+
+\bibitem[Schmidt(2026)]{schmidt2026degenerate}
+Schmidt, C.
+\newblock Training selects between loss-degenerate representational geometries
+  in a toy model of superposition.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2026.
+
+\bibitem[Xie et~al.(2024)Xie, Mohamadi, and Li]{xie2024linf}
+Xie, S., Mohamadi, M.~A., and Li, Z.
+\newblock Adam exploits $\ell_\infty$-geometry of loss landscape via
+  coordinate-wise adaptivity.
+\newblock \emph{arXiv preprint arXiv:2410.08198}, 2024.
+
+\bibitem[Zhang et~al.(2026)Zhang, Wen, Li, and Lyu]{zhang2026finegrained}
+Zhang, K., Wen, H., Li, X., and Lyu, K.
+\newblock Fine-grained analysis of {Adam}'s implicit bias near the minimizer
+  manifold.
+\newblock \emph{arXiv preprint arXiv:2612.00236}, 2026.
+
+\bibitem[Zhang et~al.(2024)Zhang, Maes, Milligan, Jolicoeur-Martineau,
+  Mitliagkas, Scieur, Lacoste-Julien, and Guille-Escuret]{zhang2024rotation}
+Zhang, T.~H., Maes, L., Milligan, A., Jolicoeur-Martineau, A., Mitliagkas, I.,
+  Scieur, D., Lacoste-Julien, S., and Guille-Escuret, C.
+\newblock Understanding {Adam} requires better rotation dependent assumptions.
+\newblock \emph{arXiv preprint arXiv:2410.19964}, 2024.
+
+\end{thebibliography}

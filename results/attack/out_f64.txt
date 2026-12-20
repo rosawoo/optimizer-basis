@@ -1,0 +1,4 @@
+f64_lr0.004 At=-0.089 At_wall=-0.090 At_rownorm=-0.087 At_topm=-0.149 FL_med=+0.304 FL0=+0.379 kurt_ratio=+0.834 rownorm_cv=+0.009 nrep=+40.000 loss=+0.007
+f32_lr0.004 At=-0.081 At_wall=-0.081 At_rownorm=-0.083 At_topm=-0.121 FL_med=+0.307 FL0=+0.380 kurt_ratio=+0.844 rownorm_cv=+0.007 nrep=+40.000 loss=+0.007
+f64_lr0.064 At=+0.080 At_wall=+0.079 At_rownorm=+0.081 At_topm=+0.174 FL_med=+0.411 FL0=+0.380 kurt_ratio=+1.159 rownorm_cv=+0.009 nrep=+40.000 loss=+0.006
+f32_lr0.064 At=+0.079 At_wall=+0.080 At_rownorm=+0.078 At_topm=+0.141 FL_med=+0.395 FL0=+0.380 kurt_ratio=+1.167 rownorm_cv=+0.008 nrep=+40.000 loss=+0.007

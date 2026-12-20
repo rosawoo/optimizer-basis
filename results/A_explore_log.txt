@@ -1,0 +1,21 @@
+done results/A/x_long/ltms__adam.jsonl 314s
+done results/A/x_batch/ltms__adam__B4096.jsonl 413s
+done results/A/x_relu_hilr/abs__adam.jsonl 103s
+done results/A/x_relu_hilr/rae__adam.jsonl 88s
+done results/A/x_relu_hilr/abs__adam_rotH.jsonl 102s
+done results/A/x_eps/ltms__adam__lr0.008__eps1e-08.jsonl 40s
+done results/A/x_relu_hilr/rae__adam_rotH.jsonl 88s
+done results/A/x_eps/ltms__adam__lr0.008__eps1e-05.jsonl 43s
+done results/A/x_eps/ltms__adam__lr0.008__eps0.0001.jsonl 38s
+done results/A/x_eps/ltms__adam__lr0.008__eps0.001.jsonl 39s
+done results/A/x_eps/ltms__adam__lr0.008__eps0.01.jsonl 40s
+done results/A/x_eps/ltms__adam__lr0.008__eps0.1.jsonl 39s
+done results/A/x_eps/ltms__adam__lr0.008__eps1.jsonl 38s
+done results/A/x_eps/ltms__adam__lr0.064__eps1e-08.jsonl 39s
+done results/A/x_eps/ltms__adam__lr0.064__eps1e-05.jsonl 40s
+done results/A/x_eps/ltms__adam__lr0.064__eps0.0001.jsonl 40s
+done results/A/x_eps/ltms__adam__lr0.064__eps0.001.jsonl 38s
+done results/A/x_eps/ltms__adam__lr0.064__eps0.01.jsonl 37s
+done results/A/x_eps/ltms__adam__lr0.064__eps0.1.jsonl 44s
+done results/A/x_eps/ltms__adam__lr0.064__eps1.jsonl 44s
+EXPLORE DONE
