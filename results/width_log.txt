@@ -1,0 +1,13 @@
+done results/width/n40m20__lr0.064__T24000.jsonl 77s
+done results/width/n80m20__lr0.064__T24000.jsonl 141s
+done results/width/n40m10__lr0.064__T24000.jsonl 71s
+done results/width/n80m40__lr0.064__T24000.jsonl 158s
+done results/width/n160m40__lr0.004__T1500.jsonl 23s
+done results/width/n80m40__lr0.004__T1500.jsonl 10s
+done results/width/n80m20__lr0.004__T1500.jsonl 9s
+done results/width/n40m20__lr0.004__T1500.jsonl 5s
+done results/width/n20m10__lr0.004__T1500.jsonl 3s
+done results/width/n40m10__lr0.004__T1500.jsonl 4s
+done results/width/n20m10__lr0.064__T24000.jsonl 41s
+done results/width/n160m40__lr0.064__T24000.jsonl 330s
+WIDTH DONE

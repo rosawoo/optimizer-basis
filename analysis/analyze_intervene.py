@@ -1,6 +1,6 @@
 """Offline analysis of the Haar-rotated checkpoint intervention (plans/PROTOCOL_v3.md).
 For every slot and snapshot, computes (relative to the slot's own t=0 snapshot):
-  At (256-rotation Haar null, analysis/audit/geometry.py), test loss on a common test set,
+  At (exact Haar null f(m), analysis/audit/geometry.py), test loss on a common test set,
   functional feature count, rel. Gram change ||G_t-G_0||_F/||G_0||_F, rel. bias change,
   rel. prediction change ||yhat_t-yhat_0||/||yhat_0|| on the common test set,
   raw rel. weight change ||W_t-W_0||/||W_0||, Procrustes residual min_Q ||W_t-QW_0||/||W_0||.
@@ -9,7 +9,7 @@ Usage: python analysis/analyze_intervene.py {pilot|final}"""
 import glob, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from analysis.audit.geometry import fl, null_mean, norm_score, functional_rep, sample
+from analysis.audit.geometry import at_exact, functional_rep, sample
 
 CONFIGS = {'C1': (40, 10, 0.99, 0.97), 'C2': (40, 20, 0.99, 0.97)}
 
@@ -55,9 +55,8 @@ def main(phase, nrot=256, every=2):
                 kr = ref[seeds[k]]
                 Wr, br = Ws[i, kr], bs[i, kr]
                 yr = pred(Wr, br, x)
-                FL = fl(W)
                 rows.append(dict(cid=cid, eta_c=eta, arm=str(arms[k]), seed=int(seeds[k]), t=int(ts[i]),
-                                 At=float(norm_score(FL, null_mean(fl, W, rng, nrot))),
+                                 At=float(at_exact(W)),
                                  test_loss=float((iw[:, None] * (y - x) ** 2).sum(0).mean()),
                                  nfunc=int(functional_rep(W, b).sum()),
                                  gram_rel=float(np.linalg.norm(G - G0) / np.linalg.norm(G0)),

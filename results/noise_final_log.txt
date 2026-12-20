@@ -1,0 +1,17 @@
+done results/noise_final/C1__s8104.jsonl 298s
+done results/noise_final/C1__s8106.jsonl 300s
+done results/noise_final/C1__s8100.jsonl 302s
+done results/noise_final/C1__s8102.jsonl 311s
+done results/noise_final/C1__s8110.jsonl 465s
+done results/noise_final/C1__s8112.jsonl 469s
+done results/noise_final/C1__s8114.jsonl 463s
+done results/noise_final/C1__s8108.jsonl 577s
+done results/noise_final/C2__s8100.jsonl 486s
+done results/noise_final/C2__s8102.jsonl 484s
+done results/noise_final/C2__s8104.jsonl 484s
+done results/noise_final/C2__s8106.jsonl 428s
+done results/noise_final/C2__s8108.jsonl 263s
+done results/noise_final/C2__s8110.jsonl 264s
+done results/noise_final/C2__s8112.jsonl 265s
+done results/noise_final/C2__s8114.jsonl 257s
+NOISE DONE final

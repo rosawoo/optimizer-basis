@@ -81,3 +81,14 @@
   adds geometry diagnostics. It does not change any preregistered verdict.
 - 2026-12-20 ~18:35–18:50 UTC: pilots run on seeds 7000–7003 (intervention) and 8000–8003 (noise).
   Then `plans/PROTOCOL_v3.md` was written and committed before any final-seed run.
+- 2026-12-20 18:56 UTC, final runs in progress, no final result looked at: PROTOCOL_v3 §2 says final Ã
+  values are recomputed with 256 Haar rotations. We instead use the exact Haar mean f(m) (shown in
+  `analysis/theory/haar_null.py` to be a constant for norm-selected represented sets; 4e7-sample
+  Monte Carlo, SE ≤ 2e-5). This removes rotation-sampling noise (SD 0.002–0.004 per run) and
+  changes no decision rule.
+- 2026-12-20 19:39 UTC, after Study N final results were seen: added an EXPLORATORY, post hoc
+  follow-up (`scripts/run_noise_followup.py`, seeds 8200–8207): deterministic λ=0 Adam at peak lr
+  0.128/0.256/0.512 (and λ=1 at the same rates), because the λ=0 arm also takes much smaller Adam
+  steps than the λ=1 arm. Not part of the protocol's primary family. Reported as exploratory.
+- Study N/I/W outcomes: all runs finished, no run had a non-finite test loss, so nothing was
+  excluded. Study W used less compute than estimated, so the cap rule was not triggered.

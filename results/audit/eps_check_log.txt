@@ -1,0 +1,14 @@
+1e-08 selected 0.008 {'t': 6000, 'loss': 0.00592, 'At': -0.08211, 'frac_adamlike': 1.0, 'median_sqrt_vhat': 0.0004, 'upd_rms': 0.00018} mean upd_rms 0.0009634925340306794
+1e-08 lr0.032 0.032 {'t': 6000, 'loss': 0.00584, 'At': 0.00505, 'frac_adamlike': 1.0, 'median_sqrt_vhat': 0.0004, 'upd_rms': 0.0007} mean upd_rms 0.0035214057640814704
+1e-05 selected 0.008 {'t': 6000, 'loss': 0.00605, 'At': -0.08037, 'frac_adamlike': 1.0, 'median_sqrt_vhat': 0.0004, 'upd_rms': 0.00018} mean upd_rms 0.0009432203249180733
+1e-05 lr0.032 0.032 {'t': 6000, 'loss': 0.00579, 'At': 0.01128, 'frac_adamlike': 1.0, 'median_sqrt_vhat': 0.0004, 'upd_rms': 0.00067} mean upd_rms 0.0034573037533013515
+0.0001 selected 0.008 {'t': 6000, 'loss': 0.00585, 'At': -0.06814, 'frac_adamlike': 1.0, 'median_sqrt_vhat': 0.0004, 'upd_rms': 0.00014} mean upd_rms 0.00079507943905346
+0.0001 lr0.032 0.032 {'t': 6000, 'loss': 0.0058, 'At': 0.00993, 'frac_adamlike': 1.0, 'median_sqrt_vhat': 0.00041, 'upd_rms': 0.00056} mean upd_rms 0.002950967906789955
+0.001 selected 0.017787747672976292 {'t': 6000, 'loss': 0.00612, 'At': -0.02962, 'frac_adamlike': 0.00187, 'median_sqrt_vhat': 0.00039, 'upd_rms': 0.00012} mean upd_rms 0.0006979302749433254
+0.001 lr0.032 0.032 {'t': 6000, 'loss': 0.00593, 'At': -0.02231, 'frac_adamlike': 0.00438, 'median_sqrt_vhat': 0.00039, 'upd_rms': 0.00022} mean upd_rms 0.0012194518890249262
+0.01 selected 0.17787747672976292 {'t': 6000, 'loss': 0.00586, 'At': 0.00108, 'frac_adamlike': 0.0, 'median_sqrt_vhat': 0.00039, 'upd_rms': 0.00017} mean upd_rms 0.0010185677869166763
+0.01 lr0.032 0.032 {'t': 6000, 'loss': 0.0069, 'At': 0.00626, 'frac_adamlike': 0.0, 'median_sqrt_vhat': 0.00041, 'upd_rms': 3e-05} mean upd_rms 0.00021884655740908026
+0.1 selected 1.7787747672976293 {'t': 6000, 'loss': 0.00604, 'At': -0.00104, 'frac_adamlike': 0.0, 'median_sqrt_vhat': 0.00039, 'upd_rms': 0.00018} mean upd_rms 0.0010753812389782864
+0.1 lr0.032 0.032 {'t': 6000, 'loss': 0.00887, 'At': -0.01426, 'frac_adamlike': 0.0, 'median_sqrt_vhat': 0.00043, 'upd_rms': 0.0} mean upd_rms 5.071669881207878e-05
+1.0 selected 17.787747672976295 {'t': 6000, 'loss': 0.00602, 'At': 0.00975, 'frac_adamlike': 0.0, 'median_sqrt_vhat': 0.00039, 'upd_rms': 0.00018} mean upd_rms 0.001080420563794928
+1.0 lr0.032 0.032 {'t': 6000, 'loss': 0.0367, 'At': -0.00155, 'frac_adamlike': 0.0, 'median_sqrt_vhat': 0.0005, 'upd_rms': 0.0} mean upd_rms 1.0703477695320944e-05

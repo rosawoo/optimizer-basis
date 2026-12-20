@@ -1,0 +1,167 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+
+% Attempt to make hyperref and algorithmic work together better:
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Initial blind version submitted for review:
+\usepackage{icml2027}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+
+\newcommand{\At}{\tilde A}
+\newcommand{\rotH}{Adam-rotH}
+\newcommand{\C}{\textsc{c}}
+\newcommand{\R}{\textsc{r}}
+\newcommand{\NA}{\textsc{fail(na)}}
+
+\icmltitlerunning{Adam's Privileged Basis Is a Noise-Driven Drift, Not a Property}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Adam's Privileged Basis Is a Noise-Driven Drift, Not a Property:\texorpdfstring{\\}{ }
+    Pre-Registered Evidence from Rotation-Symmetric Toy Models}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Rosa Wu}{harvard}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{harvard}{Harvard University, Cambridge, MA, USA}
+
+  \icmlcorrespondingauthor{Rosa Wu}{rosawu@college.harvard.edu}
+
+  \icmlkeywords{Machine Learning, ICML, optimizers, Adam, privileged basis, superposition, interpretability}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Toy models of superposition are routinely trained with Adam, and Adam is suspected of creating privileged neuron bases. We isolate this effect in a linear tied toy model whose loss is exactly invariant to hidden rotations, so any feature--neuron alignment must come from the optimizer. We prove, and verify on held-out seeds, that rotation-equivariant optimizers (SGD with momentum, Muon) and Adam run in a randomly rotated parameterization sit exactly on a Haar random-rotation null. Adam does not, but the \emph{sign} of its basis is not fixed. Small-learning-rate or short Adam training is \emph{anti}-aligned: features are spread over neurons more than under a random rotation. Large-learning-rate, long training is aligned, reaching near-perfect alignment ($\At{\approx}0.98$) with 20 hidden units. On fresh seeds in six configurations the contrast is $+0.52$ $[0.51,0.53]$. However, the pre-registered test formally failed, because our own loss-based exclusion rule voided one required cell. The aligned drift needs minibatch noise: a fixed batch shifts alignment by $-0.096$ $[-0.114,-0.078]$ and leaves the model anti-aligned. Signum is anti-aligned at its tuned learning rate, and increasing Adam's $\epsilon$ removes the basis monotonically. In ReLU autoencoders, tying Adam's coordinate frame to the neurons makes them \emph{less} monosemantic than a frame-decoupled control at small learning rate. This cost closes at large learning rate and long training. A pre-registered hypothesis that the drift runs on an $\eta^2 t$ clock was refuted (fitted exponent $1.375$ $[1.30,1.45]$). Interpretability results obtained on Adam-trained toy models therefore depend on learning rate, run length and batch noise, and should report them.
+\end{abstract}
+
+\section{Introduction}
+Whether neurons are monosemantic is often treated as a property of the architecture and data~\citep{elhage2022tms,jermyn2022engineering}. Yet the optimizer can choose a basis on its own. \citet{elhage2023privileged} attributed outlier dimensions in the transformer residual stream to Adam's per-coordinate normalizer by ruling out the alternatives. \citet{he2024outlier} relate outlier features to the optimizer, and \citet{zhang2024rotation} show that Adam's behaviour depends on the parameter basis. Toy models of superposition (TMS) are the standard testbed for these questions, and they are almost always trained with Adam~\citep{elhage2022tms,schmidt2026degenerate}. So a basic question is unanswered: in a setting where \emph{only} the optimizer can break the symmetry, does Adam create a feature-aligned (monosemantic) basis, an anti-aligned one, or neither, and does the answer depend on its hyperparameters?
+
+We study this in the tied linear-hidden TMS of \citet{elhage2022tms}, $\hat x = \mathrm{ReLU}(W^\top W x + b)$. Its loss is exactly invariant to $W\!\to\!RW$ for every $R\in O(m)$. That invariance gives an \emph{exact} null for any alignment statistic. We then move to ReLU autoencoders, where no such symmetry exists. Our contributions:
+\begin{enumerate}\itemsep0pt
+\item A symmetry argument and a control design. These yield an exact Haar null and a ``rotated-Adam'' arm that keeps Adam's dynamics but decouples its frame from the neurons. Equivariant optimizers (SGD-m, Muon~\citep{jordan2024muon}) and rotated Adam sit on the null to within $0.01$.
+\item Evidence from two pre-registered studies on disjoint seeds. They show that Adam's feature--neuron alignment depends on learning rate $\eta$ and training length $T$ and changes sign along them. The aligned drift requires gradient noise. A large $\epsilon$ removes the basis. Signum~\citep{bernstein2018signsgd} is anti-aligned at its tuned lr.
+\item In ReLU autoencoders, Adam's frame makes neurons \emph{less} monosemantic than the frame-decoupled control at small lr, and this cost closes at large $\eta T$.
+\item An honest ledger. Our original directional hypothesis (``Adam is anti-aligned'') and our mechanistic clock hypothesis ($\eta^2 t$, motivated by slow-SDE theory~\citep{li2025adamsharp,zhang2026finegrained}) were both refuted. We report every pre-registered prediction (Table~\ref{tab:prereg}).
+\end{enumerate}
+
+\section{Setup}
+\textbf{Models.} \emph{L-TMS}: $\hat x=\mathrm{ReLU}(W^\top W x+b)$, $W\in\mathbb R^{m\times n}$, loss $\sum_i I_i(x_i-\hat x_i)^2$. Each $x_i\sim U[0,1]$ with probability $1-S$ and is $0$ otherwise. The default is $n{=}40$, $m{=}10$, $S{=}0.99$, $I_i{=}0.97^{i-1}$, $B{=}512$, fresh samples at every step, a 200-step warmup and cosine decay. \emph{R-AE}: $h=\mathrm{ReLU}(W_1x+b_1)$, $\hat x=\mathrm{ReLU}(W_2h+b_2)$, untied. \emph{ABS}: R-AE-like with $x\sim U[-1,1]$ and target $|x|$ ($m{=}20$).
+
+\textbf{Optimizers.} SGD-m (0.9); Adam~\citep{kingma2014adam} ($\beta{=}(0.9,0.999)$, $\epsilon{=}10^{-8}$); Signum; Muon with an exact polar factor; and \emph{\rotH}. \rotH{} parameterizes $W{=}RW'$ with a fixed Haar $R$ per seed and runs Adam on $W'$. In ReLU models it uses $W_1{=}RW_1'$, $b_1{=}Rb_1'$, $W_2{=}W_2'R^\top$. Hidden-space vectors of the equivariant arms use SGD-m, so that equivariance is preserved.
+
+\textbf{Metrics.} \emph{Feature localization} is $\mathrm{FL}=\mathrm{mean}_i \max_j W_{ji}^2/\sum_j W_{ji}^2$, taken over represented features. Its exact null is $\mathrm{FL}_0(W)=\mathbb E_{R\sim\mathrm{Haar}}\mathrm{FL}(RW)$, estimated with 64 rotations per trained model. Normalized alignment is $\At=(\mathrm{FL}-\mathrm{FL}_0)/(1-\mathrm{FL}_0)$: $0$ is the null, $1$ means axis-aligned, and $\At<0$ means features are \emph{more} spread over neurons than under a random rotation. For \rotH, $\At_R$ is the same statistic computed on $W'$, i.e.\ in Adam's own frame. In ReLU models we use the raw response monosemanticity $\mathrm{MS}=\mathrm{mean}_{j\,\mathrm{alive}}\max_i r_{ji}/\sum_i r_{ji}$, where $r_{ji}=|h_j(c e_i)-h_j(0)|$.
+
+\begin{proposition}\label{prop}
+Suppose $L(RW,b){=}L(W,b)$ for all $R\in O(m)$ and the law of $W_0$ is left-$O(m)$-invariant. Suppose also that the update map (including optimizer state) is equivariant, $U(R\cdot s){=}R\cdot U(s)$, as for SGD, heavy-ball, and Muon (since $\mathrm{polar}(RG)=R\,\mathrm{polar}(G)$). Then $W_t\overset{d}{=}RW_t$ for every $t$, and $\mathbb E\,\At(W_t)=0$. The same holds for \rotH{} in the neuron basis. Moreover, $\At_R(W'_t)$ under \rotH{} has the same law as $\At(W_t)$ under Adam.
+\end{proposition}
+\emph{Proof sketch.} Equivariance plus invariant initialization makes the law of the whole trajectory invariant. Because $\mathrm{FL}_0(RW){=}\mathrm{FL}_0(W)$, averaging over $R$ gives $\mathbb E\At{=}0$. For \rotH, $L(RW'){=}L(W')$, so $W'$ follows plain Adam, and $R$ is independent of it (App.~\ref{app:proof}). Adam and Signum are not equivariant~\citep{zhang2024rotation,xie2024linf}. Unit tests verify each equivariance step by step.
+
+\textbf{Protocol.} \emph{Study~1} pre-registered 13 predictions (A1: L-TMS; A2: ReLU). It tuned lr on seeds 0--7, evaluated on seeds 100--131 at tuned lr$\times\{\frac14,\frac12,1,2,4\}$, and applied Holm correction within the primary families. When it refuted the directional claim, we ran exploratory follow-ups on new seeds 200--215, and labelled them as exploratory. \emph{Study~2} (confirmatory) was pre-registered and committed before any run. It used fresh seeds 3000--3011 (12 per cell); six L-TMS configurations C1--C6, varying $(n,m)\in\{(40,10),(40,20),(80,20)\}$, $S\in\{.95,.99\}$, and importance-weighted vs.\ uniform; and a $3\eta\times3T$ Adam grid ($\eta\in\{.004,.016,.064\}$, $T\in\{1.5\text{k},6\text{k},24\text{k}\}$). It also included rotH and SGD-m gates, a noiseless arm, an R-AE grid, binding kill criteria, and Holm over five primary tests. All CIs are 95\% percentile bootstraps over seeds (10k resamples).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_study1.pdf}\vspace{-2mm}
+\caption{\textbf{Study 1} (L-TMS C1; 32 eval seeds; panels (b) and parts of (a), (c) are exploratory on seeds 200--215). (a)~$\At$ against lr. Adam-rotH in the neuron basis (green) sits on the null, as do SGD-m and Muon at all lrs (grey band). Adam (filled) and Adam-rotH measured in Adam's own frame (hollow) coincide, and both change sign with lr. Signum is the same curve shifted ${\approx}4\times$ lower in lr. (b)~Adam's $\At$ over training: anti-aligned early, then drifting towards alignment; black dashed and dotted curves are $T{=}24$k runs. (c)~Increasing $\epsilon$ removes the basis; black is pre-registered. (d)~Final raw MS in ReLU models: Adam is less monosemantic than Adam-rotH at small lr.}
+\label{fig:s1}\vspace{-3mm}
+\end{figure*}
+
+\section{Results}
+\textbf{(i) Theorem-backed null.} At tuned lr, SGD-m gives $\At{=}-0.007$ $[-0.016,0.003]$, Muon $+0.009$ $[-0.001,0.019]$, and \rotH{} (neuron basis) $-0.005$ $[-0.015,0.006]$, with $n{=}32$ each. $|\At|{\le}0.02$ at all 5 lrs and in 3 robustness configurations (A-P0 confirmed). In Study~2 the gates pass: $|\At|{\le}0.006$ for rotH in C1--C3 and for SGD-m. Adam's frame is tracked exactly: at matched lr, $\At_R(\text{rotH})-\At(\text{Adam})$ lies within $0.005$ at every lr tested (Fig.~\ref{fig:s1}a; gate G2 in Study~2). Adam's basis is therefore a pure optimizer-frame effect.
+
+\textbf{(ii) The sign of Adam's basis depends on lr and training length.} We pre-registered that Adam is \emph{anti}-aligned (A-P1). This was \emph{refuted} at tuned lr ($\At{=}-0.005$ $[-0.015,0.005]$). Across the evaluation lrs, $\At$ ranged from $-0.062$ to $+0.186$ $[0.169,0.203]$ (Fig.~\ref{fig:s1}a). Final losses were nearly flat over this range (0.006--0.007 for lr${\le}0.064$), so lr picks among near-degenerate solutions~\citep{schmidt2026degenerate}. Exploratory time courses show that every Adam run starts anti-aligned and drifts towards alignment (Fig.~\ref{fig:s1}b). Training $4\times$ longer at lr $0.032$ moves $\At$ from $-0.005$ to $+0.099$ $[0.084,0.113]$ with unchanged loss.
+
+Study~2 tested this sign reversal on fresh seeds (P1, Fig.~\ref{fig:s2}a). $\At(0.004,1.5\text{k})$ is negative in all six configurations ($-0.051$ to $-0.133$, all CIs exclude 0). $\At(0.064,24\text{k})$ is positive in all six ($+0.127$ to $+0.997$). The m${=}20$ configurations reach near-perfect alignment (C6: $+0.997$ $[0.995,0.998]$). The mean contrast is $\Delta\At{=}+0.519$ $[0.511,0.527]$. \textbf{P1 nevertheless formally failed.} The pre-registered rule excludes runs whose loss exceeds $3\times$ the median loss of the $\eta{=}0.004$ cell, and voids any cell with ${>}25\%$ exclusions. Any test that needs a void cell counts as failed. C2 ($m{=}20$, $S{=}.99$) is nearly lossless (median $3{\times}10^{-4}$), so the threshold is $9{\times}10^{-4}$. At $(0.064,24\text{k})$, 9 of 12 Adam runs exceeded it, with losses of $3{\times}10^{-4}$ to $1.3{\times}10^{-2}$ and 1--7 of 40 features dropped. The rotation-symmetric \rotH{} control failed the same way (10 of 12 runs), which indicates a high-lr loss effect rather than an alignment artefact. The 3 retained C2 runs give $+0.977$. Without the exclusion rule (non-binding), P1 holds in 6/6 configurations. We therefore claim the sign reversal as a replicated empirical pattern, \emph{not} as a confirmed pre-registered result. Its magnitude varies strongly with configuration, especially with $m$.
+
+\textbf{(iii) The aligned drift requires minibatch noise (P4, confirmed).} In C1 at $\eta{=}0.064$, $T{=}6$k, $B{=}2048$, we reused one fixed batch at every step. This gave $\At{=}-0.042$ $[-0.058,-0.027]$, against $+0.054$ $[0.044,0.064]$ for fresh batches. The difference is $-0.096$ $[-0.114,-0.078]$ (Holm $p{<}10^{-4}$; Fig.~\ref{fig:s2}d). Without noise, Adam stays anti-aligned even at the lr where it otherwise aligns. Consistently, in exploratory runs a larger batch slowed the drift ($B{=}4096$ vs.\ $512$: $-0.030$ $[-0.045,-0.014]$).
+
+\textbf{What is the clock?} Slow-SDE analyses of Adam near the minimizer manifold~\citep{li2025adamsharp,zhang2026finegrained,li2021zeroloss,malladi2022sde} suggested drift along the symmetry orbit on an $\eta^2 t$ timescale. We pre-registered that $\At$ is a function of $\eta^a T$ with $\hat a\in[1.4,2.6]$ (P2). This was \textbf{refuted}: $\hat a{=}1.375$ $[1.300,1.450]$ (Fig.~\ref{fig:s2}f), and the per-configuration $\hat a$ ranged from $1.28$ to $2.25$. Pairs matched on $\eta T$ and pairs matched on $\eta^2T$ were equally dissimilar (mean $|\Delta\At|$ 0.061 vs.\ 0.061). As exploratory context only, the CI excludes $a{=}1$, so neither ``$\eta t$'' nor ``$\eta^2 t$'' is an adequate one-parameter clock. A pre-registered sharpness proxy test (P3) met its numeric criteria but also needed the void cell, and by our kill rule we draw no mechanistic conclusion from it. We cite the slow-SDE theory as related, not as an explanation we have established.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_confirm.pdf}\vspace{-2mm}
+\caption{\textbf{Study 2 (confirmatory; fresh seeds, 12 per cell, 936 runs).} (a, b) $\At$ against $\eta T$ and $\eta^2T$ for six configurations; neither clock collapses the curves (amplitude differs with $m$). The hollow square is the void (NA) cell, plotted from all runs. (c) Sharpness proxy $z_\Phi$: its test also needed the void cell, so no mechanistic claim is made. (d) Noise dependence (P4, confirmed). (e) R-AE frame cost against $\eta^2T$ (P5, confirmed). (f) Fitted clock exponent: the pre-registered $\eta^2t$ clock was refuted.}
+\label{fig:s2}\vspace{-3mm}
+\end{figure*}
+
+\textbf{(iv) $\epsilon$ and sign descent (Study~1, confirmed).} With lr retuned per $\epsilon$, $\At$ rises monotonically from $-0.064$ ($\epsilon{=}10^{-8}$) to $-0.008$ $[-0.016,0.001]$ ($\epsilon{=}1$). The Spearman correlation is $0.86$ (A-P6, Holm $p{=}0.027$; Fig.~\ref{fig:s1}c). This matches large-$\epsilon$ Adam becoming rotation-equivariant SGD. Signum is anti-aligned at its tuned lr, $-0.057$ $[-0.066,-0.047]$ (A-P1s), and lies below Adam ($-0.052$ paired). Signum's curve is the same as Adam's shifted ${\approx}4\times$ lower in lr (exploratory), so ``anti-aligned'' is again lr-specific. This links the basis to the sign-descent character of Adam~\citep{kunstner2023noise,kunstner2024heavy}, but we do not test that link causally.
+
+\textbf{(v) ReLU models: Adam's frame can \emph{lower} monosemanticity.} We pre-registered that decoupling Adam's frame from the neurons would not change MS (TOST $\pm0.03$, A-P2a). This was \textbf{refuted in the opposite direction}: at matched loss, $\mathrm{MS(Adam)}-\mathrm{MS(rotH)}{=}-0.069$ (90\% CI $[-0.081,-0.057]$) in R-AE and $-0.032$ $[-0.034,-0.029]$ in ABS. Adam is less monosemantic than the same optimizer with a random frame, and also less than SGD-m after adjusting for dead units, number of represented features, and loss (A-P2b refuted: $-0.030$ / $-0.037$). In Study~2 we pre-registered that this cost closes along $\eta T$ (P5). This was \textbf{confirmed}. The final-step gap is $-0.041$ $[-0.055,-0.027]$ at $(0.001,1.5\text{k})$ and $+0.028$ $[-0.012,0.076]$ at $(0.016,24\text{k})$. The contrast is $+0.069$ $[0.025,0.119]$ and the Spearman correlation over the 9 cells is $0.87$ (Holm $p{<}10^{-4}$; Fig.~\ref{fig:s2}e). The closure happens late in training: read at the matched-loss step, the gap at $\eta{=}0.016$ is still $-0.034$. This parallels L-TMS: small-$\eta T$ Adam is denser than chance, and the effect fades as the drift proceeds.
+
+\textbf{Pre-registration and deviations.} Both protocols, every deviation (timestamped), and all raw logs are in the repository. Deviations: (1)~Study~1's directional prediction was informed by pilots; evaluation seeds were disjoint. (2)~The Study~1 follow-ups (Fig.~\ref{fig:s1}b, parts of a and c, ReLU high-lr) are post hoc, and they motivated Study~2. (3)~Study~2 exceeded its compute cap (1.63 vs.\ 1.5 CPU-h). This was detected mid-run before any result was viewed. The cap rule (drop C6) was run as a sensitivity analysis and gives identical verdicts. (4)~The exclusion rule voided C2's $(0.064,24\text{k})$ cell, so P1--P3 fail as written; we do not override this. A separate pre-registered study in the same project, on Muon in associative memory, was ceiling- or floor-limited and is not reported here.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{All pre-registered Paper-A predictions across both studies. $^\ast$\,=\,primary (Holm family). \C{} confirmed, \R{} refuted, \NA{} failed because a required cell was void (numeric criteria met).}
+\label{tab:prereg}\vspace{-1mm}
+\begin{tabular}{@{}llp{3.55cm}l@{}}
+\toprule
+& ID & prediction & verdict \\
+\midrule
+\multirow{9}{*}{\rotatebox{90}{Study 1: L-TMS}}
+& A-P0 & SGD-m/Muon/rotH on null & \C{} \\
+& A-P0b & $\At_R$(rotH)$=\At$(Adam), own tuned lrs & \R{} (diff.\ lrs) \\
+& A-P1$^\ast$ & Adam anti-aligned at tuned lr & \R{} ($-0.005$) \\
+& A-P1s$^\ast$ & Signum anti-aligned & \C{} ($-0.057$) \\
+& A-P6$^\ast$ & $\epsilon$ dose-response & \C{} ($\rho{=}0.86$) \\
+& A-P1-lr & anti-aligned at all 5 lrs & \R{} \\
+& A-P1-sig & Signum below Adam & \C{} \\
+& A-P1-ml & A-P1 at matched loss & \R{} ($-0.024$) \\
+& A-P-R & Adam$<0$ in 3 robust.\ configs & \R{} ($+0.56$ at m=20) \\
+\midrule
+\multirow{4}{*}{\rotatebox{90}{S1: ReLU}}
+& A-P2a$^\ast$ & MS(Adam)$\equiv$MS(rotH) & \R{} ($-0.069$) \\
+& A-P2b$^\ast$ & Adam$\equiv$SGD-m, adjusted & \R{} \\
+& A-P2c & Muon$\equiv$SGD-m, adjusted & \R{} R-AE / equiv.\ ABS \\
+& A-P2d & SGD-m more dead units & \C{} \\
+\midrule
+\multirow{7}{*}{\rotatebox{90}{Study 2}}
+& G1, G2 & null and frame-tracking gates & pass \\
+& P1$^\ast$ & sign reversal along $\eta,T$ & \NA{} ($+0.52$) \\
+& P2$^\ast$ & clock is $\eta^2t$ & \R{} ($\hat a{=}1.375$) \\
+& P3$^\ast$ & sharpness proxy falls & \NA{} \\
+& P4$^\ast$ & drift needs noise & \C{} ($-0.096$) \\
+& P5$^\ast$ & ReLU frame cost closes & \C{} ($+0.069$) \\
+\bottomrule
+\end{tabular}\vspace{-3mm}
+\end{table}
+
+\section{Discussion and limitations}
+\textbf{Implications.} (1)~``Adam gives a privileged basis'' is underspecified. Its \emph{sign} depends on lr, run length and batch noise, and a short Adam run can produce codes that are \emph{less} neuron-aligned than a random rotation. (2)~Toy-model claims about superposition geometry or monosemanticity~\citep{elhage2022tms,jermyn2022engineering,schmidt2026degenerate} should report optimizer, $\eta$, $T$, $B$ and $\epsilon$, and ideally a rotated-optimizer control. That control is a single line of code and directly separates optimizer-induced alignment from alignment caused by the architecture. (3)~Equivariant optimizers such as Muon~\citep{jordan2024muon,liu2025muonscalable} create no basis in symmetric models, so any neuron alignment they produce must come from the architecture.
+
+\textbf{Limitations.} \emph{Toy models only.} The models have $n{\le}80$ and $m{\le}20$; we test no transformers, and transfer to the residual-stream outliers of \citet{elhage2023privileged} is untested. \emph{Formal status.} The central sign-reversal claim did not pass its pre-registered test (void-cell rule), and the configurations differ by an order of magnitude in amplitude. The clock is not identified ($\hat a{\approx}1.4$), and we offer no mechanism. \emph{ReLU readout.} At matched loss many SGD-m runs never reached the loss target (R-AE 32/80, ABS 24/80 excluded), so the SGD-m comparisons rest on a selected subset. MS is read at a different step for each arm, and the P5 closure is visible at the final step but not yet at the matched-loss step. \emph{Tuning.} L-TMS losses are nearly flat in lr, so the ``tuned lr'' is close to arbitrary, which is why we report full curves. \emph{Compute.} The total was ${\approx}5.3$ CPU-h. Study~2 overran its cap by 9\%; the sensitivity analysis is unchanged.
+
+\bibliographystyle{icml2027}
+\bibliography{refs}
+
+\appendix
+\section{Proof of Proposition~\ref{prop}}\label{app:proof}
+Let $s_t=(W_t,b_t,\text{state}_t)$, where hidden-space quantities (rows of $W$ and $W$-shaped momenta) transform as $R\cdot s$, and $b\in\mathbb R^n$ is untouched. Invariance $L(RW,b){=}L(W,b)$ implies $\nabla_W L(RW,b)=R\nabla_W L(W,b)$ and $\nabla_b L(RW,b)=\nabla_bL(W,b)$ for every minibatch. SGD and heavy-ball updates are linear in the gradient, so they commute with $R$. Muon applies $\mathrm{polar}(\cdot)$ to the momentum, and $\mathrm{polar}(RG)=R\,\mathrm{polar}(G)$ for orthogonal $R$. Hence $s_{t+1}=U(s_t;\xi_t)$ satisfies $U(R\cdot s;\xi)=R\cdot U(s;\xi)$ for every data draw $\xi$. If $s_0\overset{d}{=}R\cdot s_0$ (iid Gaussian $W_0$, zero momenta), induction gives $s_t\overset{d}{=}R\cdot s_t$. $\mathrm{FL}_0(W)=\mathbb E_Q\mathrm{FL}(QW)$ is $O(m)$-invariant. Therefore $\mathbb E\,\At(W_t)=\mathbb E_{W}\mathbb E_{R}\At(RW_t)=\mathbb E_W[(\mathrm{FL}_0-\mathrm{FL}_0)/(1-\mathrm{FL}_0)]=0$. For \rotH, $W'_t$ follows Adam on $L'(W')=L(RW')=L(W')$ from the same initial law, so $W'_t\overset{d}{=}W_t^{\text{Adam}}$ and $\At_R(W'_t)\overset{d}{=}\At(W^{\text{Adam}}_t)$. Since $R$ is Haar and independent of $W'_t$, $W_t=RW'_t$ is left-invariant, and the first part applies. Adam's elementwise $\sqrt{v}$ normalization and Signum's elementwise sign do not commute with $R$, so neither is covered. Unit tests verify each equivariance numerically, and that Adam-rotH reproduces Adam in the rotated frame step for step.
+
+\section{Additional details}
+\textbf{Study~1 settings.} $T{=}6000$. Tuned lrs: SGD-m 3.2, Adam 0.032, rotH 0.016, Muon 0.01, Signum 0.004. A-P0b compared each arm at its own tuned lr (0.032 vs.\ 0.016). Because $\At$ depends on lr, this was the wrong comparison; at the same lr the difference is ${\le}0.005$ (exploratory). The robustness configuration $(n,m,S){=}(40,20,.99)$ gave Adam $\At{=}+0.56$ $[0.49,0.63]$, the first hint of the $m$-dependence later replicated in Study~2 (secondary S1: $+0.977$).
+
+\textbf{Study~2 metric attacks (exploratory, scratch seeds).} Before Study~2 we checked whether $\At$ is an artefact. Our checks were the following. Computing it without the represented-feature threshold, on row-normalized $W$, and with a basis-free kurtosis ratio all reproduce $\At$; the threshold and row-normalized versions agree within $0.005$. In float64 it is unchanged. Losses are flat in lr up to 0.064, so lr$=0.128$ was excluded from the grid.
+
+\textbf{Exclusion rule (verbatim).} A run is excluded if its final probe loss is non-finite or exceeds $3\times$ the median of the $\eta{=}0.004$ cells of the same configuration and $T$. If more than 25\% of a cell is excluded, the cell is NA, and any test needing an NA cell counts as failed. The rule was intended to catch diverged high-lr runs. It did not anticipate a near-lossless configuration, in which a $3\times$ ratio corresponds to a tiny absolute loss.
+
+\textbf{Reproducibility.} Code, both pre-registrations, the deviation log, raw JSONL logs and analysis scripts are released (anonymized). All experiments ran on CPU, using at most 4 single-thread workers.
+\end{document}

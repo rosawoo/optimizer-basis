@@ -56,6 +56,23 @@ def null_mean(fn, W, rng, nrot=256):
     return float(np.mean([fn(haar(m, rng) @ W) for _ in range(nrot)]))
 
 
+# exact Haar mean of FL for any nonempty represented set of nonzero columns (analysis/theory/haar_null.py,
+# 4e7-sample Monte Carlo, SE <= 2e-5): f(m) = E max_j u_j^2, u ~ Unif(S^{m-1}).
+F_EXACT = {10: 0.379977, 20: 0.245823, 40: 0.152326}
+
+
+def f_exact(m):
+    if m not in F_EXACT:
+        g = np.random.default_rng(m).standard_normal((4_000_000, m)) ** 2
+        F_EXACT[m] = float((g.max(1) / g.sum(1)).mean())
+    return F_EXACT[m]
+
+
+def at_exact(W):
+    f0 = f_exact(W.shape[0])
+    return (fl(W) - f0) / (1 - f0)
+
+
 def norm_score(x, x0):
     return (x - x0) / (1 - x0)
 

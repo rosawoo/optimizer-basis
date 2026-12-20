@@ -1,0 +1,8 @@
+done results/noise_followup/C1__s8204.jsonl 103.6273627281189
+done results/noise_followup/C1__s8200.jsonl 103.65129899978638
+done results/noise_followup/C1__s8202.jsonl 107.39773106575012
+done results/noise_followup/C1__s8206.jsonl 110.25103211402893
+done results/noise_followup/C2__s8202.jsonl 101.33702683448792
+done results/noise_followup/C2__s8200.jsonl 102.97983193397522
+done results/noise_followup/C2__s8204.jsonl 102.74848461151123
+done results/noise_followup/C2__s8206.jsonl 102.69725728034973
