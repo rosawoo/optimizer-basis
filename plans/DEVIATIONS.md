@@ -111,3 +111,10 @@ Logged before any of their results were seen. None of these is confirmatory.
 - Verdicts under the pre-written rule:
   - R_C1: update size accounts for the effect within the SESOI. R is −0.019 [−0.030, −0.007], so at matched size noise slightly *lowers* alignment.
   - R_C2: noise effect beyond update size, but below the SESOI. R is +0.049 [+0.007, +0.090]; Holm p = 0.029.
+
+## 2026-12-21: Protocol v4 (tangent-removal continuation) and audit corrections
+
+- **Protocol v4 written after the C2 pilot.** `plans/PROTOCOL_v4.md` was written after the C2 pilot (checkpoints 7000–7003) and committed before any final-seed run. The pilot is reported separately.
+- **Plug-in bias figure replaced.** The second revision quoted a plug-in bias of −0.00014 (SE 0.00011). No saved analysis reproduces that figure. `analysis/audit/audit_v4.py` gives +0.00004 (SE 0.00015) on the 648-run grid and +0.00003 (SE 0.00014) on all 720 runs. The new values replace the old one.
+- **Correlation sample restated.** The correlation of normalized localization with selectivity was quoted over 720 runs, a sample that includes the 72 control runs. On the intended 648-run grid it is 0.9947.
+- **Wrong argument corrected in the paper.** The suggested unit test, "a momentum step's tangent need not vanish under an equivariant optimizer", is false from a zero initial state. The paper states the conservation law instead (see protocol v4).

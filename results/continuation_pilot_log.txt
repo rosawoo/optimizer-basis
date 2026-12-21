@@ -1,0 +1,5 @@
+done results/continuation_pilot/C2__s7001.npz 321s
+done results/continuation_pilot/C2__s7002.npz 321s
+done results/continuation_pilot/C2__s7000.npz 321s
+done results/continuation_pilot/C2__s7003.npz 323s
+CONTINUATION DONE pilot

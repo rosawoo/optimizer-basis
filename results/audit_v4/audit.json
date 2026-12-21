@@ -1,0 +1,199 @@
+{
+ "inventory": {
+  "rows": 720,
+  "duplicates": 0,
+  "grid_runs": 648,
+  "grid_cells": 54,
+  "runs_per_cell": [
+   12
+  ],
+  "grid_seeds": [
+   3000,
+   3001,
+   3002,
+   3003,
+   3004,
+   3005,
+   3006,
+   3007,
+   3008,
+   3009,
+   3010,
+   3011
+  ],
+  "controls": {
+   "adam|B2048": {
+    "n": 12,
+    "cids": [
+     "C1"
+    ],
+    "lr": [
+     0.064
+    ],
+    "T": [
+     6000
+    ],
+    "role": "fresh-batch arm of the fixed-vs-fresh batch comparison (P4)"
+   },
+   "adam_fixed|B2048": {
+    "n": 12,
+    "cids": [
+     "C1"
+    ],
+    "lr": [
+     0.064
+    ],
+    "T": [
+     6000
+    ],
+    "role": "fixed-batch arm of the fixed-vs-fresh batch comparison (P4)"
+   },
+   "adam_rotH|B512": {
+    "n": 36,
+    "cids": [
+     "C1",
+     "C2",
+     "C3"
+    ],
+    "lr": [
+     0.064
+    ],
+    "T": [
+     24000
+    ],
+    "role": "rotated-frame Adam (null control, frame-tracking gate)"
+   },
+   "sgdm|B512": {
+    "n": 12,
+    "cids": [
+     "C1"
+    ],
+    "lr": [
+     3.2
+    ],
+    "T": [
+     6000
+    ],
+    "role": "SGD-m null control (gate G1)"
+   }
+  }
+ },
+ "plugin_bias_grid648": {
+  "mean": 4.2666959856324876e-05,
+  "se": 0.000145714899866159,
+  "sd": 0.003709295777350072,
+  "n": 648
+ },
+ "corr_At_Ns_grid648": 0.9946975632077073,
+ "plugin_bias_all720": {
+  "mean": 2.668335027927906e-05,
+  "se": 0.00013787985111670306,
+  "sd": 0.00369970463789398,
+  "n": 720
+ },
+ "corr_At_Ns_all720": 0.9945132923442326,
+ "corr_At_Ns_within_config_grid648": {
+  "C1": 0.9568741557074493,
+  "C2": 0.996593692431802,
+  "C3": 0.9866779379522607,
+  "C4": 0.9677314879519123,
+  "C5": 0.9737680081330796,
+  "C6": 0.9997772929981714
+ },
+ "corr_note": "The earlier text quoted 0.995 over 720 runs and a plug-in bias of -0.00014 (SE 0.00011). The 720-run figure included 72 control runs; the bias figure is not reproducible from any saved analysis and is replaced by the values here.",
+ "antipodal": {
+  "runs": 720,
+  "runs_edges_ne_matching": 0,
+  "max_edges": 20,
+  "max_matching": 20,
+  "definition": "pairs of represented columns with cosine < -0.9; reported number = edges; it equals the maximum matching in every run listed under runs_edges_ne_matching=0"
+ },
+ "per_copy": {
+  "C1|0.004": {
+   "copies": 64,
+   "copies_rise_pos": 52,
+   "copies_rise_minus_sgd_pos": 45,
+   "seeds_mean_rise_minus_sgd_pos": 11,
+   "rot_share_ratio_of_means": 0.8576321593822821,
+   "rot_share_median_of_copy_ratios": 0.5667786029041384,
+   "rot_share_copy_range": [
+    -7.499358938495978,
+    31.096945523135137
+   ],
+   "copies_rot_share_ge_0p9": 24
+  },
+  "C1|0.016": {
+   "copies": 64,
+   "copies_rise_pos": 64,
+   "copies_rise_minus_sgd_pos": 64,
+   "seeds_mean_rise_minus_sgd_pos": 16,
+   "rot_share_ratio_of_means": 0.9923720177329859,
+   "rot_share_median_of_copy_ratios": 0.9912512482139368,
+   "rot_share_copy_range": [
+    0.725922013694227,
+    2.0937974938682626
+   ],
+   "copies_rot_share_ge_0p9": 49
+  },
+  "C1|0.064": {
+   "copies": 64,
+   "copies_rise_pos": 64,
+   "copies_rise_minus_sgd_pos": 64,
+   "seeds_mean_rise_minus_sgd_pos": 16,
+   "rot_share_ratio_of_means": 0.8902012476908051,
+   "rot_share_median_of_copy_ratios": 0.9012587121287894,
+   "rot_share_copy_range": [
+    0.5771022182708532,
+    1.4008498042135331
+   ],
+   "copies_rot_share_ge_0p9": 32
+  },
+  "C2|0.004": {
+   "copies": 64,
+   "copies_rise_pos": 64,
+   "copies_rise_minus_sgd_pos": 64,
+   "seeds_mean_rise_minus_sgd_pos": 16,
+   "rot_share_ratio_of_means": 0.9993465740669976,
+   "rot_share_median_of_copy_ratios": 0.9998719403486787,
+   "rot_share_copy_range": [
+    0.9642076234977608,
+    1.0366182976875211
+   ],
+   "copies_rot_share_ge_0p9": 64
+  },
+  "C2|0.016": {
+   "copies": 64,
+   "copies_rise_pos": 64,
+   "copies_rise_minus_sgd_pos": 64,
+   "seeds_mean_rise_minus_sgd_pos": 16,
+   "rot_share_ratio_of_means": 0.9991045958482702,
+   "rot_share_median_of_copy_ratios": 0.9992465749099337,
+   "rot_share_copy_range": [
+    0.992804965807514,
+    1.0046209992949597
+   ],
+   "copies_rot_share_ge_0p9": 64
+  },
+  "C2|0.064": {
+   "copies": 64,
+   "copies_rise_pos": 64,
+   "copies_rise_minus_sgd_pos": 64,
+   "seeds_mean_rise_minus_sgd_pos": 16,
+   "rot_share_ratio_of_means": 0.36848265094874816,
+   "rot_share_median_of_copy_ratios": 0.364096225903873,
+   "rot_share_copy_range": [
+    0.24934623950835777,
+    0.5186765640518323
+   ],
+   "copies_rot_share_ge_0p9": 0
+  }
+ },
+ "definitions": {
+  "rise": "per seed: mean over the 4 Haar copies of [A(T)-A(0)] minus the SGD-m Haar copy's change; unit = seed",
+  "closure": "per seed: 1 - (A_I(T)-mean_k A_Hk(T)) / (A_I(0)-mean_k A_Hk(0)), then averaged over seeds (mean of ratios); A_I = unrotated copy with state RESET (reset_I), not the retained-state continuation control",
+  "rot_share": "ratio of means over seeds of within-seed copy means: mean_s rot_s / mean_s total_s",
+  "relative_norms": "prediction: ||yhat_t - yhat_0||_F / ||yhat_0||_F over the 32,768-sample common test set; Gram: ||G_t-G_0||_F/||G_0||_F; Procrustes residual: min_Q ||W_t - Q W_0||_F / ||W_0||_F; reference = the same slot at continuation step 0",
+  "bootstrap_unit": "checkpoint seed (16), 10,000 resamples, percentile intervals",
+  "At_null": "geometry.csv uses a 256-rotation Monte Carlo null; the v4 analysis uses the exact f(m)"
+ }
+}
