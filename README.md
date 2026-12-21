@@ -10,6 +10,23 @@ tail-class advantage in Zipfian associative memory (Paper B).
   figures: `analysis/`.
 - Results: `results/RESULTS.md`. Figures: `results/figs/`.
 
+## Fourth revision (2026-12-21): fresh-checkpoint replication, direct comparisons, exact replay
+
+- Protocol: `plans/PROTOCOL_v4.1.md`, committed in 5bee40e before any final run (not an external preregistration).
+- Results: `results/v41_final/` (`copies.csv`, `seeds.csv`, `traj.csv`, `analysis.json`); pilot `results/v41_pilot/`.
+- Exploratory sharpness proxy: `results/sharpness/`.
+- Earlier versions: `paper/original/*_rev3.*`.
+
+```bash
+python -m pytest -q tests/                                  # includes tests/test_continuation2.py (replay, arms, Muon counterexample)
+python scripts/run_v41.py pilot 4                           # results/v41_pilot/
+python scripts/run_v41.py final 4                           # results/v41_final/ (about 2.8 CPU-h)
+NPROC=4 python analysis/analyze_v41.py final                # copies.csv, seeds.csv, traj.csv, analysis.json
+python analysis/review/sharpness_proxy.py && python analysis/review/sharpness_paired.py   # results/sharpness/ (needs results/direction/late__*.npz)
+python -c "import sys; sys.path.insert(0,'.'); from analysis import figs_v4; figs_v4.fig_v41('final')"   # paper/figs/fig_v41.*
+cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+```
+
 ## Third revision (2026-12-21): tangent-removal study
 
 - Protocol: `plans/PROTOCOL_v4.md`, committed in cae34a9 before any final run. It is not an external preregistration.

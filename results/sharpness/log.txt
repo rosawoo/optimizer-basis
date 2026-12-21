@@ -1,0 +1,14 @@
+done results/direction/late__C1__s9710.npz
+done results/direction/late__C1__s9711.npz
+done results/direction/late__C1__s9712.npz
+done results/direction/late__C1__s9713.npz
+done results/direction/late__C2__s9710.npz
+done results/direction/late__C2__s9711.npz
+done results/direction/late__C2__s9712.npz
+done results/direction/late__C2__s9713.npz
+C1|starts {'corr_A_phi_per_seed': [-0.8, -0.937, -0.476, -0.968], 'trH_cv_per_seed': [0.0, 0.0, 0.0, 0.0], 'n_starts': 52}
+C2|starts {'corr_A_phi_per_seed': [-0.977, -0.983, -0.98, -0.982], 'trH_cv_per_seed': [0.0, 0.0, 0.0, 0.0], 'n_starts': 52}
+C1|adam|post_warmup {'mean_rel_dphi': 0.0295, 'frac_phi_down': 0.25, 'mean_dA': 0.0039, 'corr_dA_dphi': -0.1911, 'n': 52}
+C1|scalv|post_warmup {'mean_rel_dphi': 0.0329, 'frac_phi_down': 0.25, 'mean_dA': -0.0021, 'corr_dA_dphi': -0.111, 'n': 48}
+C2|adam|post_warmup {'mean_rel_dphi': -0.0067, 'frac_phi_down': 0.5962, 'mean_dA': 0.0829, 'corr_dA_dphi': -0.1758, 'n': 52}
+C2|scalv|post_warmup {'mean_rel_dphi': 0.1076, 'frac_phi_down': 0.0417, 'mean_dA': 0.0004, 'corr_dA_dphi': -0.1565, 'n': 48}

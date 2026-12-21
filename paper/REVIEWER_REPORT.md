@@ -1,34 +1,25 @@
-# Skeptical review of the third revision (one page)
+# Skeptical review of the fourth revision (one page)
 
-*Written by the coauthor who ran the revision. It is not an independent review. The previous report is at `paper/original/REVIEWER_REPORT_rev2.md`.*
+*Written by the coauthor who ran the revision; not an independent review. Earlier reports are in `paper/original/`.*
 
-**What the paper now establishes.** In a tied toy model with exact O(m) symmetry, Adam moves Haar-rotated, exactly equivalent copies of a checkpoint toward the neuron axes. A frozen protocol (v4) removed the orbit-tangent component of every Adam step at matched step length. That abolished the gain in all three configurations tested: 64 of 64 copies in each, with the strongest verdict in each. Prediction drift and Gram drift were unchanged within ±0.001. The finite-step Procrustes control and scalar-second-moment Adam agree. This is the claim I would defend at a review.
+**What the paper now establishes.** In a tied toy model with exact O(m) symmetry, Adam moves Haar-rotated, exactly equivalent copies of a checkpoint toward the neuron axes. Removing the orbit-tangent part of each Adam step at matched step length abolishes the gain. Two frozen protocols show this on independent checkpoints (v4: 7100–7115; v4.1: 7200–7215), in three configurations, on 64 of 64 copies each time. Three v4.1 controls answer the objection that the test was close to definitional:
+- **Direction matters.** The reversed tangent anti-aligns (−0.17 in C2); a random rotational step of the same size does nothing.
+- **Direct functional comparison.** Removal ends 0.2–0.5% of ‖Y₀‖ from Adam, less than Adam rerun on another minibatch stream (1.5–6.5%). This holds on the Gram matrix, single features and all pairwise co-activations.
+- **Exact replay.** Re-orienting Adam's own iterates gives a path with Adam's function at every step (≤ 5e-8) and no alignment gain.
 
-**Strongest remaining objection: the causal test is close to definitional.** The endpoint decomposition already showed that a rotation of the starting weights reproduces the gain (99.9% in C2). It is unsurprising that removing the rotational part of the step removes a gain that is a rotation. Three things make the test more than a tautology:
+**Strongest remaining objection: no derivation of the late direction.** We know which component aligns, that the coordinatewise normalizer creates it, and that its sign flips between the growth phase and the fitted phase. We do not know why the fitted-phase tangent points toward the axes. The adaptive-sharpness proxy Φ = Σ√diag(H) is the best candidate (Li, Wen & Lyu 2025). In C2, Adam lowers it relative to scalar-second-moment Adam (−0.113 [−0.150, −0.076]). But this is exploratory and correlational, with 4 seeds. In C1 it shows nothing (where drift is also weak). And the theorem's assumptions (label noise, β₂ and η scaling near a minimizer manifold) are not checked in this ReLU model. A reviewer can fairly say the mechanism is localized, not explained.
 
-- The remainder H, which carries 97–99% of each step, could have rotated the representation over many finite steps. It did not.
-- The tangent's removal leaves functional drift unchanged. So the tangent is not a channel through which the function moves, although the function does move.
-- The scalar-second-moment arms and Lemma 2 locate the source in the coordinatewise normalizer.
+**Second objection: generality.** Everything is small (n ≤ 160, m ≤ 80, tied or untied autoencoders). We did not run the suggested attention experiment with a shared query/key rotation. The untied transfer shows the alignment, but with function drift 3.5× that of SGD-m. At width 80 most seeds end in a geometry with a low ceiling. Singh (2026) already shows gauge-twin divergence in attention and LoRA. Our increment is the direction, the size, and the causal component, in a toy model.
 
-What the test does not explain is **why** Adam's tangent points toward the axes once fitting is done. The sign-step argument covers only the early anti-aligning phase, and only in aggregate. Per-column prediction is barely above the majority baseline at the default initialization (69% vs 65%). The late-drift sampling shows *that* the drift favors axes from every C2 start, with 4 seeds and exploratory status. It does not show *why*. A reviewer who wants a mechanism will not get one.
+**Third objection: "same function".** The starting copies are exactly equivalent, and the endpoint gain is reproducible by a rotation of the start. But training moves the function by 2–3% (C2, C6) and 9% (C1) under every optimizer, and in v4 the drift-magnitude difference is detectable in C2 (+0.0008). The tangent does move the function a little (0.2–0.5%), less than resampling the batches. The title is defensible only with that qualification, which the paper states.
 
-**Second objection: "same function" remains overstated if read loosely.** Continued training changes predictions by 2–3% (C2, C6) and 9% (C1) under every optimizer. C2 bias drift is 0.75–0.94 relative to a small starting bias. The paper now separates three things: exact equivalence at the start; endpoint reproducibility by a rotation; and trajectory drift comparable to SGD-m. Any sentence that merges them should be cut. In C1 the v3 stability condition failed, and per-copy rotation shares range from 0.73 to 2.09.
+**Statistics and protocol.**
+- Units are checkpoints; copies are averaged within checkpoint.
+- Holm correction within each family of three configurations. The exact sign test bottoms out at 2⁻¹⁶.
+- v4.1's precision target for the functional contrast was missed in C1 (half-width 0.012 vs 0.002). The verdict still holds there, because the effect is large.
+- Protocols were frozen after disjoint pilots and committed before final runs (commit timestamps precede result files). None was registered externally.
+- The sharpness-proxy analysis and the Muon correction were added after an external review and are labelled as such.
 
-**Third objection: generality.** Everything is small (n ≤ 160, m ≤ 80). The untied encoder–decoder transfer is exploratory:
-- The alignment transfers (encoder +0.20, decoder +0.09).
-- The functional stability does not: the product DE changes by 0.93, against 0.04 under SGD-m.
+**Failed or void tests kept visible.** The preregistered reversal test (P1) failed under its void-cell rule; the η^aT clock failed; P2 and P3 were void; the v3 C1 stability condition failed.
 
-There is no attention model and no transformer. At width 80 the trajectory is still being characterized (App. F). The geometry bounds at four features per neuron are loose: Adam reaches somewhere between 24% and 58% of the attainable alignment. The paper cannot split the gap between ratios more precisely than "at least 0.30 of 0.75–0.79 is geometric".
-
-**Statistical hygiene.**
-- The primary p-values are one-sided t-tests. The exact sign test gives 2⁻¹⁶, the floor with 16 seeds.
-- Copies are averaged within checkpoints, and seeds are the bootstrap unit.
-- The v4 protocol was written after a 4-checkpoint pilot and committed before the final runs. It was not registered externally.
-- Smaller analyses are exploratory, with 4–16 seeds: direction, late drift, untied model, ratio, width, phase diagram and from-scratch decomposition.
-- Two table cells were mis-transcribed (+0.003 → +0.002, +0.429 → +0.430). They are now regenerated from logs and tested.
-- The earlier claim that isotropic noise leaves C1 "near zero" was wrong. It is +0.053 above full batch.
-- The anisotropy explanation for the isotropic arm is untested.
-
-**Failed or void tests kept visible.** P1 (the reversal) failed under its void-cell rule. The η^aT clock failed. The v3 C1 stability condition failed. P2 and P3 were void.
-
-**Verdict.** The descriptive claims and the causal-intervention claim are well supported within this toy model. The paper should not claim to know why Adam's late tangent favors the axes, nor that the phenomenon holds in larger or non-symmetric models. Acceptance is not assured: a main-track reviewer could fairly ask for one exactly symmetric non-toy architecture.
+**Verdict.** The causal claim about the tangent is well supported within the toy model; the claim about why it favors the axes is not. Acceptance is not assured. An attention experiment, or a derivation of the late tangent's direction, is what would most change a reviewer's score.

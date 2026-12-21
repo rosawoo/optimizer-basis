@@ -1,0 +1,3 @@
+Post-warmup (t=200..1200) relative change in Phi = sum sqrt(diag H); paired by (seed,start); seed-cluster bootstrap
+C1 adam 0.0293 scalv 0.0329 adam-scalv -0.0036 [-0.0386  0.0365] n 48 frac<0 0.56
+C2 adam -0.0056 scalv 0.1076 adam-scalv -0.1132 [-0.1497 -0.076 ] n 48 frac<0 0.96

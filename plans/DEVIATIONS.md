@@ -125,3 +125,10 @@ Logged before any of their results were seen. None of these is confirmatory.
 C2 at (η=0.016, T=6k) was printed +0.003 (logged mean +0.0016 → +0.002), and C2 at (0.016, 24k) was
 printed +0.429 (logged +0.4296 → +0.430). Both are corrected in the manuscript; no verdict depends on
 either cell. The earlier rows are retained in `paper/original/` and in git history.
+
+## 2026-12-21 (c): Protocol v4.1 outcomes and review-driven corrections
+
+- **v4.1 ran as written.** 48 final checkpoints (7200–7215 × C2, C1, C6), no exclusions, 2.83 CPU-h against a 3 CPU-h cap. The functional contrast's precision target (95% half-width ≤ 0.002) was met in C2 and C6 but **missed in C1** (0.012); the verdict there still holds.
+- **Correction to the entry of 2026-12-21 (a).** That entry called the suggested claim "a momentum step's tangent need not vanish under an equivariant optimizer" false. It is false for heavy-ball momentum and scalar-second-moment Adam from a zero state (Lemma 2), but true in general: an external review supplied a Muon (polar-step) counterexample, now a unit test. The paper's statement is narrowed accordingly.
+- **Added after the v4.1 runs, not in any protocol:** the adaptive-sharpness proxy analysis (`analysis/review/sharpness_proxy.py`, `sharpness_paired.py`), suggested by the external review. Labelled exploratory.
+- **Untied-model text corrected:** the third revision attributed part of the change in DE to the GL(m) scaling freedom, which preserves DE exactly.

@@ -1,4 +1,4 @@
-\begin{thebibliography}{8}
+\begin{thebibliography}{9}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -37,6 +37,12 @@ Elhage, N., Lasenby, R., and Olah, C.
 \newblock Privileged bases in the transformer residual stream.
 \newblock Transformer Circuits Thread, 2023.
 \newblock \url{https://transformer-circuits.pub/2023/privileged-basis/}.
+
+\bibitem[Li et~al.(2025)Li, Wen, and Lyu]{li2025adamsharp}
+Li, X., Wen, H., and Lyu, K.
+\newblock Adam reduces a unique form of sharpness: Theoretical insights near
+  the minimizer manifold.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2025.
 
 \bibitem[Singh(2026)]{singh2026loss}
 Singh, D.

@@ -1,3 +1,43 @@
+# Fourth revision results (2026-12-21)
+
+Nothing earlier was changed; the third-revision manuscript, ledger and review are in `paper/original/*_rev3.*`. The new protocol is `plans/PROTOCOL_v4.1.md`, committed in 5bee40e at 05:05 UTC; the final result files are dated 05:08–05:48 UTC. It is not an external preregistration.
+
+## What was run
+
+| Item | Status | Seeds | Compute | Output |
+|---|---|---|---|---|
+| v4.1 pilot (C2) | pilot, not pooled | 7000–7003 | 0.17 CPU-h | `results/v41_pilot/` |
+| **v4.1 final**: C2, C1, C6 × 16 fresh checkpoints × 6 arms × 4 Haar copies, plus exact replay | v4.1 primaries + secondaries | 7200–7215 | 2.83 CPU-h (cap 3) | `results/v41_final/` |
+| Adaptive-sharpness proxy on the late-drift runs | exploratory, post hoc | 9710–9713 | not timed | `results/sharpness/` |
+
+## Outcomes
+
+- **Primary 1 (replication).** Adam − tangent removal: C2 +0.302 [0.292, 0.312]; C1 +0.036 [0.034, 0.038]; C6 +0.187 [0.182, 0.192]. 64/64 copies positive in each configuration; strongest verdict in all three.
+- **Primary 2 (direct function).** Removal ends 0.47 / 0.20 / 0.28 % of ‖Y₀‖ from Adam; Adam on another minibatch stream ends 1.53 / 6.45 / 1.84 %. Removed − other batches: −0.011 [−0.012, −0.009], −0.063 [−0.076, −0.051], −0.016 [−0.016, −0.015]; 16/16 negative. Verdict "removal changes predictions less than resampling the minibatch stream" in all three. The precision target was missed in C1 (half-width 0.012 vs 0.002).
+- **Secondaries.**
+  - Reversed tangent: −0.171, −0.026, −0.120.
+  - Random tangent of equal norm: indistinguishable from removal.
+  - Exact replay: −0.023, −0.000, −0.011, with function error ≤ 4.8e-8.
+  - Other batches: same alignment as Adam.
+  - Gram, unit-input, co-activation and displacement-cosine comparisons all order the arms the same way.
+- **Sharpness proxy (exploratory).** Adam lowers Σ√diag(H) relative to scalar-v Adam by 0.113 [0.076, 0.150] in C2 (96% of starts), not in C1.
+
+## Text corrections prompted by the external review
+
+- Lemma 2's scope: not every equivariant optimizer has a zero tangent (Muon counterexample, unit-tested).
+- The section heading "The function is unaffected by removal" is replaced by a direct comparison.
+- The untied explanation is corrected: the GL(m) scaling freedom preserves DE.
+- Seed reuse is stated (v4 reuses the 7100–7115 checkpoints of §4).
+- Gap closure formula given; late-drift heading narrowed; monotonicity exception stated; selectivity normalization defined; "bounds on max. alignment" label.
+- The noise section is condensed to a paragraph, with details in the appendix. The v4 figure moves to the appendix and the v4.1 figure and table go in the main text.
+- New title: "Same Function, Different Neurons: Adam Aligns Features with Neuron Axes Through Rotational Updates".
+
+## Not done
+
+- Attention model with a shared query/key rotation.
+- A derivation of the late tangent's direction.
+- The reviewer's linked files (agent prompt, independent script and CSV) were not accessible from this environment; the replay control was reimplemented independently.
+
 # Third revision results (2026-12-21)
 
 Nothing earlier was changed. Earlier versions of the manuscript, ledger and review are preserved in `paper/original/`. `plans/DEVIATIONS.md` was only appended to. The new protocol is `plans/PROTOCOL_v4.md`, committed in cae34a9 before any final run; it is not an external preregistration.

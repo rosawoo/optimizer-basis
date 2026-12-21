@@ -1,10 +1,10 @@
-# Claim-to-evidence ledger (third revision, 2026-12-21)
+# Claim-to-evidence ledger (fourth revision, 2026-12-21)
 
-The previous ledger is at `paper/original/CLAIMS_EVIDENCE_rev2.md`.
+Previous ledgers: `paper/original/CLAIMS_EVIDENCE_rev3.md` (third revision) and `paper/original/CLAIMS_EVIDENCE_rev2.md`.
 
 **Status key**
 - **confirmatory-old**: a prediction preregistered in `plans/PLAN.md` or `plans/CONFIRMATORY.md`, with its verdict as originally recorded.
-- **protocol v3 / v3.1 / v4**: a primary test in `plans/PROTOCOL_v3.md`, `plans/PROTOCOL_v3.1.md` or `plans/PROTOCOL_v4.md`. We wrote each protocol after its pilots and committed it before any final-seed run. None of them is an external preregistration.
+- **protocol v3 / v3.1 / v4 / v4.1**: a primary test in `plans/PROTOCOL_v3.md`, `plans/PROTOCOL_v3.1.md`, `plans/PROTOCOL_v4.md` or `plans/PROTOCOL_v4.1.md`. We wrote each protocol after its pilots and committed it before any final-seed run. None of them is an external preregistration.
 - **post hoc**: a new analysis of existing data.
 - **exploratory**: new runs that no protocol specified.
 
@@ -23,11 +23,38 @@ All intervals are 95% seed-bootstrap intervals (10,000 resamples, seed as the un
 | # | Claim | Evidence | Numbers | Status |
 |---|---|---|---|---|
 | C1 | Removing the orbit-tangent part of every Adam step, at matched step length, abolishes the localization gain. | `results/continuation_final/analysis.json` (`primary`) | **Adam minus tangent removal:** C2 +0.307 [0.297, 0.319]; C1 +0.033 [0.032, 0.035]; C6 +0.181 [0.173, 0.188]. 16/16 checkpoints and 64/64 copies are positive in each configuration. Holm one-sided t-test p ≤ 1.5e-15; exact sign test p = 2⁻¹⁶. | v4 primary: strongest verdict in all three configurations |
-| C2 | Removing the tangent leaves functional drift unchanged. | `analysis.json`, `drift_tost.txt` | **Prediction-drift difference, 90% CI:** C2 [+0.0006, +0.0011]; C1 [−0.0006, +0.0010]; C6 [+0.0002, +0.0003]. All lie within the ±0.02 margin. **Gram difference:** 90% limits within ±0.0043. | v4 stability: pass |
+| C2 | Removing the tangent leaves the *magnitude* of functional drift nearly unchanged. (Wording narrowed in rev. 4: the C2 difference is detectable, and equal magnitudes do not imply the same function; see V3.) | `analysis.json`, `drift_tost.txt` | **Prediction-drift difference, 90% CI:** C2 [+0.0006, +0.0011]; C1 [−0.0006, +0.0010]; C6 [+0.0002, +0.0003]. All lie within the ±0.02 margin. **Gram difference:** 90% limits within ±0.0043. | v4 stability: pass |
 | C3 | The result does not depend on the first-order projection or on the state convention. | `analysis.json` (`arms`) | The finite-step Procrustes arm, with or without the momentum rotated, ends within 0.001 of tangent removal in every configuration. | v4 secondary |
 | C4 | The coordinatewise normalizer creates the tangent; momentum does not. | same; Lemma 2; `tests/test_continuation.py::test_momentum_tangent_conservation` | **Scalar second moment** (± rescaling): ΔÃ 0.000–0.001, tangent energy exactly 0. **β₁=0:** +0.50 (C2), +0.41 (C6), +0.047 (C1), with a path 4.5× longer. | v4 secondary + lemma |
 | C5 | The tangent is small, and the attribution is robust to the order of the finite step. | `copies.csv` | **Tangent share of the proposed squared step:** C2 3.0%, C6 1.0%, C1 0.7%; 8% in the first 10 steps (C2). **Cumulative rotational part (C2):** forward 0.317, reversed 0.301, summed absolute per-step disagreement 0.020. The represented set never changed. The argmax neuron changed on 4–10% of steps. The rotational part exceeds the net gain because the remainder pulls back (−0.028). | v4 secondary |
 | C6 | The v4 run reproduces the Section 4 cohort. | `copies.csv` vs `results/intervene_final` | Adam rise in C2: 0.2887 (v4, float64) vs 0.2884 (v3, float32). The starting checkpoints are identical. | check |
+
+## Fresh-checkpoint replication and direct comparisons (protocol v4.1, committed in 5bee40e before the final runs)
+
+All on new checkpoints 7200–7215 (16 per configuration, 4 Haar copies each). Source: `results/v41_final/analysis.json`, `seeds.csv`, `copies.csv`.
+
+| # | Claim | Numbers | Status |
+|---|---|---|---|
+| V1 | The tangent-removal effect replicates on fresh checkpoints. | Adam − removal: C2 +0.302 [0.292, 0.312]; C1 +0.036 [0.034, 0.038]; C6 +0.187 [0.182, 0.192]. 64/64 copies positive in each. Holm p ≤ 2.1e-15. | v4.1 primary 1: strongest verdict ×3 |
+| V2 | Removal changes predictions less than rerunning Adam on another minibatch stream. | Disagreement with Adam (% of ‖Y₀‖): removed 0.47 / 0.20 / 0.28 (C2/C1/C6); other batches 1.53 / 6.45 / 1.84; SGD-m 1.06 / 2.85 / 0.84. F = removed − other: −0.011 [−0.012, −0.009], −0.063 [−0.076, −0.051], −0.016 [−0.016, −0.015]; 16/16 negative. Holm p ≤ 4.1e-8. Precision target (half-width ≤ 0.002) **missed in C1** (0.012). | v4.1 primary 2: verdict reached ×3 |
+| V3 | The same ordering holds for the Gram matrix, single features, co-activations and displacement direction. | Gram 0.011/0.031 (C2), 0.003/0.110 (C1), 0.004/0.023 (C6) removed/other. Unit inputs C2 0.011 vs 0.033; 780 pair inputs C2 0.006 vs 0.017. Displacement cosine with Adam: 0.977/0.998/0.995 vs 0.76/0.71/0.77. | v4.1 secondary |
+| V4 | The direction of the tangent matters. | Reversed tangent: −0.171, −0.026, −0.120 (16/16 negative in each). Random tangent of equal norm minus removed: +0.001 [−0.000, 0.003], +0.000 [−0.001, 0.002], −0.000 [−0.001, 0.001]. | v4.1 secondary |
+| V5 | An exactly function-preserving re-orientation of Adam's own path does not align. | Replay ΔÃ −0.023, −0.000, −0.011 vs Adam +0.283, +0.035, +0.178. Max prediction disagreement with Adam over all snapshots 4.8e-8; max Gram 4.2e-8. Not fed back to the optimizer: a geometric statement, not causal on its own. `tests/test_continuation2.py::test_replay_preserves_function_at_every_snapshot` | v4.1 secondary |
+| V6 | Resampling batches does not change Adam's alignment. | Other batches − Adam ΔÃ: −0.000, +0.000, −0.000. | v4.1 secondary |
+
+## Theory corrections (rev. 4)
+
+| # | Statement | Evidence | Status |
+|---|---|---|---|
+| T1 | Lemma 2 (zero tangent from reset state) holds for heavy-ball momentum and any step that is a scalar multiple of the momentum (incl. scalar-second-moment Adam), **not** for every equivariant optimizer. | Counterexample: W = diag(1,2), B = [[2,1],[1,2]], polar (Muon) step P has PWᵀ − WPᵀ = (3/√37)[[0,−1],[1,0]]. `tests/test_continuation2.py::test_equivariant_polar_step_can_have_a_tangent` | corrected (raised by external review) |
+| T2 | The untied model's change in DE does not come from the GL(m) scaling freedom, which preserves DE exactly. | Text corrected; scalar-v Adam also changes DE by 0.51. Where the change goes is not isolated. | corrected |
+
+## Late-drift direction: adaptive-sharpness proxy (exploratory, added after review)
+
+| # | Claim | Numbers | Status |
+|---|---|---|---|
+| S1 | Across rotations of a fixed checkpoint, tr H is invariant and Φ = Σ√diag(H) falls as Ã rises. | tr H relative s.d. ≤ 2e-4; corr(Ã, Φ) per seed C2 −0.977 to −0.983, C1 −0.48 to −0.97. `results/sharpness/summary.json` | exploratory, 4 seeds |
+| S2 | After warmup, Adam lowers Φ relative to scalar-v Adam in C2, not in C1. | Paired relative ΔΦ (Adam − scalv): C2 −0.113 [−0.150, −0.076], 96% of 48 starts < 0; C1 −0.004 [−0.039, 0.037]. `results/sharpness/paired.txt` | exploratory; correlational; theory's assumptions (Li, Wen & Lyu 2025) not verified |
 
 ## Checkpoint intervention (protocol v3)
 
