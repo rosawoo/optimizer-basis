@@ -1,39 +1,93 @@
-# Claim-to-evidence table (revision of 2026-12-20)
+# Claim-to-evidence ledger (third revision, 2026-12-21)
 
-Status key:
+The previous ledger is at `paper/original/CLAIMS_EVIDENCE_rev2.md`.
+
+**Status key**
 - **confirmatory-old**: a prediction preregistered in `plans/PLAN.md` or `plans/CONFIRMATORY.md`, with its verdict as originally recorded.
-- **confirmatory-new**: a primary test in `plans/PROTOCOL_v3.md`. That protocol was written by us after pilots and pushed before any final-seed run. It is **not** an external preregistration.
-- **post hoc**: an analysis of existing data done during this revision.
-- **confirmatory-new (v3.1)**: the primary test in `plans/PROTOCOL_v3.1.md`, committed (73a2718) before its final seeds ran.
-- **exploratory**: a new run on new seeds that was not in any protocol. Analyses added in response to the external review are exploratory and were logged in `plans/DEVIATIONS.md` before their results were seen.
+- **protocol v3 / v3.1 / v4**: a primary test in `plans/PROTOCOL_v3.md`, `plans/PROTOCOL_v3.1.md` or `plans/PROTOCOL_v4.md`. We wrote each protocol after its pilots and committed it before any final-seed run. None of them is an external preregistration.
+- **post hoc**: a new analysis of existing data.
+- **exploratory**: new runs that no protocol specified.
 
-All intervals are 95% unless stated otherwise. Ã is normalized alignment against the exact Haar null f(m).
+All intervals are 95% seed-bootstrap intervals (10,000 resamples, seed as the unit) unless stated otherwise. Ã is normalized localization measured against the exact Haar mean f(m).
 
-| # | Claim in the paper | Evidence (file) | Numbers | Status |
+## The three observations kept apart
+
+| # | Claim | Evidence (file) | Numbers | Status |
 |---|---|---|---|---|
-| 1 | The Haar mean of feature localization is f(m) for any nonempty set of nonzero columns selected by a rotation-invariant rule. | Lemma 1 (App. A); `analysis/theory/haar_null.py` → `results/audit/haar_null.json` | f(10)=0.37998, f(20)=0.24582, f(40)=0.15233. The 64-rotation estimate of f is unbiased, but Ã is concave in f, so the plug-in Ã is biased downward (Jensen). Measured bias, logged minus exact Ã: −0.00014 (SE 0.00011); SD 0.003. All new numbers use the exact f(m). | theorem + numerical check |
-| 2 | Equivariant optimizers and rotated-frame Adam sit at the null. | `results/confirm_analysis.json` gates G1/G2; Study 1 A-P0 | Within 0.006 (Study 2) and 0.02 (Study 1) | confirmatory-old (pass) |
-| 3 | Adam's alignment changes sign: negative when η and T are small, positive when they are large. | `results/audit/confirm_runs.csv`, `results/audit/confirm_audit.json` | Contrast +0.519 [0.511, 0.527] on retained runs, configurations weighted equally at 1/6; all runs +0.510 [0.498, 0.520]; leave C2 out +0.416 [0.408, 0.425]; 6/6 configurations reverse | P1 **failed** its preregistered rule (the void C2 cell). The estimates are post hoc sensitivity analyses. |
-| 4 | Near-one alignment happens only at n/m=2 and consists of antipodal pairs rotated into a signed permutation. | `results/audit/confirm_runs.csv` (pair columns); Fig. 3 | C2 and C6 have 20 pairs in every high cell; n/m=4 configurations have 0. Signed neuron selectivity 0.998 vs unsigned 0.43 (C6). | post hoc |
-| 5 | Localization can flip an interpretability conclusion. | `results/protocol_v3_summary.json` → `labelling_example` | C6 seed 3000: unsigned labelling 20/40 features; signed 40/40 (top share 0.998); rotated copy 32 (top share 0.27) | post hoc illustration |
-| 6 | Alignment falls with width at a fixed ratio. | `results/width/analysis.json`, `results/review/flmax_width.csv` | Share of the ceiling reached at n/m=2: 98%, 87%, 62% at m=10, 20, 40. At n/m=4: 56%, 36%, 7%. At (160,80), Ã=0.331 [0.30,0.37]; it was still 0.006 at 12k steps. | exploratory |
-| 6b | Most of the difference between ratios is geometric: n/m=4 weights cannot be rotated close to the axes. | `results/review/flmax_study2.csv` | Ceiling, best rotation found (a lower bound on the true maximum): 0.25–0.33 at n/m=4 and 0.997–0.999 at n/m=2. Adam reaches 50–58% of it at n/m=4 and 92–100% at n/m=2. | exploratory |
-| 6c | Strong alignment is not specific to n/m=2. | `results/ratio/runs.csv` | m=20, η=0.064, 24k steps. Ã (ceiling): n/m=1: 0.975 (0.996); 1.5: 0.47 (0.99); 2: 0.864 (0.999); 2.5: 0.303 (0.564); 3: 0.134 (0.43); 4: 0.111 (0.32); 6: 0.070 (0.25); 8: 0.053 (0.23). | exploratory |
-| 7 | Adam rotates Haar-rotated copies of one function toward the axes (I-1). | `results/intervene_final/analysis.json`, `geometry.csv` | Rise C2 0.288 [0.279, 0.299]; C1 0.034 [0.030, 0.038]; Holm p<1e-10 | confirmatory-new (pass) |
-| 8 | In C2 this motion lies along the symmetry orbit (I-2). | same | E_P 0.0011 [0.0008, 0.0015]; prediction change 0.021 vs 0.019 under SGD; Gram change 0.035 vs 0.034 | confirmatory-new (pass in C2) |
-| 8b | In C1 the stability condition holds. | same | E_P 0.022 [0.003, 0.046] exceeds 0.02; prediction change 0.085 | confirmatory-new (**fails**, reported) |
-| 8c | At high continuation rates the geometry reorganizes. | same | E_P 0.23 (C1) / 0.82 (C2); Gram change 0.41 / 0.98 | protocol secondary |
-| 9 | At matched η, minibatch noise around the exact full gradient raises alignment (N-1, N-2). | `results/noise_final/analysis.json`, `runs.csv` | D(λ=1 − λ=0): C1 0.129 [0.114, 0.145]; C2 0.377 [0.327, 0.421]; both CIs above their SESOI | confirmatory-new (pass) |
-| 10 | Noise is not necessary for alignment. | `results/noise_followup/runs.csv` | Full-batch (λ=0) at η=0.128: C2 median Ã 0.196 with loss 4e-4; C1 0.014 | exploratory |
-| 11 | Noise also changes step size. | `results/noise_final/runs.csv` (`upd_mean`) | Update norm λ=0 vs λ=1: C1 0.015 vs 0.114; C2 0.020 vs 0.065 | measured. Addressed by claim 16. |
-| 12 | Large ε drives Ã toward 0 because Adam approaches SGD, not because learning stops. | `results/audit/eps_check.json` | At the selected learning rates, update RMS is 0.7–1.1e-3 for every ε and loss is unchanged. At a fixed lr of 0.032 and ε=1, learning stalls. | exploratory |
-| 13 | The two ε=1e-8 values differ because of learning rate. | `results/audit/confirm_audit.json` (eps) | −0.005 at η=0.032 vs −0.064 at η=0.008. Every ε selected its grid minimum. The sequence is not strictly monotone. | post hoc |
-| 14 | P5 statistics are relabelled. | `results/audit/confirm_audit.json` (P5) | The reported "0.87" is Spearman against ln η²T (exact p=0.0021). The reported "p<1e-4" is the bootstrap p of the +0.069 contrast. Endpoint gap +0.028, paired CI [−0.002, 0.065]: not equivalent within ±0.03. | post hoc correction |
-| 15 | The clock exponent a≈2 is not supported. | `results/confirm_analysis.json` | â=1.375 [1.30, 1.45]; P2 refuted and void | confirmatory-old (refuted) |
-| 16 | Matching update size removes most of the noise effect (step-matched noise study). | `results/noise_matched_final/analysis.json`, `runs.csv` | Primary R = Ã(noisy) − Ã(full batch with step sizes rescaled to the noisy arm's): C1 −0.019 [−0.030, −0.007], 90% CI [−0.028, −0.009], inside ±0.03; C2 +0.049 [0.007, 0.090], Holm p=0.029, sign-flip p=0.015, below the SESOI of 0.10. Share of the noise effect that step size accounts for: C1 116% [106, 127]; C2 87% [78, 98]. | confirmatory-new (v3.1). C1: "step size accounts for it". C2: "beyond update size", but by less than the practical threshold. |
-| 17 | Isotropic noise of the same size does not align. | same | Isotropic arm: C1 +0.008, C2 −0.003, versus noisy +0.073 / +0.372 | v3.1 secondary |
-| 18 | Adam's gain from a Haar copy is a rotation of the starting function. | `results/review/procrustes_summary.json` | Rotation of W₀ accounts for 99% [95, 104] (C1) and 99.9% [99.85, 99.97] (C2) of the gain at η_c=0.016; 89% and 37% at 0.064 | exploratory |
-| 19 | A small rotational component of each Adam step drives alignment; the remainder (geometry change) pulls back toward chance. | `results/mechanism/summary.json` | Rotational share of the squared step: 0.7% (C1), 1.6% (C2). Cumulative over the high cell, rotational / remainder / net: C1 +0.28 / −0.17 / +0.11; C2 +3.62 / −2.65 / +0.97 | exploratory, 8 seeds. Decomposition is exact; there is no derivation of why the rotational part has this sign. |
-| 20 | Early anti-alignment depends on initialization scale. | same | Net change in the low cell: init ×0.25: C1 −0.158, C2 −0.134; ×1: −0.131 / −0.056; ×4: +0.113 / +0.164. SGD: −0.02 / −0.002 (rotational part exactly 0) | exploratory, 8/8 seeds same sign |
-| 21 | Under one shared schedule, alignment crosses from negative to positive as η grows. | `results/phase/runs.csv` | 24k cosine schedule, C1: η≤0.016 stays ≤0; 0.032 and 0.064 end at +0.09 and +0.14. C2: crosses at η≥0.008. A constant η=0.064 destabilizes C2. | exploratory |
-| 22 | Statistics clarified. | `results/review/stats_fixes.json` | All four v3 primaries are positive on 16 of 16 seeds; exact sign-flip and Wilcoxon p = 2⁻¹⁶ ≈ 1.5e-5. The very small Holm p-values are one-sided t-tests. Seed-paired bootstrap of the P1 contrast: 0.519 [0.509, 0.529] retained; 0.510 [0.501, 0.519] all runs. 720 = 648-run grid + 72 control runs. Correlation of Ã with normalized NS: within each configuration 0.957–1.000. | post hoc |
+| O1 | The rotated starting copies are exactly equivalent. | `tests/test_revision.py::test_rotated_copies_identical_predictions_and_sgd_equivariance`; Fig. 1c | Reconstructions agree to 4e-7 (float32). The Gram matrix is identical by construction. | identity + numerical check |
+| O2 | At η_c=0.016, a rotation of the starting weights reproduces the endpoint gain. | `results/audit_v4/per_copy_intervention.csv`; `results/continuation_final/copies.csv` (`rotpart`) | **C2:** 99.9% [99.85, 99.97] of the mean gain; 0.993–1.005 for each of the 64 copies. **C6** (v4 cohort): 0.987–1.007 per copy. **C1:** 99% [95, 104] of the mean, but 0.73–2.09 per copy (49/64 copies ≥ 0.9). **At η_c=0.064:** 37% (C2) and 89% (C1). | post hoc |
+| O3 | The trajectory changes geometry and predictions, by about as much as SGD-m does. | `results/continuation_final/drift_tost.txt`, `seeds.csv` | **Prediction drift, Adam vs SGD-m:** C2 0.021 vs 0.019; C6 0.027 vs 0.026; C1 0.086 vs 0.076. **Gram drift:** C2 0.035 vs 0.034; C1 0.131 vs 0.100. **C2 bias drift:** 0.75 (Adam) and 0.94 (SGD-m). | protocol v4 secondary |
+
+## Causal test (protocol v4, committed in cae34a9 before the final runs)
+
+| # | Claim | Evidence | Numbers | Status |
+|---|---|---|---|---|
+| C1 | Removing the orbit-tangent part of every Adam step, at matched step length, abolishes the localization gain. | `results/continuation_final/analysis.json` (`primary`) | **Adam minus tangent removal:** C2 +0.307 [0.297, 0.319]; C1 +0.033 [0.032, 0.035]; C6 +0.181 [0.173, 0.188]. 16/16 checkpoints and 64/64 copies are positive in each configuration. Holm one-sided t-test p ≤ 1.5e-15; exact sign test p = 2⁻¹⁶. | v4 primary: strongest verdict in all three configurations |
+| C2 | Removing the tangent leaves functional drift unchanged. | `analysis.json`, `drift_tost.txt` | **Prediction-drift difference, 90% CI:** C2 [+0.0006, +0.0011]; C1 [−0.0006, +0.0010]; C6 [+0.0002, +0.0003]. All lie within the ±0.02 margin. **Gram difference:** 90% limits within ±0.0043. | v4 stability: pass |
+| C3 | The result does not depend on the first-order projection or on the state convention. | `analysis.json` (`arms`) | The finite-step Procrustes arm, with or without the momentum rotated, ends within 0.001 of tangent removal in every configuration. | v4 secondary |
+| C4 | The coordinatewise normalizer creates the tangent; momentum does not. | same; Lemma 2; `tests/test_continuation.py::test_momentum_tangent_conservation` | **Scalar second moment** (± rescaling): ΔÃ 0.000–0.001, tangent energy exactly 0. **β₁=0:** +0.50 (C2), +0.41 (C6), +0.047 (C1), with a path 4.5× longer. | v4 secondary + lemma |
+| C5 | The tangent is small, and the attribution is robust to the order of the finite step. | `copies.csv` | **Tangent share of the proposed squared step:** C2 3.0%, C6 1.0%, C1 0.7%; 8% in the first 10 steps (C2). **Cumulative rotational part (C2):** forward 0.317, reversed 0.301, summed absolute per-step disagreement 0.020. The represented set never changed. The argmax neuron changed on 4–10% of steps. The rotational part exceeds the net gain because the remainder pulls back (−0.028). | v4 secondary |
+| C6 | The v4 run reproduces the Section 4 cohort. | `copies.csv` vs `results/intervene_final` | Adam rise in C2: 0.2887 (v4, float64) vs 0.2884 (v3, float32). The starting checkpoints are identical. | check |
+
+## Checkpoint intervention (protocol v3)
+
+| # | Claim | Evidence | Numbers | Status |
+|---|---|---|---|---|
+| I1 | Adam moves Haar copies toward the axes. | `results/intervene_final/analysis.json` | **Rise relative to rotated SGD-m:** C2 +0.288 [0.279, 0.299]; C1 +0.034 [0.030, 0.038]. All 64 copies rise in both. | v3 primary: pass |
+| I2 | Stability holds in C2 but not in C1. | same | **C2:** excess Procrustes residual 0.0011 [0.0008, 0.0015]: pass. **C1:** 0.022 [0.003, 0.046] against a bound of 0.02: **fail**. C1 prediction drift is 0.085, against a mis-calibrated bound of 0.05. | v3: C2 pass, C1 **fail** (kept) |
+| I3 | Only the continuation control keeps its optimizer state. | `src/intervene.py` | Reset minus kept: +0.001 [−0.001, 0.003] (C2) | caption corrected |
+
+## Sign reversal and direction
+
+| # | Claim | Evidence | Numbers | Status |
+|---|---|---|---|---|
+| R1 | Short low-rate runs end below chance and long high-rate runs above, in all six configurations. | `results/audit/confirm_runs.csv`; `paper/tab_cells_rows.tex` (from `analysis/audit/table_cells.py`) | Low cell −0.051 to −0.133; high cell +0.127 to +0.997. Contrast: all runs +0.510 [0.501, 0.519]; retained runs +0.519 [0.509, 0.529]. | P1 **failed** its preregistered rule (void C2 cell). The estimates above are post hoc. |
+| R2 | C6 is a clean reversal; C2's high cell loses features. | same | C6 goes from −0.051 to +0.997 with 40/40 features covered in every run. In the C2 high cell, 9/12 runs lose 1–7 features. All runs are plotted. | post hoc |
+| R3 | The ordering survives a shared schedule. | `results/phase/runs.csv` | The crossing comes earlier as η grows. There is no crossing within 24k steps at η ≤ 0.008 (C1) or 0.004 (C2). | exploratory |
+| R4 | A sign-like step that grows a column cannot raise its localization; one that shrinks it cannot lower it, as long as no coordinate changes sign. | derivation in §6 | dφ = ±(2a\|w_k\|/‖w‖²)(1 − \|w_k\|‖w‖₁/‖w‖²), and the bracket is ≤ 0. | elementary result |
+| R5 | The sign approximation predicts the aggregate early direction, not individual columns. | `results/direction/early_summary.json` | First 300 steps. **Default init:** Ã falls (−0.144 C1, −0.059 C2); cos(d, sign w) is +0.44 / +0.25; per-column sign agreement 69% / 65%, against a majority baseline of 65% / 60%. **Init ×4:** Ã rises (+0.150, +0.104); cos −0.74 / −0.73; agreement 94% / 98%. The tangent accounts for −0.027 of the −0.144 change in C1. | exploratory (8 seeds) |
+| R6 | Late drift favors the axes from any starting orientation. | `results/direction/late_runs.csv`, `late_summary.json` | **C2,** 1,000 post-warmup steps at constant η=0.016: Adam +0.083 on average, positive from all 52 starts (min +0.043), slope −0.026; scalar second moment +0.000. **C1:** +0.004, 33 of 52 starts positive. **One step:** \|ΔÃ\| < 1e-4. | exploratory (4 seeds) |
+| R7 | From-scratch decomposition, a separate cohort (η=0.064, bias rate 0.3η, 24k steps). | `results/mechanism/summary.json` | Rotational vs the rest: C1 +0.28 / −0.17; C2 +3.6 / −2.6. | exploratory. In the appendix and not combined with v4. |
+
+## Geometry
+
+| # | Claim | Evidence | Numbers | Status |
+|---|---|---|---|---|
+| G1 | Upper certificate: FL_max ≤ μ + (1−μ)·min(m,r)/r. | App. F proof; `analysis/review/fl_upper.py`; `tests/test_geometry_bounds.py` | Exhaustive 2-D check on 30 instances; the certificate dominates the ascent in m = 3, 5, 10. | theorem + tests |
+| G2 | At four features per neuron, Adam reaches 24–58% of the attainable alignment. The bounds cannot narrow this further. | `results/review/fl_bounds_summary.json`, `fl_bounds.csv` | C1, C3, C4 and C5, high cell: best rotation found 0.25–0.33; certificate 0.48–0.70; Adam 0.13–0.17. | post hoc |
+| G3 | At two features per neuron the certificate is trivial (μ≈1), but the lower bound alone shows Adam reaches at least 92% (C2) and 99.7% (C6). | same | — | post hoc |
+| G4 | Geometry accounts for at least 0.30 of the 0.75–0.79 gap between the two ratios. | same | 1 − largest certificate (0.70) | post hoc |
+| G5 | Width 80: longer schedules do not continue the rise, so slow convergence and a limit cannot be told apart. | `results/long80/summary.json`, `summary.csv` | At 24k (ratio sweep): 0.331, best found 0.99. At 48k: 0.157 [0.007, 0.369]; 2 of 8 seeds reach 0.57–0.64, 6 stay at ≤0.01. At 96k: 0.009 [0.008, 0.011]. The low runs learned a geometry with best found 0.39–0.42 and a certificate of 0.77–0.88. The earlier claim that it "arrives late rather than being capped" is withdrawn. | exploratory |
+| G6 | The antipodal count is a matching, so no feature is counted twice. | `results/audit_v4/audit.json` | The edge count equals the maximum matching in all 720 runs. | post hoc |
+| G7 | Localization is not the same as selectivity. | `results/protocol_v3_summary.json` (`labelling_example`) | **C6:** normalized localization 0.997; unsigned NS 0.43; signed NS 0.998. **Labelling:** 20/40 features (unsigned), 40/40 (signed), 32 after a random rotation. | post hoc |
+| G8 | The two normalized scores rank models alike. | `results/audit_v4/audit.json` | r = 0.9947 over the 648 grid runs and 0.9945 over all 720; 0.957–1.000 within each configuration. | post hoc |
+
+## Noise (secondary)
+
+| # | Claim | Evidence | Numbers | Status |
+|---|---|---|---|---|
+| N1 | At η=0.064, noise raises Ã on a fixed objective. | `results/noise_final/runs.csv` | C1 +0.129 [0.114, 0.145] (90% [0.116, 0.142]); C2 +0.377 [0.327, 0.421] (90% [0.336, 0.414]). | v3 primary: pass |
+| N2 | Step size accounts for most of the noise effect. | `results/noise_matched_final/contrasts_90_95.txt` | **Noisy minus step-matched full batch.** C1: −0.019, 95% [−0.030, −0.007], 90% [−0.028, −0.009]; equivalent within ±0.03. C2: +0.049, 95% [0.007, 0.090], 90% [0.013, 0.083], Holm p=0.03; detected, but below the 0.10 threshold. | v3.1 primary |
+| N3 | Isotropic noise aligns much less. | same | **Versus full batch:** C1 +0.053 [0.037, 0.068]; C2 −0.004 [−0.015, 0.008]. The earlier "near zero" for C1 is corrected. Second-moment anisotropy was **not measured**, so the homogenization explanation is stated as a hypothesis. | v3.1 secondary |
+| N4 | Noise is not necessary for alignment. | `results/noise_followup/runs.csv` | Full batch at η=0.128 in C2: median Ã 0.20. | exploratory |
+
+## Transfer
+
+| # | Claim | Evidence | Numbers | Status |
+|---|---|---|---|---|
+| T1 | Alignment transfers to an untied encoder–decoder. | `results/untied/summary.json`, `copies.csv` | **Adam minus scalar-v:** encoder +0.204 [0.194, 0.214] (16/16 seeds positive); decoder +0.091 [0.064, 0.116] (14/16). Loss is matched (0.028). | exploratory |
+| T2 | The transfer is not near-orbit motion. | same | **Prediction drift:** Adam 0.038, scalar-v 0.054, SGD-m 0.011. **Relative change in the product DE:** 0.93, 0.51 and 0.04. | exploratory |
+
+## Corrections made in this revision
+
+| Item | Before | After | Where |
+|---|---|---|---|
+| Table of all nine cells, C2 (0.016, 6k) | +0.003 | +0.002 (logged +0.0016) | `tests/test_audit_counts.py`, `plans/DEVIATIONS.md` |
+| Same table, C2 (0.016, 24k) | +0.429 | +0.430 (logged +0.4296) | same |
+| Plug-in bias of Ã | −0.00014 (not reproducible) | +0.00004 (SE 0.00015) over the 648 grid runs | `results/audit_v4/audit.json` |
+| Sample for the localization–selectivity correlation | "720 runs" | 648 grid runs. The 720 add 72 controls: 12 fresh B2048, 12 fixed B2048, 36 rotated-frame, 12 SGD-m. | same |
+| "Every copy" (C1) | implied for every copy | holds for the sign of the rise; the rotation share varies from 0.73 to 2.09 per copy | `per_copy_intervention.csv` |
+| Fig. 2 caption | "state reset in every copy" | the continuation control keeps its state | `paper/main.tex` |
+| The 99.9% and 1.6% figures | presented together as one mechanism | two cohorts: continuation at 0.016 with bias rate η, and training from scratch at 0.064 with bias rate 0.3η | `paper/main.tex` §5, App. F |
+| Isotropic noise in C1 | "near zero" | +0.053 above full batch | §8 |
+| Fraction of the ceiling at four features per neuron | 50–58% (lower bound only) | 24–58% (both bounds) | §7 |

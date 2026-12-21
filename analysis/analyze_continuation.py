@@ -61,63 +61,74 @@ def summarize(x, rng):
                 p_signflip_exact=float(stats.binomtest(sgn, len(x), 0.5, alternative='greater').pvalue) if len(x) else np.nan)
 
 
+def read_one(p):
+    probe = {}
+    rows, cop = [], []
+    Z = np.load(p)
+    cid = str(Z['cid'])
+    n, m, S, imp = CONF[cid]
+    if cid not in probe:
+        g = np.random.default_rng(424242)
+        probe[cid] = g.random((n, 16384)) * (g.random((n, 16384)) > S)
+    x = probe[cid]
+    iw = imp ** np.arange(n)
+    Wt, bt, ts = Z['W'].astype(np.float64), Z['b'].astype(np.float64), Z['t']
+    arms, rots, seeds = Z['arm'], Z['rot'], Z['seed']
+    accT = {k[4:]: Z[k][-1] for k in Z.files if k.startswith('acc_')}
+    for k in range(len(arms)):
+        W0, b0 = Wt[0, k], bt[0, k]
+        rep0 = rep_of(W0)
+        y0 = np.maximum(W0.T @ (W0 @ x) + b0, 0)
+        G0 = W0.T @ W0
+        A0 = A_of(W0)
+        for i, t in enumerate(ts):
+            W, b = Wt[i, k], bt[i, k]
+            y = np.maximum(W.T @ (W @ x) + b, 0)
+            G = W.T @ W
+            U, _, Vh = np.linalg.svd(W @ W0.T)
+            Qs = U @ Vh
+            pf = ((y - x) ** 2).mean(1)
+            r = dict(cid=cid, seed=int(seeds[k]), arm=str(arms[k]), copy=int(rots[k]), t=int(t),
+                     A=A_of(W), A_fixed=A_of(W, rep0), loss=float((iw * pf).sum()), worst_feat=float(pf.max()),
+                     nfunc=int((np.maximum(np.diag(G) + b.ravel(), 0) >= 0.5).sum()), nrep=int(rep_of(W).sum()),
+                     pred=float(np.linalg.norm(y - y0) / np.linalg.norm(y0)), predmax=float(np.abs(y - y0).max()),
+                     gram=float(np.linalg.norm(G - G0) / np.linalg.norm(G0)),
+                     bias=float(np.linalg.norm(b - b0) / max(np.linalg.norm(b0), 1e-12)),
+                     raw=float(np.linalg.norm(W - W0) / np.linalg.norm(W0)),
+                     procres=float(np.linalg.norm(W - Qs @ W0) / np.linalg.norm(W0)),
+                     rotpart=A_of(Qs @ W0) - A0)
+            rows.append(r)
+        last = rows[-1]
+        f = f_exact(m)
+        c = dict(last, dA=last['A'] - A0, dA_fixed=last['A_fixed'] - A_of(W0, rep0), A0=A0,
+                 remainder=last['A'] - A0 - last['rotpart'],
+                 cum_rot=accT['rot'][k] / (1 - f), cum_geom=accT['geom'][k] / (1 - f),
+                 cum_rot_rev=accT['rot_r'][k] / (1 - f), cum_geom_rev=accT['geom_r'][k] / (1 - f),
+                 absdis=accT['absdis'][k] / (1 - f), frac_rep_change=accT['nrepchg'][k] / ts[-1],
+                 frac_arg_change=accT['nargchg'][k] / ts[-1], path_len=accT['len'][k], path_sq=accT['lensq'][k],
+                 tan_frac_applied=accT['tsq'][k] / max(accT['lensq'][k], 1e-300),
+                 tan_frac_proposed=accT['tsq_prop'][k] / max(accT['sq_prop'][k], 1e-300))
+        for wi in range(3):
+            c[f'w{wi}_rot'] = Z[f'w{wi}_rot'][k] / (1 - f)
+            c[f'w{wi}_geom'] = Z[f'w{wi}_geom'][k] / (1 - f)
+            c[f'w{wi}_tfrac'] = Z[f'w{wi}_tsq'][k] / max(Z[f'w{wi}_sq'][k], 1e-300)
+        c['first10_rot'] = Z['first_rot'][:10, k].sum() / (1 - f)
+        c['first10_tfrac'] = float(np.mean(Z['first_tfrac'][:10, k]))
+        cop.append(c)
+    print('read', p, flush=True)
+    return rows, cop
+
+
 def main(phase):
     D = f'results/continuation_{phase}'
     probe = {}
     rows, cop = [], []
-    for p in sorted(glob.glob(f'{D}/C*__s*.npz')):
-        Z = np.load(p)
-        cid = str(Z['cid'])
-        n, m, S, imp = CONF[cid]
-        if cid not in probe:
-            g = np.random.default_rng(424242)
-            probe[cid] = g.random((n, 16384)) * (g.random((n, 16384)) > S)
-        x = probe[cid]
-        iw = imp ** np.arange(n)
-        Wt, bt, ts = Z['W'].astype(np.float64), Z['b'].astype(np.float64), Z['t']
-        arms, rots, seeds = Z['arm'], Z['rot'], Z['seed']
-        accT = {k[4:]: Z[k][-1] for k in Z.files if k.startswith('acc_')}
-        for k in range(len(arms)):
-            W0, b0 = Wt[0, k], bt[0, k]
-            rep0 = rep_of(W0)
-            y0 = np.maximum(W0.T @ (W0 @ x) + b0, 0)
-            G0 = W0.T @ W0
-            A0 = A_of(W0)
-            for i, t in enumerate(ts):
-                W, b = Wt[i, k], bt[i, k]
-                y = np.maximum(W.T @ (W @ x) + b, 0)
-                G = W.T @ W
-                U, _, Vh = np.linalg.svd(W @ W0.T)
-                Qs = U @ Vh
-                pf = ((y - x) ** 2).mean(1)
-                r = dict(cid=cid, seed=int(seeds[k]), arm=str(arms[k]), copy=int(rots[k]), t=int(t),
-                         A=A_of(W), A_fixed=A_of(W, rep0), loss=float((iw * pf).sum()), worst_feat=float(pf.max()),
-                         nfunc=int((np.maximum(np.diag(G) + b.ravel(), 0) >= 0.5).sum()), nrep=int(rep_of(W).sum()),
-                         pred=float(np.linalg.norm(y - y0) / np.linalg.norm(y0)), predmax=float(np.abs(y - y0).max()),
-                         gram=float(np.linalg.norm(G - G0) / np.linalg.norm(G0)),
-                         bias=float(np.linalg.norm(b - b0) / max(np.linalg.norm(b0), 1e-12)),
-                         raw=float(np.linalg.norm(W - W0) / np.linalg.norm(W0)),
-                         procres=float(np.linalg.norm(W - Qs @ W0) / np.linalg.norm(W0)),
-                         rotpart=A_of(Qs @ W0) - A0)
-                rows.append(r)
-            last = rows[-1]
-            f = f_exact(m)
-            c = dict(last, dA=last['A'] - A0, dA_fixed=last['A_fixed'] - A_of(W0, rep0), A0=A0,
-                     remainder=last['A'] - A0 - last['rotpart'],
-                     cum_rot=accT['rot'][k] / (1 - f), cum_geom=accT['geom'][k] / (1 - f),
-                     cum_rot_rev=accT['rot_r'][k] / (1 - f), cum_geom_rev=accT['geom_r'][k] / (1 - f),
-                     absdis=accT['absdis'][k] / (1 - f), frac_rep_change=accT['nrepchg'][k] / ts[-1],
-                     frac_arg_change=accT['nargchg'][k] / ts[-1], path_len=accT['len'][k], path_sq=accT['lensq'][k],
-                     tan_frac_applied=accT['tsq'][k] / max(accT['lensq'][k], 1e-300),
-                     tan_frac_proposed=accT['tsq_prop'][k] / max(accT['sq_prop'][k], 1e-300))
-            for wi in range(3):
-                c[f'w{wi}_rot'] = Z[f'w{wi}_rot'][k] / (1 - f)
-                c[f'w{wi}_geom'] = Z[f'w{wi}_geom'][k] / (1 - f)
-                c[f'w{wi}_tfrac'] = Z[f'w{wi}_tsq'][k] / max(Z[f'w{wi}_sq'][k], 1e-300)
-            c['first10_rot'] = Z['first_rot'][:10, k].sum() / (1 - f)
-            c['first10_tfrac'] = float(np.mean(Z['first_tfrac'][:10, k]))
-            cop.append(c)
-        print('read', p, flush=True)
+    import multiprocessing as mp
+    with mp.get_context('fork').Pool(int(os.environ.get('NPROC', 3))) as pool:
+        res = pool.map(read_one, sorted(glob.glob(f'{D}/C*__s*.npz')))
+    for r_, c_ in res:
+        rows += r_
+        cop += c_
     s = pd.DataFrame(rows)
     s.to_csv(f'{D}/slots.csv', index=False)
     c = pd.DataFrame(cop)

@@ -1,0 +1,396 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Blind submission version (no [accepted] option).
+\usepackage{icml2027}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+
+\newcommand{\At}{\tilde A}
+\newcommand{\rotA}{rotated-frame Adam}
+\newcommand{\C}{\textsc{c}}
+\newcommand{\R}{\textsc{r}}
+\newcommand{\NA}{\textsc{fail(na)}}
+\newcommand{\ci}[2]{\,[{#1},\,{#2}]}
+
+\icmltitlerunning{Same Function, Different Neurons: When Does Adam Align Features with Neuron Axes?}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Same Function, Different Neurons:\texorpdfstring{\\}{ }When Does Adam Align Features with Neuron Axes?}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Author(s)}{anon}
+  \end{icmlauthorlist}
+  \icmlaffiliation{anon}{Anonymous Institution}
+  \icmlcorrespondingauthor{Anonymous Author(s)}{anon@example.com}
+  \icmlkeywords{Adam, privileged basis, superposition, interpretability, optimizer symmetry}
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Two models can compute the same function yet look entirely different to a researcher who inspects individual neurons. We ask how the optimizer chooses between such models, in a toy model of superposition whose loss is exactly invariant to rotations of the hidden layer. A random-rotation baseline, characterized analytically, shows that rotation-equivariant optimizers create no neuron alignment in expectation. Adam does. When we copy trained checkpoints into randomly rotated frames that make identical predictions and resume training on identical data, Adam moves every copy toward the neuron axes. At a moderate learning rate, a single rotation of the starting weights reproduces $99$--$99.9\%$ of this gain, so the motion is along the symmetry orbit. Decomposing every update shows how: a small rotational component of Adam's step drives alignment. That component opposes the axes while weights grow from a small initialization and favors them afterwards, so short low-learning-rate runs end less aligned than chance and long high-rate runs more. Minibatch noise raises alignment mainly by enlarging Adam's steps. At two features per neuron, near-perfect alignment yields neurons that each carry two opposite-sign features.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Interpretability research often reads meaning off individual neurons. That is only safe if the neuron basis means something, and whether it does depends on what made it so. In many models nothing in the loss prefers one hidden basis over another: rotating the hidden layer leaves the function unchanged. Any preference for neuron axes must then come from training. Adam's per-coordinate normalizer is the usual suspect~\citep{elhage2023privileged,caples2024adam}, and Adam's dependence on the coordinate system is well documented~\citep{zhang2024rotation,xie2024linf,singh2026loss}. Less is known about \emph{when} Adam aligns features with neurons, in which direction, how, and whether it can do so while the function stays fixed.
+
+Figure~\ref{fig:opening} shows the phenomenon. Panel (a) is an Adam-trained toy model in which most features sit on single neurons. Panel (b) is the same model rotated by a random orthogonal matrix. The two make identical predictions (c), yet a researcher inspecting neurons would describe (a) as highly feature-localized and (b) as thoroughly mixed. Panel (d) shows what Adam does when training resumes from (b): it moves the representation back toward the axes, while the outputs change by $2\%$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_opening.pdf}\vspace{-2mm}
+\caption{\textbf{Same function, different neurons.} Configuration C2 ($n{=}40$ features, $m{=}20$ neurons). (a) Signed weights $W^*$ of a trained Adam checkpoint (neurons $\times$ features; red positive, blue negative; features sorted by dominant neuron). (b) A Haar-random rotation $QW^*$, in the same feature order. (c) Reconstructions $\hat x$ of (a) and (b) on 4{,}000 test inputs agree to $4{\times}10^{-7}$. (d) Copy (b) after 12k further Adam steps at $\eta{=}0.016$, features in the same order as (a, b), neurons reordered for display. Features again concentrate on single neurons. The outputs move by $2\%$ relative to (b), as much as under an equivariant optimizer (\S\ref{sec:intervene}). The seed is chosen by a fixed rule (lower-median alignment gain among 16 seeds).}
+\label{fig:opening}\vspace{-3mm}
+\end{figure*}
+
+We study this in the tied toy model of superposition~\citep{elhage2022tms}, whose hidden layer has an exact $O(m)$ symmetry. Our contributions:
+\begin{enumerate}\itemsep1pt
+\item \textbf{Adam rotates functionally equivalent representations toward the neuron axes, and we show how.} A random-rotation baseline is characterized analytically (Lemma~\ref{lem:null}); equivariant optimizers match it in expectation (Proposition~\ref{prop}). In a checkpoint intervention with identical predictions and data, Adam moves rotated copies toward the axes. An exact Procrustes decomposition attributes $99.9\%$ of the gain to a function-preserving rotation (\S\ref{sec:intervene}). Splitting every update into its component along the symmetry orbit and the rest shows that this small rotational component drives alignment, against a non-rotational component that pulls back toward chance (\S\ref{sec:mechanism}).
+\item \textbf{The direction depends on the training phase.} The rotational drift opposes the axes while weights grow from a small initialization and favors them afterwards. With a common schedule, alignment crosses from below to above chance at a point that moves earlier as $\eta$ grows. With a $4\times$ larger initialization, the early phase aligns instead (\S\ref{sec:reversal}). Our preregistered test of the reversal failed on an exclusion rule; we keep that verdict.
+\item \textbf{Geometry sets the ceiling, and noise mostly sets the step size.} Near-perfect alignment happens at two features per neuron, where antipodal pairs make a signed permutation available. There, features are perfectly localized, yet every neuron carries two opposite-sign features (\S\ref{sec:geometry}). On a fixed finite objective, minibatch noise raises alignment at a fixed learning rate. Matching Adam's step size reproduces $87\%$ (C2) to all (C1) of that effect, and isotropic noise of the same size produces none (\S\ref{sec:noise}).
+\end{enumerate}
+
+\section{Setup and measurement}
+\label{sec:setup}
+
+\textbf{Model.} $\hat x=\mathrm{ReLU}(W^\top W x+b)$ with $W\in\mathbb R^{m\times n}$ and loss $\sum_i I_i(x_i-\hat x_i)^2$, averaged over samples. Each $x_i$ is $U[0,1]$ with probability $1{-}S$ and $0$ otherwise, independently. Since $(RW)^\top(RW)=W^\top W$, the loss is invariant to $W\mapsto RW$ for every $R\in O(m)$, minibatch by minibatch. Table~\ref{tab:configs} lists the configurations. Adam uses $\beta{=}(0.9,0.999)$, $\epsilon{=}10^{-8}$, $B{=}512$ and, unless stated, the same schedule: linear warmup over 200 steps, then cosine decay to $0.1\eta$ at the last step. The bias learning rate is $0.3\eta$ in the preregistered studies, the phase diagram and the mechanism runs, and $\eta$ in the intervention and noise studies.
+
+\textbf{Measures.} A feature $i$ is \emph{represented} if $\|W_{:,i}\|>0.5\max_k\|W_{:,k}\|$, and \emph{functionally covered} if $\mathrm{ReLU}((W^\top W)_{ii}+b_i)\ge 0.5$ (a unit input on $i$ alone is reconstructed above one half). With $\mathcal R$ the represented set,
+\begin{align*}
+\mathrm{FL}(W)&=\tfrac{1}{|\mathcal R|}\textstyle\sum_{i\in\mathcal R}\max_j W_{ji}^2\big/\sum_j W_{ji}^2,\\
+\At(W)&=\bigl(\mathrm{FL}(W)-f(m)\bigr)/\bigl(1-f(m)\bigr),
+\end{align*}
+where $f(m)$ is the Haar mean of FL (Lemma~\ref{lem:null}). \emph{Feature localization} FL asks whether each feature concentrates on one neuron. $\At{=}0$ is the rotation baseline, $\At{=}1$ puts every represented feature on one neuron, and $\At{<}0$ means features are more spread than under a random rotation. The \emph{geometry ceiling} is $\At_{\max}(W)=\max_{Q\in O(m)}\At(QW)$: the most alignment any rotation of the same function allows. We estimate it with 32 starts of gradient ascent on a smoothed FL and report the result as a lower bound. \emph{Neuron selectivity} asks the converse: does each neuron respond to one feature? Neuron $j$'s response to a unit input on feature $i$ is $W_{ji}$, so $\mathrm{NS}=\mathrm{mean}_j\max_{i\in\mathcal R}W_{ji}^2/\sum_{i\in\mathcal R}W_{ji}^2$ over neurons with nonzero represented weight. \emph{Signed} selectivity treats the positive and negative parts of each row as two units and drops empty halves. Normalized versions use $(x-x_0)/(1-x_0)$, with $x_0$ the mean over 256 Haar rotations. Two represented features form an \emph{antipodal pair} if their columns have cosine below $-0.9$. Losses use one common independent test set per configuration.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Configurations of the $\eta$--$T$ sweep (12 seeds per cell).}
+\label{tab:configs}\vspace{-1mm}
+\begin{tabular}{@{}lrrrll@{}}
+\toprule
+ & $n$ & $m$ & $n/m$ & $S$ & $I_i$ \\
+\midrule
+C1 & 40 & 10 & 4 & 0.99 & $0.97^{i-1}$ \\
+C2 & 40 & 20 & 2 & 0.99 & $0.97^{i-1}$ \\
+C3 & 80 & 20 & 4 & 0.99 & $0.97^{i-1}$ \\
+C4 & 40 & 10 & 4 & 0.95 & $0.97^{i-1}$ \\
+C5 & 40 & 10 & 4 & 0.99 & 1 \\
+C6 & 40 & 20 & 2 & 0.95 & 1 \\
+\bottomrule
+\end{tabular}\vspace{-3mm}
+\end{table}
+
+\textbf{Experiments and their status.} Two earlier studies were preregistered before any run: an \emph{optimizer comparison} (SGD-m, Muon, Signum, Adam, rotated-frame Adam; 32 seeds) and an \emph{$\eta$--$T$ sweep} (C1--C6, $\eta\in\{0.004,0.016,0.064\}$, $T\in\{1.5,6,24\}$k; 12 seeds). For this paper we added three studies, each following a dated protocol that we wrote after pilots and committed before any final-seed run: the \emph{checkpoint intervention}, the \emph{noise intervention}, and the \emph{step-matched noise intervention}. These protocols were not deposited with an external registry. The \emph{mechanism runs}, the \emph{phase diagram}, and the \emph{width} and \emph{ratio sweeps} are exploratory. Every new study uses new seeds. Appendix~\ref{app:ledger} gives the full ledger.
+
+\section{The symmetry control}
+\label{sec:theory}
+
+\begin{lemma}[rotation baseline]\label{lem:null}
+Let the represented set depend on $W$ only through its column norms, and be nonempty with nonzero columns. For $Q$ Haar on $O(m)$, $\mathbb E_Q\,\mathrm{FL}(QW)=f(m):=\mathbb E\max_j u_j^2$, with $u$ uniform on $S^{m-1}$.
+\end{lemma}
+\emph{Proof.} Column norms are invariant under $Q$, so the represented set is the same for every $Q$. For each nonzero column, $QW_{:,i}/\|W_{:,i}\|$ is uniform on $S^{m-1}$, and FL is invariant to column scale. Linearity of expectation finishes the proof; correlations between columns do not affect the mean. \qed
+
+The identity is exact. We evaluate $f(m)$ numerically by Monte Carlo with $4{\times}10^7$ samples (SE${\le}2{\times}10^{-5}$; the check $f(2)=\tfrac12+\tfrac1\pi$ holds to $2{\times}10^{-5}$): $f(10){=}0.37998$, $f(20){=}0.24582$. All new analyses use these values. The preregistered studies instead plugged a 64-rotation estimate $\hat f$ into $\At$. Although $\hat f$ is unbiased for $f$, $\At$ is concave in $\hat f$, so the plug-in value is biased downward (Jensen). Over all 720 runs of the $\eta$--$T$ sweep the mean difference is $-0.00014$ (SE $0.00011$), with SD $0.003$; no conclusion changes.
+
+\begin{proposition}\label{prop}
+Let $R\in O(m)$ act on the state $s=(W,b,\text{optimizer state})$ through its hidden-side components. Assume (i) every minibatch loss satisfies $L(RW,b)=L(W,b)$; (ii) the update is equivariant, $U(R\cdot s;z)=R\cdot U(s;z)$ for every batch $z$; (iii) the batches are independent of $s_0$, and $R\cdot s_0\overset d=s_0$. Then $R\cdot s_t\overset d=s_t$ for all $t$, and $\mathbb E\,\At(W_t)=0$ over runs. For rotated-frame Adam ($W{=}RW'$, Adam on $W'$, $R$ Haar and independent of initialization and data), $\mathbb E[\At(W_t)\mid W'_t]=0$ in every run.
+\end{proposition}
+SGD, heavy-ball momentum and Muon satisfy (ii); Adam and Signum do not (Appendix~\ref{app:proof}). The statement concerns the expectation over runs; a single run fluctuates around zero. Rotated-frame Adam reproduces ordinary Adam in its own frame \emph{by construction}, so we treat that match as a correctness check, not a finding. In the preregistered studies, SGD-m, Muon and rotated-frame Adam stayed within $0.006$ (sweep) and $0.02$ (optimizer comparison, all learning rates) of the baseline.
+
+\section{Adam rotates equivalent representations toward the axes}
+\label{sec:intervene}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_intervene_main.pdf}\vspace{-2mm}
+\caption{\textbf{Checkpoint intervention} (16 seeds, primary rate $\eta_c{=}0.016$). Adam checkpoints ($\eta_b{=}0.064$, 6k steps) are copied unrotated or into 4 Haar frames (identical predictions) and trained 12k more steps on identical batches, with optimizer state reset in every copy. (a, b) Seed means of $\At$ with 95\% bootstrap bands; the rotated SGD-m copy is the equivariant control. (c) Exact decomposition of the Haar copies' gain: orange is $\At(Q^*W_0)-\At(W_0)$ for the best Procrustes rotation $Q^*$ of the starting weights, which computes exactly the starting function; grey is the remainder $\At(W_T)-\At(Q^*W_0)$. Other rates: Appendix Fig.~\ref{fig:intervene_all}.}
+\label{fig:intervene}\vspace{-3mm}
+\end{figure*}
+
+A flat loss alone cannot show motion along the symmetry orbit, so we test it directly. For each of 16 seeds we train Adam for 6k steps at $\eta_b{=}0.064$. We then make copies of the checkpoint: unrotated, with Adam's state kept (continuation control); unrotated, with state reset; four Haar-rotated copies $Q_kW^*$, with state reset; and SGD-m copies, unrotated and rotated. All copies of a seed see the same batches and schedule (12k steps, warmup and cosine). Copies are paired measurements of one checkpoint: we average them within the seed, and the seed is the unit of analysis.
+
+\textbf{C2 ($n/m{=}2$).} Under Adam the Haar copies rise from $-0.004$ to $+0.285$ (Fig.~\ref{fig:intervene}a). Relative to the rotated SGD-m copy, the rise is $+0.288\ci{0.279}{0.299}$. All 16 seeds are positive, so the exact one-sided sign-flip $p$ is $2^{-16}{\approx}1.5{\times}10^{-5}$, the minimum attainable with 16 seeds. The weights travel far (relative change $0.58$), yet the Gram matrix changes by $0.035$ and the predictions by $0.021$, the same as under SGD-m ($0.034$, $0.019$). All 40 features stay covered. The Procrustes decomposition (Fig.~\ref{fig:intervene}c) is exact: the best rotation of the \emph{starting} weights, a model with exactly the starting function, accounts for $99.9\%\ci{99.85}{99.97}$ of the gain. In 12k steps the gap to the unrotated copy closes by $16\%\ci{11}{21}$, not completely; the unrotated copy also keeps aligning, from $0.66$ to $0.83$. Resetting Adam's state changes its final $\At$ by only $0.001$.
+
+\textbf{C1 ($n/m{=}4$).} The Haar copies rise by $+0.034\ci{0.030}{0.038}$, again on all 16 seeds. The rotation of the starting weights accounts for $99\%\ci{95}{104}$ of it. The protocol's stability condition nonetheless fails as written. The predictions change by $0.085$, above the preset bound of $0.05$, which was badly calibrated: ordinary continued training already changes them by $0.075$ (SGD-m) to $0.082$ (unrotated Adam). The excess Procrustes residual is $0.022\ci{0.003}{0.046}$, above its bound of $0.02$. So in C1 the alignment gain is a rotation, but it comes with a small, detectable change of geometry.
+
+\textbf{Other rates.} At $\eta_c{=}0.004$ the rotated copies barely move (C2 $+0.035$, C1 $+0.004$). At $\eta_c{=}0.064$ the copies converge to a common level (closure $0.98$ in C1 and $0.96$ in C2), but the geometry reorganizes. Only $37\%$ (C2) and $89\%$ (C1) of the gain is a rotation of the starting weights, and the Procrustes residual reaches $0.84$ in C2. The clean orbit motion is the moderate-rate result.
+
+\section{How Adam's update rotates the representation}
+\label{sec:mechanism}
+
+The tangent space of the symmetry orbit at $W$ is $\{\Omega W:\Omega^\top{=}{-}\Omega\}$. For an exactly invariant loss, the plain gradient is orthogonal to it, so SGD without momentum has no rotational component at all. Adam's per-coordinate normalization can create one. We split every applied update as $\Delta W=\Omega W+(\Delta W-\Omega W)$, where $\Omega$ is the skew matrix minimizing $\|\Delta W-\Omega W\|_F$. It solves $\Omega S+S\Omega=\Delta W\,W^\top-W\Delta W^\top$ with $S=WW^\top$, in closed form in the eigenbasis of $S$. We attribute the step's alignment change as \emph{rotational}, $\At(e^{\Omega}W)-\At(W)$, a pure rotation with exactly the same function, and \emph{non-rotational}, $\At(W+\Delta W)-\At(e^{\Omega}W)$. Over training the two parts sum exactly to the total change. These mechanism runs are exploratory (8 new seeds, the $\eta$--$T$ sweep's training code).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_mechanism.pdf}\vspace{-2mm}
+\caption{\textbf{Orbit-tangent decomposition of Adam's updates} (8 seeds; exploratory). (a, b) Cumulative alignment change from the rotational component of each update (orange), from the rest (grey), and net $\At$ (blue); bands are 95\% bootstrap CIs. (c) Short low-rate runs: rotational (orange) and non-rotational (grey) parts and their sum (blue bar). The default initialization ($\times1$) and a smaller one anti-align; a $4\times$ larger initialization aligns. SGD-m has no rotational part.}
+\label{fig:mechanism}\vspace{-3mm}
+\end{figure*}
+
+\textbf{A small rotational drift does the aligning.} The rotational component carries only $0.7\%$ (C1) and $1.6\%$ (C2) of the squared update norm at $\eta{=}0.064$. Yet over 24k steps it contributes $+0.28\ci{0.26}{0.30}$ (C1) and $+3.6\ci{3.4}{3.8}$ (C2) to $\At$ (Fig.~\ref{fig:mechanism}a, b). The non-rotational part contributes $-0.17$ and $-2.6$: changes of the representation's geometry pull alignment back toward chance, and the rotational drift keeps restoring it. The net is $+0.11$ (C1) and $+0.97$ (C2). The C2 drift is largest because its geometry allows near-perfect alignment (\S\ref{sec:geometry}). SGD-m's rotational part is zero to numerical precision.
+
+\textbf{The drift reverses with the training phase.} With the default initialization ($W$ entries of SD $n^{-1/2}$), weights first grow. During the first 250 steps the rotational part \emph{anti-aligns} in every configuration and rate ($-0.023$ in C1 at $\eta{=}0.064$), except C2 at $\eta{=}0.064$, where it is already near zero ($+0.001$). It turns positive after the fitting phase, by step 750 at $\eta\ge0.016$, and then accumulates at a rate that rises with $\eta$ (about $10\times$ faster at $0.064$ than at $0.016$ in C1). At $\eta{=}0.004$ it stays near zero after the first phase, so a 1.5k-step run ends anti-aligned. Both the rotational and the non-rotational parts are negative there (C1: $-0.037$ and $-0.094$; Fig.~\ref{fig:mechanism}c). A smaller initialization ($\times\frac14$) deepens the early anti-alignment ($-0.16$ in C1, $-0.13$ in C2). A $4\times$ larger one, where weights must first \emph{shrink}, reverses it: the same short low-rate runs end at $+0.11\ci{0.09}{0.13}$ (C1) and $+0.16\ci{0.16}{0.17}$ (C2), with the rotational part positive from the first window. This matches a simple account of sign-like updates. Adding similar increments to every coordinate of a growing column evens out its magnitudes and spreads it over neurons. Subtracting them from a shrinking column zeroes its small coordinates first and concentrates it. Our evidence for this account is the predicted reversal with initialization scale, not a derivation for the full model.
+
+\section{When alignment changes sign}
+\label{sec:reversal}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_phase.pdf}\vspace{-2mm}
+\caption{\textbf{When alignment changes sign.} (a) $\eta$--$T$ sweep, extreme cells: every run (dots) and means with 95\% CIs. (b, c) Phase diagram (exploratory, 8 seeds): one 24k-step cosine schedule per peak $\eta$, with checkpoints at the marked steps, so short and long runs share a learning-rate trajectory. Cells give mean $\At$. (d) Ratio sweep (exploratory, 8 seeds, $m{=}20$, uniform weights): Adam's $\At$ (mean, 95\% CI) and the geometry ceiling, the best $\At$ found over rotations of the same weights. Blue square: $(n,m){=}(160,80)$, also $n/m{=}2$.}
+\label{fig:phase}\vspace{-3mm}
+\end{figure*}
+
+In the preregistered $\eta$--$T$ sweep, the shortest, lowest-rate cell ($\eta{=}0.004$, $T{=}1.5$k) is below the baseline in all six configurations, and the longest, highest-rate cell ($0.064$, $24$k) is above it, all CIs excluding zero (Fig.~\ref{fig:phase}a). The intermediate cells do not all follow one ordering. At $(0.064, 1.5\text{k})$, C2, C3 and C6 are already slightly positive (Appendix Table~\ref{tab:cells}). In that sweep each run length had its own cosine schedule, so longer runs also had different learning rates at every step.
+
+The phase diagram removes this confound. It uses one 24k-step schedule per peak rate and reads checkpoints along it (Fig.~\ref{fig:phase}b, c). Alignment rises with training time at every $\eta\ge0.016$ and rises with $\eta$ at every checkpoint. The crossing from below to above chance comes earlier as $\eta$ grows. In C1 it falls between 1.5k and 3k steps at $\eta{=}0.032$ and before 1.5k at $0.064$; at $0.016$ alignment only reaches zero at 24k, and at $\eta\le0.008$ it stays negative. In C2 the crossing moves from 1.5--3k ($\eta{=}0.016$) to 6--12k ($0.008$) and does not occur within 24k at $0.004$. At low rates, then, longer training alone does not produce alignment. With a constant rate after warmup the pattern is the same, except at $\eta{=}0.064$ in C2, where training destabilizes (loss $0.04$, 19 of 40 features covered at 24k; Appendix Fig.~\ref{fig:phase_const}). This matches \S\ref{sec:mechanism}: an early anti-aligning phase, then a rotational drift toward the axes whose rate rises with $\eta$. The final loss differs little within a configuration (C1: $7.3{\times}10^{-3}$ in the lowest cell vs $6.7{\times}10^{-3}$ in the highest), so $\eta$ and $T$ select among nearly equal-loss solutions.
+
+\textbf{The preregistered test failed, and we keep that verdict.} The statistic was the mean over C1--C6 of $\At(\text{high})-\At(\text{low})$, each configuration weighted $1/6$. A run was excluded if its final probe loss exceeded three times the median of the $\eta{=}0.004$ cell, and a cell with over 25\% exclusions was void. In C2's high cell, 9 of 12 runs exceeded the (near-lossless) threshold, losing 1--7 of 40 features. Under the rule the cell was void and the test failed. Post hoc, the contrast is $+0.510\ci{0.501}{0.519}$ over all runs and $+0.519\ci{0.509}{0.529}$ over retained runs, with seed-paired bootstraps (Appendix~\ref{app:audit}). These sensitivity analyses do not replace the failed verdict. A preregistered $\eta^aT$ clock also failed ($\hat a{=}1.375\ci{1.30}{1.45}$ against a registered $[1.4,2.6]$; Appendix~\ref{app:clock}).
+
+\section{Geometry sets the ceiling}
+\label{sec:geometry}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/fig_geometry.pdf}\vspace{-2mm}
+\caption{\textbf{Localization is not selectivity.} Representative runs (lower-median $\At$ in the cell) from the $\eta$--$T$ sweep. Top: signed $W$ (neurons $\times$ features, scaled to max $|W|{=}1$, features sorted by dominant neuron). Bottom: normalized Gram matrix $\cos(W_{:,i},W_{:,k})$. With four features per neuron (C1), alignment concentrates groups of four features. With two per neuron (C6), every run, aligned or not, stores 20 antipodal pairs; alignment rotates this fixed geometry onto the axes, so each neuron carries one feature with $+$ sign and one with $-$ sign.}
+\label{fig:geometry}\vspace{-3mm}
+\end{figure*}
+
+\textbf{Antipodal pairs make near-perfect alignment available.} In both $n{=}40$, $m{=}20$ configurations, every run in every cell forms antipodal pairs (Fig.~\ref{fig:geometry}): 20 in C6, 18.3--20 in C2 (5 in its shortest runs). $W^\top W$ is rotation-invariant, so the pairs exist equally in the anti-aligned runs. In the aligned runs the 20 pair directions are close to orthogonal: the mean $|\cos|$ between them is $0.005$, and the largest per run is at most $0.04$. Then $W$ is close to a $20\times20$ orthogonal matrix with each column duplicated with opposite sign, and $\At\to1$ means that matrix becomes a signed permutation. With $n/m{=}4$ no run has an antipodal pair.
+
+\textbf{The ceiling explains much of the difference between ratios, but not all.} The geometry ceiling separates what a learned geometry permits from what Adam realizes. In the $\eta$--$T$ sweep's high cell, the ceiling is $0.25$--$0.33$ for the four $n/m{=}4$ configurations and $0.997$--$0.999$ for C2 and C6. Adam reaches $50$--$58\%$ of its ceiling at $n/m{=}4$ and $92$--$100\%$ at $n/m{=}2$. Since the ceiling is a lower bound on the true maximum, these shares are upper bounds. Most of the gap between ratios is therefore geometric: no rotation of an $n/m{=}4$ model can come close to one. Adam also realizes more of what is available at $n/m{=}2$. The ratio sweep (Fig.~\ref{fig:phase}d; $m{=}20$, 8 seeds, exploratory) shows that alignment is not specific to $n/m{=}2$. Adam reaches $\At=0.975$ $[0.959,0.990]$ at $n/m{=}1$ and $0.864$ $[0.80,0.93]$ at $n/m{=}2$, but only $0.47$ $[0.42,0.55]$ at $n/m{=}1.5$, although the ceiling there is $0.99$. Above $n/m{=}2$ the ceiling falls from $0.56$ to $0.23$, and Adam reaches $23$--$54\%$ of it. So Adam nearly saturates the ceiling when the geometry is regular: orthogonal features, or antipodal pairs on orthogonal axes. At $n/m{=}1.5$ the geometry is mixed (about 9 pairs plus single features); the ceiling stays high there, yet Adam reaches only half of it. At fixed ratio, alignment falls with width: at $n/m{=}2$ Adam reaches $98\%$, $87\%$ and $62\%$ of the ceiling at $m{=}10,20,40$, and at $n/m{=}4$ $56\%$, $36\%$ and $7\%$ (width sweep, Appendix~\ref{app:new}).
+
+\textbf{Localization and selectivity come apart.} In C6's aligned runs, normalized alignment is $0.997$, but normalized unsigned neuron selectivity is only $0.43$ (raw $0.50$): each neuron answers to two features. Signed selectivity is $0.998$. A concrete consequence: label each neuron by its largest-weight feature (median-$\At$ C6 run). In the aligned model this labels 20 of 40 features, each taking $50\%$ of its neuron's squared input weight. Splitting each neuron by sign labels all 40, at $99.8\%$. In a random rotation of the same function, sign-split labelling names 32 features, at a share of $27\%$. The same function supports three conclusions: ``each neuron is two features'', ``each half-neuron is one feature'', and ``neurons are mixtures''. Normalized localization and normalized selectivity track each other across runs: correlation $0.995$ over all 720 runs of the sweep, and $0.957$--$1.000$ within each configuration. The divergence is in what the scores mean, not in how they rank models.
+
+\section{Gradient noise acts mainly through step size}
+\label{sec:noise}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_noise2.pdf}\vspace{-2mm}
+\caption{\textbf{Noise on a fixed objective.} Adam on $g_{\rm full}+\lambda(g_{\rm batch}-g_{\rm full})$ for a fixed finite dataset of 2{,}048 samples, with identical initializations, batch indices, schedule and 6k updates. (a) Noise intervention (16 seeds), $\eta{=}0.064$, means with 95\% CIs. (b) Step-matched noise intervention (32 new seeds): ``large/small steps'' rescale each applied Adam step to the norm of the noisy/full-batch arm's step at the same iteration; ``isotropic'' replaces $g_{\rm batch}{-}g_{\rm full}$ by a Gaussian direction of the same norm. (c) Final $\At$ of every run against the distance it moved.}
+\label{fig:noise}\vspace{-3mm}
+\end{figure*}
+
+The preregistered noise test compared a fixed batch with fresh batches. That changes data coverage and the empirical objective along with the noise: under independent features at $S{=}0.99$, a given feature pair never co-occurs in a fixed batch of 2{,}048 with probability $(1-10^{-4})^{2048}\approx0.815$. We therefore hold the objective fixed. Each seed gets one finite dataset ($N{=}2048$), one initialization and one stream of batch indices. Adam is fed $g=g_{\rm full}+\lambda(g_{\rm batch}-g_{\rm full})$, where $g_{\rm full}$ is the exact gradient of the empirical loss and $g_{\rm batch}$ uses 512 indices drawn uniformly without replacement, identical across $\lambda$. This rescales the stochastic perturbation and preserves its conditional mean, $g_{\rm full}$ (its covariance scales by $\lambda^2$).
+
+\textbf{At a fixed learning rate, noise raises alignment.} At $\eta{=}0.064$, full-batch Adam ends at $\At{=}-0.047\ci{-0.062}{-0.033}$ (C1) and $-0.003\ci{-0.017}{0.011}$ (C2). Noisy Adam ends at $+0.082$ and $+0.374$ (Fig.~\ref{fig:noise}a). The paired differences are $+0.129\ci{0.114}{0.145}$ and $+0.377\ci{0.327}{0.421}$, positive on all 16 seeds (sign-flip $p{=}2^{-16}$). At $\eta{=}0.004$, noise does not raise alignment. Losses are matched (C1 train: $3.0$ vs $3.1{\times}10^{-3}$).
+
+\textbf{Matching step size removes most of the effect.} Adam normalizes its steps, so noise also changes how far the parameters move: noisy steps are $3$--$8\times$ larger (mean $\|\Delta W\|$ $0.114$ vs $0.015$ in C1). A second protocol tested this directly on 32 new seeds. It rescales each applied Adam step, per iteration and per tensor, to the norm of the paired arm's step; Adam's moments are left untouched. Full-batch Adam with the noisy arm's step sizes reaches $+0.092$ (C1) and $+0.323$ (C2), against $+0.073$ and $+0.372$ for noisy Adam (Fig.~\ref{fig:noise}b). The protocol's primary contrast, noisy minus step-matched full-batch, is $-0.019\ci{-0.030}{-0.007}$ in C1. That lies within the practical threshold of $\pm0.03$ (equivalence test passed). In C2 it is $+0.049\ci{0.007}{0.090}$ (Holm $p{=}0.03$), a residual effect of noise below the practical threshold of $0.10$. Step size thus accounts for $116\%\ci{106}{127}$ (C1) and $87\%\ci{78}{98}$ (C2) of the noise effect. Conversely, noisy Adam shrunk to full-batch step sizes stays at or below the full-batch level ($-0.063$ vs $-0.045$ in C1, $+0.005$ vs $+0.001$ in C2). Step size is not the whole story, though. Isotropic noise of the same norm enlarges the steps too ($0.132$ in C1) but leaves alignment near zero ($+0.008$, $-0.003$). Alignment needs large steps in the direction Adam's data-driven normalization prefers. Isotropic noise flattens the second-moment estimate across coordinates and makes Adam act like an equivariant optimizer, consistent with large $\epsilon$ driving $\At$ to zero (Appendix~\ref{app:audit}). An exploratory full-batch run at $\eta{=}0.128$ also aligns in C2 (median $0.20$, all features covered in 6 of 8 seeds). Noise is therefore not necessary.
+
+\section{Related work}
+\label{sec:related}
+
+\textbf{Does Adam make neuron bases privileged?} \citet{elhage2023privileged} provisionally attributed privileged bases in the transformer residual stream to Adam's per-dimension normalizers. \citet{caples2024adam} found basis-aligned residual activations in a small language model trained with Adam but not with SGD, without a rotated-frame or matched-loss control. \citet{he2024outlier} relate outlier features to optimizer choice. In LLMs, native axes are more aligned with interpretable features and brain responses than random rotations of the same representation, but fall well short of the best achievable rotation~\citep{devarda2026partially}; our geometry ceiling is the toy-model analogue of that comparison. \textbf{Why is Adam basis-dependent?} Its rotation dependence and $\ell_\infty$ geometry are analysed by \citet{zhang2024rotation} and \citet{xie2024linf}. \citet{singh2026loss} shows that in factored models gradient descent is rotation-equivariant while Adam is not, that Adam separates rotationally equivalent transformer models from the first iteration, and that sharing Adam's second moment across coordinates recovers gradient descent's bias, a counterpart of our isotropic-noise result. We add the direction and size of the alignment, its reversal, and a decomposition of the update along the symmetry orbit. Near the minimizer manifold, slow-SDE analyses give Adam an implicit bias toward a coordinate-dependent sharpness~\citep{li2025adamsharp,zhang2026finegrained}, building on~\citet{li2021zeroloss,malladi2022sde}. These results assume $1-\beta_2$ tied to $\eta$ (e.g.\ $\Theta(\eta^2)$) and drift over $O(\eta^{-2})$ steps; our runs keep $\beta_2{=}0.999$ fixed, so they lie outside those assumptions. \textbf{What geometry does superposition choose?} Antipodal pairs and the preference for dimensionality $1/2$ come from \citet{elhage2022tms}; related work studies engineering monosemanticity~\citep{jermyn2022engineering} and convergent bases across seeds~\citep{brown2023privileged}. We do not claim priority for observing that Adam privileges a basis.
+
+\section{Discussion and limitations}
+\label{sec:discussion}
+
+\textbf{What to take away.} ``Adam gives a privileged basis'' is underspecified. Adam rotates functionally equivalent representations through a small rotational component of its updates. That component opposes the axes while weights grow from a small initialization and favors them later, at a rate that rises with the learning rate and with step size, which minibatch noise inflates. How far the rotation can go is set by the geometry the loss selects: at two features per neuron it reaches exact localization with sign-polysemantic neurons. Two models with identical predictions can differ completely at the neuron level, and Adam's hyperparameters choose between them. Neuron-level analyses of toy models should report optimizer, $\eta$, $T$, $B$, $\epsilon$, initialization scale and schedule; include a rotated-frame control and the geometry ceiling; and say whether neurons are split by sign.
+
+\textbf{Limitations of mechanism.} The decomposition shows \emph{which} component of the update aligns, and the initialization experiment supports a sign-update account of the early phase. We have no derivation for why the late rotational drift favors the axes, or of its rate. The preregistered $\eta^aT$ clock failed, and the slow-SDE theory that motivated it assumes a $\beta_2$ scaling we did not use.
+
+\textbf{Limitations of generality.} Everything is a toy model with an exact symmetry ($n{\le}160$, $m{\le}80$). We test no second architecture with exact symmetry, such as query--key rotations in attention, and no transformers. In ReLU autoencoders there is no symmetry, and moving Adam's frame changes the learned function (Appendix~\ref{app:relu}). Alignment weakens with width at a fixed ratio.
+
+\textbf{Limitations of design.} The sign reversal failed its preregistered test. The three new studies follow protocols we wrote after pilots, not external preregistrations. The mechanism runs, phase diagram and sweeps are exploratory, with 8 seeds each. The noise studies use one dataset size, one batch size and two configurations. In C1 the intervention's stability condition failed as written, and at high continuation rates the geometry reorganizes.
+
+\section*{Impact Statement}
+This paper studies how a common optimizer shapes the neuron-level structure that interpretability methods inspect. Its main implication is methodological: neuron-level interpretations can depend on training hyperparameters even when the function is fixed. We see no direct negative societal impact.
+
+\section*{AI Disclosure Statement}
+An AI coding and writing assistant was used substantively. It implemented the revision's audit, intervention and mechanism code, ran the experiments, produced the figures, and drafted and revised the text under the authors' direction. All numbers come from the released scripts and logs.
+
+\bibliographystyle{icml2027}
+\bibliography{refs}
+
+\newpage
+\appendix
+\onecolumn
+
+\section{Proof of Proposition~\ref{prop}}
+\label{app:proof}
+Write $s_t=(W_t,b_t,\xi_t)$, where $R$ acts as $R\cdot s=(RW,b,R\cdot\xi)$ and $\xi$ holds $W$-shaped momenta (rows transform like $W$). By (i), $\nabla_WL(RW,b;z)=R\,\nabla_WL(W,b;z)$ and $\nabla_bL(RW,b;z)=\nabla_bL(W,b;z)$ for every batch $z$. SGD and heavy-ball updates are linear in gradients and momenta, so they satisfy (ii). Muon applies $\mathrm{polar}(\cdot)$ to the $W$-momentum, and $\mathrm{polar}(RG)=R\,\mathrm{polar}(G)$. Vector parameters use SGD-m in our equivariant arms. Given (ii), $s_t=U_t\circ\cdots\circ U_1(s_0)$ with $U_\tau=U(\cdot;z_\tau)$, so $R\cdot s_t=U_t\circ\cdots\circ U_1(R\cdot s_0)$. Since $(R\cdot s_0,z_{1:t})\overset d=(s_0,z_{1:t})$ by (iii), $R\cdot s_t\overset d=s_t$. Let $Q$ be Haar and independent of the run. Then $QW_t\overset d=W_t$, so $\mathbb E\,\mathrm{FL}(W_t)=\mathbb E\,\mathbb E_Q\,\mathrm{FL}(QW_t)=f(m)$ by Lemma~\ref{lem:null}, and $\mathbb E\At(W_t)=0$ because $\At$ is affine in FL. For \rotA, $W_t=RW'_t$. Because $L(RW')=L(W')$, the gradient with respect to $W'$ of $L(RW')$ is $R^\top\nabla L(RW')=\nabla L(W')$, so $W'_t$ follows Adam's own update exactly. The code initializes $W'_0=R^\top W_0$ with $W_0$ iid Gaussian, and $(R,R^\top W_0)$ are independent with $R^\top W_0\overset d=W_0$. Hence, conditionally on the whole $W'$ trajectory, $R$ is Haar, so $\mathbb E[\mathrm{FL}(RW'_t)\mid W'_t]=f(m)$. Adam and Signum act elementwise on gradients ($\sqrt{v}$ and $\mathrm{sign}$), which does not commute with $R$, so (ii) fails for them. Unit tests check each equivariance numerically, step by step.
+
+\section{Prediction ledger and protocol history}
+\label{app:ledger}
+Study~1 is the optimizer comparison and Study~2 the $\eta$--$T$ sweep of the main text. \textbf{Disclosure of the failed primary test.} Study 2's primary sign-reversal test (P1) failed under its preregistered void-cell rule (\S\ref{sec:reversal}). We keep every original verdict. A failed decision rule is not evidence against the hypothesis: P1's point and generalization criteria were met. Missing evidence (the void C2 cell) is also different from contrary evidence (the clock exponent outside its range).
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{All preregistered predictions from Studies 1 and 2 (verbatim verdicts). $^\ast$ marks primary (Holm family). \C{} confirmed, \R{} refuted, \NA{} failed because a required cell was void.}
+\label{tab:prereg}
+\begin{tabular}{@{}p{2.2cm}lp{7.2cm}p{5.2cm}@{}}
+\toprule
+& ID & prediction & verdict \\
+\midrule
+\multirow{9}{2.1cm}{Study 1, linear model}
+& A-P0 & SGD-m, Muon, \rotA{} on null & \C{} \\
+& A-P0b & \rotA{} in its own frame $=$ Adam, each at its own tuned lr & \R{} (lrs differed; same-lr agreement within 0.005 is exploratory) \\
+& A-P1$^\ast$ & Adam anti-aligned at tuned lr ($\le-0.05$) & \R{} ($-0.005$) \\
+& A-P1s$^\ast$ & Signum anti-aligned & \C{} ($-0.057$) \\
+& A-P6$^\ast$ & $\epsilon$ dose-response (Spearman $\ge0.8$, $|\At(\epsilon{=}1)|<0.02$) & \C{} ($\rho{=}0.86$) \\
+& A-P1-lr & anti-aligned at all 5 eval lrs & \R{} \\
+& A-P1-sig & Signum below Adam & \C{} \\
+& A-P1-ml & A-P1 at matched loss & \R{} ($-0.024$) \\
+& A-P-R & Adam $<0$ in 3 robustness configs & \R{} ($+0.56$ at $m{=}20$) \\
+\midrule
+\multirow{4}{2.1cm}{Study 1, ReLU}
+& A-P2a$^\ast$ & MS(Adam) $\equiv$ MS(\rotA) (TOST $\pm0.03$) & \R{} ($-0.069$) \\
+& A-P2b$^\ast$ & Adam $\equiv$ SGD-m, adjusted & \R{} \\
+& A-P2c & Muon $\equiv$ SGD-m, adjusted & \R{} (R-AE) / equivalent (ABS) \\
+& A-P2d & SGD-m more dead units & \C{} \\
+\midrule
+\multirow{7}{2.1cm}{Study 2}
+& G1, G2 & null and frame-tracking gates & pass \\
+& P1$^\ast$ & sign reversal along $\eta,T$ & \NA{} (numeric criteria met) \\
+& P2$^\ast$ & $\At$ is a function of $\eta^aT$ with $a\in[1.4,2.6]$ & \R{} ($\hat a{=}1.375$) and \NA{} \\
+& P3$^\ast$ & adaptive-sharpness proxy falls & \NA{} (numeric criteria met) \\
+& P4$^\ast$ & fixed batch removes the aligned drift & \C{} ($-0.096$); see \S\ref{sec:noise} for what it does not show \\
+& P5$^\ast$ & ReLU frame cost closes & \C{} ($+0.069$); see App.~\ref{app:relu} for the statistic \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{History.} Study 1 preregistered an anti-aligned direction, informed by pilots on other seeds. That direction was refuted at the tuned learning rate and motivated exploratory follow-ups on new seeds. Study 2 turned the resulting pattern into a falsifiable hypothesis (a noise-driven slow drift on an $\eta^2t$ clock), with binding stopping rules. Its compute exceeded the 1.5 CPU-h cap (1.63 CPU-h). Dropping C6, as the cap rule required, gives identical verdicts. For this paper we audited Study 2 post hoc (Appendix~\ref{app:audit}). We then ran pilots, wrote a dated protocol (v3) for the checkpoint intervention and the noise intervention, and committed it before any final-seed run. After the noise intervention's results, we ran pilots for a step-matched noise intervention and committed a second protocol (v3.1) before its final seeds. An external review then motivated the exploratory analyses: the geometry ceiling, the Procrustes decomposition, the mechanism runs, the phase diagram and the ratio sweep. They were logged before their results were seen. Logged deviations: the numerically evaluated baseline $f(m)$ replaced the 256-rotation estimate (logged before any final result was seen), and an exploratory full-batch follow-up was added after the noise-intervention results. All protocols, deviation logs and raw logs are in the supplement.
+
+\section{Audit of Study 2 and Study 1}
+\label{app:audit}
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Study 2 configurations and the two extreme cells (12 seeds per cell; seeds 3000--3011; $B{=}512$; warmup 200, cosine to $0.1$). $\At$ uses all runs (mean, 95\% bootstrap CI); ``ret.'' uses only runs kept by the preregistered rule. Loss is the median on a common probe set of 65{,}536 samples. Coverage is the number of functionally covered features (mean; min). Pairs is the mean number of antipodal pairs.}
+\label{tab:configs_full}
+\begin{tabular}{@{}lrrlll rrrrrr@{}}
+\toprule
+cfg & $n$ & $m$ & $S$ & $I_i$ & cell & $\At$ (all) & ret. & excl. & loss & coverage & pairs\\
+\midrule
+C1 & 40 & 10 & .99 & $.97^{i-1}$ & low & $-0.128\ci{-0.137}{-0.117}$ & $-0.128$ & 0 & $7.3\mathrm{e}{-3}$ & 40; 40 & 0\\
+   &    &    &     &           & high & $+0.127\ci{0.115}{0.139}$ & $+0.127$ & 0 & $6.7\mathrm{e}{-3}$ & 39.9; 39 & 0\\
+C2 & 40 & 20 & .99 & $.97^{i-1}$ & low & $-0.058\ci{-0.063}{-0.053}$ & $-0.058$ & 0 & $9.0\mathrm{e}{-4}$ & 40; 40 & 5.1\\
+   &    &    &     &           & high & $+0.921\ci{0.865}{0.963}$ & $+0.977$ & 9 & $2.9\mathrm{e}{-3}$ & 38.4; 33 & 18.3\\
+C3 & 80 & 20 & .99 & $.97^{i-1}$ & low & $-0.075\ci{-0.079}{-0.069}$ & $-0.075$ & 0 & $7.3\mathrm{e}{-3}$ & 80; 80 & 0\\
+   &    &    &     &           & high & $+0.167\ci{0.155}{0.177}$ & $+0.167$ & 0 & $8.8\mathrm{e}{-3}$ & 78.5; 77 & 0\\
+C4 & 40 & 10 & .95 & $.97^{i-1}$ & low & $-0.102\ci{-0.117}{-0.085}$ & $-0.102$ & 0 & $9.4\mathrm{e}{-2}$ & 38.4; 37 & 0\\
+   &    &    &     &           & high & $+0.161\ci{0.135}{0.189}$ & $+0.161$ & 0 & $9.3\mathrm{e}{-2}$ & 38.8; 37 & 0\\
+C5 & 40 & 10 & .99 & 1 & low & $-0.133\ci{-0.148}{-0.117}$ & $-0.133$ & 0 & $1.2\mathrm{e}{-2}$ & 40; 40 & 0\\
+   &    &    &     &   & high & $+0.142\ci{0.136}{0.146}$ & $+0.142$ & 0 & $1.1\mathrm{e}{-2}$ & 39.9; 39 & 0\\
+C6 & 40 & 20 & .95 & 1 & low & $-0.051\ci{-0.058}{-0.044}$ & $-0.051$ & 0 & $1.7\mathrm{e}{-2}$ & 40; 40 & 20\\
+   &    &    &     &   & high & $+0.997\ci{0.995}{0.998}$ & $+0.997$ & 0 & $1.7\mathrm{e}{-2}$ & 40; 40 & 20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Which runs enter the $+0.519$ contrast.} It is $\frac16\sum_c[\overline{\At}_c(0.064,24\text{k})-\overline{\At}_c(0.004,1.5\text{k})]$, using the retained runs: 12 per cell, except 3 in C2's high cell. Each configuration has weight $1/6$ regardless of its number of runs. The originally reported CI is a percentile bootstrap that resamples runs independently within each cell. Every cell uses the same seeds (3000--3011), and the seed fixes the initialization. A seed-paired bootstrap, which resamples seed identities jointly across all cells and configurations, gives $+0.519\ci{0.509}{0.529}$ (retained runs; 4{,}833 of 5{,}000 resamples contain a retained C2 high-cell run) and $+0.510\ci{0.501}{0.519}$ (all runs). Sensitivity analyses (post hoc, independent bootstrap): all runs $+0.510\ci{0.498}{0.520}$; leave C2 out $+0.416\ci{0.408}{0.425}$; $n/m{=}4$ only $+0.258\ci{0.248}{0.269}$; $n/m{=}2$ only $+1.013\ci{0.984}{1.035}$. Exclusions also hit three runs in other C2 cells. The rule used a per-run probe batch that differed across runs, so near-lossless runs were sometimes excluded on probe noise; Figure~\ref{fig:c2scatter} shows excluded runs at common-probe loss $3{\times}10^{-4}$.
+
+\textbf{How the void cell affected the other tests.} The clock-exponent test (P2) fitted only retained runs, so C2's high cell entered with $n{=}3$; the adaptive-sharpness test (P3) needed the same cell. Both therefore count as failed. P4 and P5 used no void cell.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figs/fig_c2_scatter.pdf}
+\caption{Every C2 run of Study 2 (all 9 cells): final $\At$ against loss on the common probe set, colored by the number of functionally covered features. Red rings mark runs excluded by the preregistered rule. The excluded high-cell runs are highly aligned and lose 1--7 features. Rotated-frame Adam runs (right) fail the same rule while staying on the null.}
+\label{fig:c2scatter}
+\end{figure}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Study 2, all nine cells: mean $\At$ over all 12 runs (logged values, 64-rotation null).}
+\label{tab:cells}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$(\eta, T)$ & C1 & C2 & C3 & C4 & C5 & C6 \\
+\midrule
+(0.004, 1.5k) & $-0.128$ & $-0.058$ & $-0.075$ & $-0.102$ & $-0.133$ & $-0.051$\\
+(0.004, 6k) & $-0.082$ & $-0.052$ & $-0.057$ & $-0.071$ & $-0.085$ & $-0.047$\\
+(0.004, 24k) & $-0.060$ & $-0.016$ & $-0.037$ & $-0.061$ & $-0.070$ & $-0.032$\\
+(0.016, 1.5k) & $-0.097$ & $-0.054$ & $-0.054$ & $-0.069$ & $-0.099$ & $-0.044$\\
+(0.016, 6k) & $-0.057$ & $+0.003$ & $-0.027$ & $-0.052$ & $-0.064$ & $-0.008$\\
+(0.016, 24k) & $+0.003$ & $+0.429$ & $+0.048$ & $-0.012$ & $-0.007$ & $+0.229$\\
+(0.064, 1.5k) & $-0.008$ & $+0.086$ & $+0.020$ & $-0.010$ & $-0.020$ & $+0.026$\\
+(0.064, 6k) & $+0.072$ & $+0.586$ & $+0.079$ & $+0.076$ & $+0.075$ & $+0.459$\\
+(0.064, 24k) & $+0.127$ & $+0.921$ & $+0.167$ & $+0.161$ & $+0.142$ & $+0.997$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Study 1: the two Adam results at $\epsilon{=}10^{-8}$.} The tuned-rate result $\At{=}-0.005\ci{-0.015}{0.005}$ is at $\eta{=}0.032$. That rate was chosen by minimum median final loss over seeds 0--7, on the grid $5{\times}10^{-4}\ldots0.032$. The $\epsilon$-sweep result $-0.064\ci{-0.076}{-0.053}$ is at $\eta{=}0.008$. For each $\epsilon$ the sweep re-tuned over $\eta_A\max(1,\epsilon/\nu)\times\{\frac14,\ldots,4\}$, with $\eta_A{=}0.032$ and $\nu{=}4.5{\times}10^{-4}$ the median $\sqrt{\hat v}$. Every $\epsilon$ selected the smallest rate on its grid, because losses are nearly flat in $\eta$. So the two results differ in learning rate, not in anything about $\epsilon$; the main grid's own value at $\eta{=}0.008$ is $-0.062$. Across $\epsilon=10^{-8},10^{-5},10^{-4},10^{-3},10^{-2},10^{-1},1$, $\At$ is $-0.064,-0.066,-0.063,-0.040,-0.006,-0.005,-0.008$: it generally approaches zero, not strictly monotonically. Large $\epsilon$ did not prevent learning (final losses $0.0061$--$0.0063$). The rate was rescaled by $\epsilon/\nu$ so that the effective step stays comparable, and with $\epsilon\gg\sqrt{\hat v}$ Adam becomes rotation-equivariant SGD with momentum. A merely smaller effective step would push $\At$ further negative (smaller $\eta$ is more anti-aligned), not to zero. An exploratory re-run (4 new seeds, \texttt{results/audit/eps\_check.json}) confirms this. At each $\epsilon$'s selected rate the RMS per-step update of $W$ stays in $[0.7,1.1]\times10^{-3}$. The fraction of coordinates with $\sqrt{\hat v}>\epsilon$ falls from $1$ ($\epsilon\le10^{-4}$) to $0.002$ ($10^{-3}$) and $0$ ($\ge10^{-2}$), and $\At$ goes to about zero with unchanged loss. Without the rescaling (fixed $\eta{=}0.032$), large $\epsilon$ does stall learning (loss $0.037$ at $\epsilon{=}1$), which is why the rescaled sweep is the informative one.
+
+\textbf{Study 2, P5 statistics.} P5 compares response monosemanticity in ReLU autoencoders: gap $=$ MS(Adam) $-$ MS(\rotA) on a $3\times3$ grid $\eta\in\{0.001,0.004,0.016\}$, $T\in\{1.5,6,24\}$k. The reported ``Spearman $0.87$'' is the Spearman correlation between the nine cell-mean gaps and $\ln\eta^2T$, which has one tie (two tied pairs of $x$ values). Its exact one-sided permutation p-value over all $9!$ orderings is $0.0021$. Against $\ln\eta T$, which has heavier ties, $\rho{=}0.975$ with exact one-sided $p{=}6.6{\times}10^{-5}$. The reported ``Holm $p{<}10^{-4}$'' belongs to a different statistic: the one-sided bootstrap p-value (0 of 10{,}000 resamples $\le0$) of the endpoint contrast gap$(0.016,24\text{k})-$gap$(0.001,1.5\text{k})=+0.069$, Holm-adjusted over the five Study 2 primary tests. That bootstrap was unpaired (95\% CI $[0.025,0.119]$). Adam and \rotA{} share seeds, initial functions and data streams, so a seed-paired bootstrap is more appropriate and gives $[0.037,0.108]$. The endpoint gap is $+0.028$ (paired 95\% CI $[-0.002,0.065]$; 90\% CI $[0.002,0.059]$). That makes the endpoint uncertain; it does not establish equivalence within $\pm0.03$. The ``matched-loss'' gap of $-0.034$ at $\eta{=}0.016$ is read when the loss first reaches $L^\ast{=}0.0517$. That happens at logged step 250--750 in all 216 runs, so it measures the early transient. All runs reached the target, so no selection is involved. The selection problem the original text mentions applies to Study 1's SGD-m comparison, where 32 of 80 R-AE runs never reached $L^\ast$.
+
+\section{The clock-exponent analysis}
+\label{app:clock}
+P2 fitted $\At=p_c(a\ln\eta+\ln T)$, with a separate cubic $p_c$ per configuration and one exponent $a$ shared across configurations. It minimized the total squared error over a grid $a\in[0.5,3.5]$ (step 0.025), pooling the final values of all retained runs (636). Uncertainty came from a 1{,}000-resample bootstrap of seed identities, jointly across cells. The void C2 cell entered with its 3 retained runs. The registered rule required a point estimate in $[1.4,2.6]$ and a CI lower bound above $1.25$. The estimate $1.375\ci{1.30}{1.45}$ fails the point rule while its CI overlaps the registered range. This is a failed decision rule, not a test of $a{=}2$. Under this model the CI does exclude 2 and 1. Per-configuration estimates range from $1.28$ to $2.25$. Pairs matched on $\eta T$ and on $\eta^2T$ are equally dissimilar (mean $|\Delta\At|$ $0.061$ vs $0.061$). A schedule-aware analysis (cumulative $\sum_t\eta_t^a$ after the transient, with held-out prediction) would be the right way to pursue a scaling claim. We did not pursue it: the theory that motivated $a{=}2$ assumes $1-\beta_2=\Theta(\eta^\alpha)$, while our $\beta_2$ was fixed.
+
+\section{ReLU autoencoders: rotating the optimizer's frame changes the function}
+\label{app:relu}
+In the ReLU autoencoder $h=\mathrm{ReLU}(W_1x+b_1)$, $\hat x=\mathrm{ReLU}(W_2h+b_2)$, no hidden rotation preserves the function, so \rotA{} is a different learning algorithm, not a reparameterization. In Study 2 ($n{=}40$, $m{=}10$, $S{=}0.99$), losses of the two arms are close (median final loss $0.036$--$0.041$ in every cell, differences $\le0.003$). \rotA{} covers $0.4$--$1.2$ more features (output-represented count). Neither arm has dead units. Response monosemanticity is $\mathrm{MS}=\mathrm{mean}_{j\,\mathrm{alive}}\max_i r_{ji}/\sum_ir_{ji}$, with $r_{ji}=|h_j(ce_i)-h_j(0)|$ and probe amplitude $c{=}0.5$. Unit $j$ is \emph{alive} if $\sum_ir_{ji}>10^{-3}\max_k\sum_ir_{ki}$ and it fires on at least $0.1\%$ of 4{,}096 probe samples. The gap MS(Adam) $-$ MS(\rotA) is $-0.041\ci{-0.052}{-0.030}$ at $(0.001,1.5\text{k})$ and closes to $+0.028\ci{-0.002}{0.065}$ at $(0.016,24\text{k})$ (seed-paired CIs). The change in gap is $+0.069\ci{0.037}{0.108}$.
+
+\section{Details of the new studies}
+\label{app:new}
+\textbf{Checkpoint intervention (protocol v3).} Seeds 7100--7115 (pilot 7000--7003). Base: Adam $\eta_b{=}0.064$, $T_b{=}6$k, fresh batches per seed. Continuation: 12k steps, warmup 200, cosine to 0.1, $\eta_c\in\{0.004,0.016,0.064\}$ for Adam and $1.6$ for SGD-m. Geometry uses a 16{,}384-sample test set. Measures: relative change of $W^\top W$, of $b$, of predictions and of $W$; Procrustes residual $\min_{Q}\|W_T-QW_0\|_F/\|W_0\|_F$ (via SVD of $W_TW_0^\top$). Restart effect at $\eta_c{=}0.016$ (state reset minus state kept, unrotated): C2 $+0.001\ci{-0.001}{0.003}$, C1 $+0.0003$. At $\eta_c{=}0.064$ the continuation control with retained state degrades (C2 loss $0.038$, only 21 of 40 features covered). The four protocol-v3 primaries (rise in C1 and C2; noise effect in C1 and C2) are positive on all 16 seeds. One-sided paired $t$-tests give Holm-adjusted $p<10^{-9}$. The exact sign-flip and exact Wilcoxon tests each give $p=2^{-16}\approx1.5\times10^{-5}$, the smallest value attainable with 16 seeds; we report these. Procrustes decomposition (seed-level, Haar copies averaged within seed): the rotation share of the gain is $86\%$ (C1) and $99.9\%$ (C2) at $\eta_c{=}0.004$; $99\%\ci{95}{104}$ and $99.9\%\ci{99.85}{99.97}$ at $0.016$; $89\%\ci{85}{92}$ and $37\%\ci{35}{38}$ at $0.064$.
+
+\textbf{Noise intervention (protocol v3).} Seeds 8100--8115 (pilot 8000--8003). The injected noise is $\lambda\|g_{\rm batch}-g_{\rm full}\|$; its RMS over training is $0.0054$ (C1) and $0.0009$ (C2) at $\lambda{=}1$, $\eta{=}0.064$, against an exact-gradient RMS of $0.0047$ and $0.0013$. The fresh-data reference (infinite data, $\lambda{=}1$) aligns like the finite-data $\lambda{=}1$ arm in C1 ($+0.075$ vs $+0.082$) but much more in C2 ($+0.574$ vs $+0.374$). That fits larger noise with fresh data ($0.0029$ vs $0.0009$) but also changes the objective, so we do not interpret it causally. Exploratory follow-up: seeds 8200--8207, $\eta\in\{0.128,0.256,0.512\}$, $\lambda\in\{0,1\}$. Only $\eta{=}0.128$ trains stably for $\lambda{=}0$ (C1 test loss $8.2\times10^{-3}$, C2 $4\times10^{-4}$); the noisy arm at $0.128$ already loses features in C2 (median coverage 18.5).
+
+\textbf{Step-matched noise intervention (protocol v3.1).} Seeds 8310--8341 (pilots 8300--8307). Five arms per seed at $\eta{=}0.064$: full batch; noisy; full batch rescaled to the noisy arm's step norms; noisy rescaled to the full-batch arm's step norms; and isotropic noise. In the isotropic arm, $g_{\rm batch}-g_{\rm full}$ is replaced by a Gaussian direction of the same Frobenius norm, per tensor and step. Rescaling acts on the applied update only, per tensor; Adam's moments are unchanged. The protocol fixed the primary contrast $R=\At(\text{noisy})-\At(\text{full, large steps})$ per configuration, Holm over two. Decision rule: ``beyond step size'' if Holm $p<0.05$ and the 95\% CI excludes 0; ``step size accounts for it'' if the 90\% CI lies in $(-\delta,\delta)$ ($\delta{=}0.03$ C1, $0.10$ C2); otherwise inconclusive. Results: C1, step size accounts for it ($R{=}-0.019$, 90\% CI $[-0.028,-0.009]$). C2, beyond step size but below $\delta$ ($R{=}+0.049\ci{0.007}{0.090}$, Holm $p{=}0.029$, Monte Carlo sign-flip $p{=}0.015$). No exclusions. Mean cumulative distance $\sum_t\|\Delta W_t\|_F$: C1 87 (full), 684 (noisy, and full with large steps), 794 (isotropic); C2 123, 395, 364.
+
+\textbf{Mechanism runs (exploratory).} Seeds 9300--9307; fresh batches; the $\eta$--$T$ sweep's settings (bias rate $0.3\eta$). Cells $(0.004,1.5\text{k})$, $(0.016,6\text{k})$, $(0.064,24\text{k})$ for C1 and C2. The low cell adds Adam with initialization scale $\frac14$ and $4$ and SGD-m ($\eta{=}1.6$). The decomposition runs at every step in float64 (\texttt{src/mechanism.py}). A unit test checks that it recovers a planted rotation and returns zero for directions $WN$ with $N$ symmetric, which are orthogonal to the orbit. Over a run, the rotational and non-rotational parts sum to $\At(W_T)-\At(W_0)$ to $10^{-8}$. Low-cell net changes ($\times\frac14$, $\times1$, $\times4$, SGD-m): C1 $-0.16$, $-0.13$, $+0.11$, $-0.02$; C2 $-0.13$, $-0.06$, $+0.16$, $-0.00$. All 8 seeds share the sign of the mean for the three Adam arms.
+
+\textbf{Phase diagram (exploratory).} Seeds 9400--9407. C1 and C2; peak $\eta\in\{0.004,0.008,0.016,0.032,0.064\}$. Either one 24k-step cosine schedule or a constant rate after warmup; weights saved at 1.5k, 3k, 6k, 12k and 24k steps. Same training code as the $\eta$--$T$ sweep. Figure~\ref{fig:phase_const} shows the constant-rate version.
+
+\textbf{Width and ratio sweeps (exploratory).} Width sweep: seeds 9100--9107, uniform weights, $S{=}0.99$, shapes $(n,m)\in\{(20,10),(40,20),(80,40),(40,10),(80,20),(160,40)\}$, cells $(0.004,1.5\text{k})$ and $(0.064,24\text{k})$. The low cell gives $\At<0$ for all six shapes ($-0.035$ to $-0.143$). Ratio sweep: seeds 9500--9507, $m{=}20$, $n\in\{20,30,40,50,60,80,120,160\}$, plus $(n,m){=}(160,80)$, at $\eta{=}0.064$ with one 24k cosine schedule. Final $\At$ (ceiling) by $n$ at $m{=}20$: 20: $0.975$ ($0.996$); 30: $0.470$ ($0.990$); 40: $0.864$ ($0.999$); 50: $0.303$ ($0.564$); 60: $0.134$ ($0.434$); 80: $0.111$ ($0.321$); 120: $0.070$ ($0.249$); 160: $0.053$ ($0.227$). At $n{=}120$ and $160$ only 99 and 108.5 features are represented on average. At $(160,80)$, $\At=0.331$ $[0.30,0.37]$ against a ceiling of $0.992$. That value was still $0.006$ at 12k steps, so at width 80 alignment arrives late rather than being capped. Per-run values: \texttt{results/ratio/runs.csv}.
+
+\textbf{Geometry ceiling.} $\max_Q\mathrm{FL}(QW)$ is estimated by Adam ascent (400 steps) on $\mathrm{mean}_i(\sum_j r_{ji}^p)^{1/p}$, with $r_{ji}=(QW)_{ji}^2/\|W_{:,i}\|^2$, $p$ annealed from 2 to 64, and $Q=Q_0e^{A-A^\top}$ started from $Q_0=I$ and 31 Haar draws. The exact FL is tracked and its best value kept. On $[Q,-Q]$ and on four rotated copies of $I$ the estimate is $1$. Going from 8 to 32 starts changes C1 values by at most $0.003$.
+
+\textbf{Compute.} Studies 1--2: about 5.3 CPU-h. New work (sum of per-job wall times): pilots 0.6 CPU-h; checkpoint intervention 0.85; noise intervention 1.70; step-matched noise 1.41 (final) plus 0.17 (pilots); mechanism runs 0.1; phase diagram 0.5; width and ratio sweeps 0.75; ceiling and other analyses about 0.5. All runs were on CPU with at most 4 single-thread workers.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_intervene.pdf}
+\caption{Checkpoint intervention at all three continuation rates ($^\ast$ primary). Lines are seed means with 95\% bootstrap bands of $\At$. Right: relative change of the Haar copies' weights, raw ($\|W_T{-}W_0\|/\|W_0\|$) and after the best orthogonal alignment of $W_0$ to $W_T$ (Procrustes residual), with the SGD-m copy's residual as the equivariant baseline. The dotted line keeps Adam's state (continuation control).}
+\label{fig:intervene_all}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\textwidth]{figs/fig_phase_const.pdf}
+\caption{Phase diagram with a constant rate after warmup (exploratory, 8 seeds). Dashed boxes: C2 at $\eta{=}0.064$ destabilizes (loss up to $0.043$, functional coverage $18.8$ of 40, antipodal pairs $2.4$ at 24k).}
+\label{fig:phase_const}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_noise.pdf}
+\caption{Noise intervention (protocol v3, 16 seeds). (a, b) Final $\At$ against $\lambda$ at two learning rates (thin lines: seeds). (c) C2 trajectories at $\eta{=}0.064$; the dotted line switches from $\lambda{=}1$ to $0$ at step 3k; ``fresh data'' draws new samples every step. (d) Final $\At$ against mean step norm; hollow markers are the exploratory runs at $\eta{=}0.128$.}
+\label{fig:noise_v3}
+\end{figure}
+
+\section{Original Study 1 and Study 2 figures}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{original/fig_study1.pdf}
+\caption{Study 1 as originally reported (L-TMS C1; 32 evaluation seeds; parts are exploratory on seeds 200--215). (a) $\At$ against learning rate for all arms. (b) Adam's $\At$ over training. (c) $\epsilon$ sweep: $\At$ generally approaches zero as $\epsilon$ grows (not strictly monotone; see App.~\ref{app:audit}). (d) Final raw MS in ReLU models.}
+\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{original/fig_confirm.pdf}
+\caption{Study 2 as originally reported. (a, b) $\At$ against $\eta T$ and $\eta^2T$ (the hollow square is the void cell, plotted from all runs). (c) Sharpness proxy (test failed by the void-cell rule). (d) Fixed vs.\ fresh batches. (e) ReLU frame-cost gap against $\eta^2T$. (f) Fitted clock exponent.}
+\end{figure}
+
+\end{document}

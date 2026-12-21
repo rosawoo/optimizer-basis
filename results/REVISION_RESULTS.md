@@ -1,3 +1,45 @@
+# Third revision results (2026-12-21)
+
+Nothing earlier was changed. Earlier versions of the manuscript, ledger and review are preserved in `paper/original/`. `plans/DEVIATIONS.md` was only appended to. The new protocol is `plans/PROTOCOL_v4.md`, committed in cae34a9 before any final run; it is not an external preregistration.
+
+## What was run in this revision
+
+| Item | Status | Seeds | Compute | Output |
+|---|---|---|---|---|
+| Audit: 648 vs 720 runs, uniqueness, plug-in bias, selectivity correlations, antipodal matching, per-copy shares, regenerated cell table | post hoc | existing runs | <0.1 CPU-h | `results/audit_v4/`, `paper/tab_cells_rows.tex`, `tests/test_audit_counts.py` |
+| Two-sided geometry bounds (upper certificate) | post hoc + tests | existing runs | <0.1 | `results/review/fl_bounds*.{csv,json}` |
+| Tangent-removal pilot (C2) | pilot, not pooled | 7000–7003 | 0.36 | `results/continuation_pilot/` |
+| **Tangent-removal study (protocol v4)**: C2, C1, C6 × 16 checkpoints × 9 arms | v4 primary + secondaries | 7100–7115 | 3.62 | `results/continuation_final/` |
+| Early direction: sign-step test | exploratory | 9700–9707 | ~0.2 | `results/direction/early_summary.json` |
+| Late direction: rotation ladder of fitted checkpoints | exploratory | 9710–9713 | ~0.5 | `results/direction/late_*.{csv,json}` |
+| Untied encoder–decoder transfer | exploratory | 9800–9815 | ~0.6 | `results/untied/` |
+| Width 80, 48k and 96k schedules | exploratory | 9500–9507 | ~1.2 | `results/long80/` |
+
+## Outcomes
+
+- **v4 primary.** Adam minus tangent removal at matched step length:
+  - C2: +0.307 [0.297, 0.319]
+  - C1: +0.033 [0.032, 0.035]
+  - C6: +0.181 [0.173, 0.188]
+
+  The result is positive on 64/64 copies in every configuration, and every configuration earns the strongest verdict.
+- **Stability.** The prediction-drift difference is within ±0.02 at 90% in all three configurations; the largest absolute 90% limit is 0.0011. Gram drift passes too.
+- **Secondary arms.**
+  - The finite-step Procrustes arms match tangent removal to within 0.001.
+  - Scalar-second-moment arms give 0.000–0.001.
+  - β₁ = 0 aligns more (+0.50 in C2) over a 4.5× longer path.
+- **Not supported.** "Same function throughout" is not supported, because predictions drift 2–9% under every optimizer. Nor is a mechanism for why the late tangent favors the axes.
+- **Corrections.**
+  - Two table cells.
+  - The plug-in bias.
+  - The correlation sample.
+  - The C1 per-copy share.
+  - The isotropic-noise statement (C1 +0.053, not "near zero").
+  - The ratio-4 fraction of the ceiling (24–58%, not 50–58%).
+  - The Fig. 2 caption.
+
+---
+
 # Revision results (2026-12-20)
 
 This revision changed none of the original manuscript, protocols, logs or results. Originals:

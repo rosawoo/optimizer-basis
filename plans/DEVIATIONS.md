@@ -118,3 +118,10 @@ Logged before any of their results were seen. None of these is confirmatory.
 - **Plug-in bias figure replaced.** The second revision quoted a plug-in bias of −0.00014 (SE 0.00011). No saved analysis reproduces that figure. `analysis/audit/audit_v4.py` gives +0.00004 (SE 0.00015) on the 648-run grid and +0.00003 (SE 0.00014) on all 720 runs. The new values replace the old one.
 - **Correlation sample restated.** The correlation of normalized localization with selectivity was quoted over 720 runs, a sample that includes the 72 control runs. On the intended 648-run grid it is 0.9947.
 - **Wrong argument corrected in the paper.** The suggested unit test, "a momentum step's tangent need not vanish under an equivariant optimizer", is false from a zero initial state. The paper states the conservation law instead (see protocol v4).
+
+### 2026-12-21 (b): two transcription errors in the "all nine cells" table
+`tests/test_audit_counts.py` regenerates the appendix table of cell means from the raw Study 2 logs
+(`analysis/audit/table_cells.py`). Two printed values disagreed with the logs:
+C2 at (η=0.016, T=6k) was printed +0.003 (logged mean +0.0016 → +0.002), and C2 at (0.016, 24k) was
+printed +0.429 (logged +0.4296 → +0.430). Both are corrected in the manuscript; no verdict depends on
+either cell. The earlier rows are retained in `paper/original/` and in git history.

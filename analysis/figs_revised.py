@@ -466,7 +466,7 @@ def fig_phase():
         g = g[g.m == 20]
         st = g.groupby('ratio').agg(At=('At', 'mean'), Am=('At_max', 'mean'))
         ci = g.groupby('ratio').At.apply(lambda v: _ci(v.values)).apply(pd.Series)
-        ax.plot(st.index, st.Am, color=GREY, lw=1.4, ls='--', marker='^', ms=3.5, label='ceiling')
+        ax.plot(st.index, st.Am, color=GREY, lw=1.4, ls='--', marker='^', ms=3.5, label='best found')
         ax.errorbar(st.index, ci[0], yerr=[ci[0] - ci[1], ci[2] - ci[0]], color=ORANGE, marker='o', ms=3.5, lw=1.6,
                     label='m=20')
         ax.set_xscale('log', base=2); ax.set_xticks([1, 2, 4, 8]); ax.set_xticklabels(['1', '2', '4', '8'])

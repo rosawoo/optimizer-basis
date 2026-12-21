@@ -1,0 +1,5 @@
+done results/direction/early__C1__x1.npz
+done results/direction/early__C2__x4.npz
+done results/direction/early__C2__x1.npz
+done results/direction/early__C1__x4.npz
+DIRECTION DONE early

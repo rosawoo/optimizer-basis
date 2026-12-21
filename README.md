@@ -10,6 +10,31 @@ tail-class advantage in Zipfian associative memory (Paper B).
   figures: `analysis/`.
 - Results: `results/RESULTS.md`. Figures: `results/figs/`.
 
+## Third revision (2026-12-21): tangent-removal study
+
+- Protocol: `plans/PROTOCOL_v4.md`, committed in cae34a9 before any final run. It is not an external preregistration.
+- Ledger: `paper/CLAIMS_EVIDENCE.md`.
+- One-page skeptical review: `paper/REVIEWER_REPORT.md`.
+- Earlier versions: `paper/original/*_rev2.*`.
+
+Reproduce. Each command writes to the directory named in its comment.
+
+```bash
+python -m pytest -q tests/                                 # includes count, uniqueness and table checks (tests/test_audit_counts.py)
+python analysis/audit/audit_v4.py                          # results/audit_v4/ (720 vs 648, bias, antipodal matching, per-copy shares)
+python analysis/audit/table_cells.py                       # paper/tab_cells_rows.tex, regenerated from raw logs
+python analysis/review/fl_upper.py                         # results/review/fl_bounds*.{csv,json}: two-sided geometry bounds
+python scripts/run_continuation.py pilot 4                 # protocol v4 pilot: results/continuation_pilot/
+python scripts/run_continuation.py final 4                 # protocol v4 final: results/continuation_final/ (about 3.6 CPU-h)
+NPROC=3 python analysis/analyze_continuation.py final      # copies.csv, seeds.csv, analysis.json
+python scripts/run_direction.py early 4 && python analysis/review/analyze_direction.py early   # exploratory
+python scripts/run_direction.py late 4 && python analysis/review/analyze_direction.py late     # exploratory
+python scripts/run_untied.py run 4 && python scripts/run_untied.py analyze                     # exploratory: results/untied/
+python scripts/run_long80.py 2 && python analysis/review/analyze_long80.py                     # exploratory: results/long80/
+python -c "import sys; sys.path.insert(0,'.'); from analysis import figs_v4; figs_v4.fig_causal('final'); figs_v4.fig_bounds()"
+cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+```
+
 ## Revision (2026-12-20): "Same Function, Different Neurons"
 
 - Manuscript: `paper/main.tex` → `paper/main.pdf` (ICML 2027 style, blind). The original v1 is preserved in `paper/original/`.

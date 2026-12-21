@@ -1,0 +1,9 @@
+done results/direction/late__C1__s9711.npz
+done results/direction/late__C1__s9713.npz
+done results/direction/late__C1__s9712.npz
+done results/direction/late__C1__s9710.npz
+done results/direction/late__C2__s9710.npz
+done results/direction/late__C2__s9711.npz
+done results/direction/late__C2__s9712.npz
+done results/direction/late__C2__s9713.npz
+DIRECTION DONE late

@@ -1,0 +1,10 @@
+done results/untied/s9804.npz
+done results/untied/s9802.npz
+done results/untied/s9800.npz
+done results/untied/s9806.npz
+done results/untied/s9808.npz
+done results/untied/s9810.npz
+done results/untied/s9814.npz
+done results/untied/s9812.npz
+UNTIED DONE
+QUEUE_V4_DONE

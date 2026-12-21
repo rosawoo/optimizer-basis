@@ -1,0 +1,3 @@
+done results/long80/n160m80__T48000__s9500.npz
+done results/long80/n160m80__T96000__s9500.npz
+LONG80 DONE

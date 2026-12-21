@@ -1,0 +1,78 @@
+read results/continuation_final/C1__s7100.npz
+read results/continuation_final/C1__s7108.npz
+read results/continuation_final/C1__s7104.npz
+read results/continuation_final/C1__s7101.npz
+read results/continuation_final/C1__s7105.npz
+read results/continuation_final/C1__s7109.npz
+read results/continuation_final/C1__s7110.npz
+read results/continuation_final/C1__s7102.npz
+read results/continuation_final/C1__s7106.npz
+read results/continuation_final/C1__s7103.npz
+read results/continuation_final/C1__s7111.npz
+read results/continuation_final/C1__s7107.npz
+read results/continuation_final/C1__s7112.npz
+read results/continuation_final/C2__s7100.npz
+read results/continuation_final/C2__s7104.npz
+read results/continuation_final/C1__s7113.npz
+read results/continuation_final/C2__s7101.npz
+read results/continuation_final/C2__s7105.npz
+read results/continuation_final/C1__s7114.npz
+read results/continuation_final/C2__s7106.npz
+read results/continuation_final/C2__s7102.npz
+read results/continuation_final/C1__s7115.npz
+read results/continuation_final/C2__s7107.npz
+read results/continuation_final/C2__s7103.npz
+read results/continuation_final/C2__s7108.npz
+read results/continuation_final/C2__s7112.npz
+read results/continuation_final/C6__s7100.npz
+read results/continuation_final/C2__s7109.npz
+read results/continuation_final/C2__s7113.npz
+read results/continuation_final/C6__s7101.npz
+read results/continuation_final/C2__s7110.npz
+read results/continuation_final/C6__s7102.npz
+read results/continuation_final/C2__s7114.npz
+read results/continuation_final/C2__s7111.npz
+read results/continuation_final/C6__s7103.npz
+read results/continuation_final/C2__s7115.npz
+read results/continuation_final/C6__s7104.npz
+read results/continuation_final/C6__s7108.npz
+read results/continuation_final/C6__s7105.npz
+read results/continuation_final/C6__s7112.npz
+read results/continuation_final/C6__s7109.npz
+read results/continuation_final/C6__s7106.npz
+read results/continuation_final/C6__s7113.npz
+read results/continuation_final/C6__s7110.npz
+read results/continuation_final/C6__s7107.npz
+read results/continuation_final/C6__s7114.npz
+read results/continuation_final/C6__s7111.npz
+read results/continuation_final/C6__s7115.npz
+C1 diff 0.0333 [0.03151864132578559, 0.0354281723982921] sd 0.0041 holm 1.5e-15 | adam rise 0.0334 | share 1.00 | pred diff 0.0001 [-0.000585212475238805, 0.0009730629207746114] equiv=True | tangent removal reduces localization by more than the SESOI
+   adam     dA 0.0334 pred 0.0863 gram 0.1309 procres 0.0891 loss 0.00647 nfunc 40.0 len 443.28 tanfrac 0.0067/0.0067 rot 0.036 geom -0.002
+   b1zero   dA 0.0474 pred 0.0809 gram 0.1105 procres 0.0741 loss 0.00647 nfunc 40.0 len 2020.91 tanfrac 0.0067/0.0067 rot 0.087 geom -0.040
+   proc     dA 0.0002 pred 0.0858 gram 0.1282 procres 0.0870 loss 0.00647 nfunc 40.0 len 441.76 tanfrac 0.0000/0.0068 rot -0.000 geom 0.000
+   proc_m   dA 0.0002 pred 0.0862 gram 0.1309 procres 0.0890 loss 0.00647 nfunc 40.0 len 441.78 tanfrac 0.0000/0.0068 rot -0.000 geom 0.000
+   scalv    dA 0.0006 pred 0.0801 gram 0.1045 procres 0.0697 loss 0.00647 nfunc 40.0 len 431.34 tanfrac 0.0000/0.0000 rot -0.000 geom 0.001
+   scalv_n  dA 0.0004 pred 0.0853 gram 0.1256 procres 0.0852 loss 0.00647 nfunc 40.0 len 442.68 tanfrac 0.0000/0.0000 rot 0.000 geom 0.000
+   sgdm     dA 0.0006 pred 0.0762 gram 0.1004 procres 0.0672 loss 0.00643 nfunc 40.0 len 211.91 tanfrac 0.0000/0.0000 rot -0.000 geom 0.001
+   tanrm    dA 0.0001 pred 0.0863 gram 0.1307 procres 0.0889 loss 0.00647 nfunc 40.0 len 441.76 tanfrac 0.0000/0.0068 rot -0.000 geom 0.000
+   tanrm_n  dA 0.0001 pred 0.0864 gram 0.1314 procres 0.0894 loss 0.00647 nfunc 40.0 len 443.19 tanfrac 0.0000/0.0068 rot -0.000 geom 0.000
+C2 diff 0.3073 [0.2968328469057818, 0.31903364930164696] sd 0.0230 holm 2.3e-18 | adam rise 0.2887 | share 1.06 | pred diff 0.0008 [0.0005505504827804337, 0.0010700075688412174] equiv=True | tangent removal reduces localization by more than the SESOI
+   adam     dA 0.2887 pred 0.0208 gram 0.0349 procres 0.0217 loss 0.00042 nfunc 40.0 len 485.02 tanfrac 0.0303/0.0303 rot 0.317 geom -0.028
+   b1zero   dA 0.5031 pred 0.0333 gram 0.0497 procres 0.0343 loss 0.00057 nfunc 39.9 len 2196.32 tanfrac 0.0270/0.0270 rot 0.600 geom -0.097
+   proc     dA -0.0185 pred 0.0216 gram 0.0347 procres 0.0216 loss 0.00042 nfunc 40.0 len 479.31 tanfrac 0.0000/0.0306 rot -0.000 geom -0.019
+   proc_m   dA -0.0180 pred 0.0216 gram 0.0347 procres 0.0216 loss 0.00042 nfunc 40.0 len 479.56 tanfrac 0.0000/0.0308 rot -0.000 geom -0.018
+   scalv    dA 0.0002 pred 0.0217 gram 0.0341 procres 0.0210 loss 0.00042 nfunc 40.0 len 431.74 tanfrac 0.0000/0.0000 rot 0.000 geom 0.000
+   scalv_n  dA 0.0004 pred 0.0218 gram 0.0341 procres 0.0211 loss 0.00042 nfunc 40.0 len 491.06 tanfrac 0.0000/0.0000 rot -0.000 geom 0.000
+   sgdm     dA -0.0000 pred 0.0194 gram 0.0338 procres 0.0206 loss 0.00041 nfunc 40.0 len 28.50 tanfrac 0.0000/0.0000 rot -0.000 geom -0.000
+   tanrm    dA -0.0186 pred 0.0216 gram 0.0347 procres 0.0216 loss 0.00042 nfunc 40.0 len 479.31 tanfrac 0.0000/0.0305 rot -0.000 geom -0.019
+   tanrm_n  dA -0.0186 pred 0.0216 gram 0.0347 procres 0.0216 loss 0.00042 nfunc 40.0 len 485.81 tanfrac 0.0000/0.0305 rot -0.000 geom -0.019
+C6 diff 0.1805 [0.17326189805884387, 0.18795206448961718] sd 0.0156 holm 1.4e-17 | adam rise 0.1728 | share 1.04 | pred diff 0.0003 [0.00018244042986096008, 0.0003261005396571997] equiv=True | tangent removal reduces localization by more than the SESOI
+   adam     dA 0.1728 pred 0.0274 gram 0.0408 procres 0.0251 loss 0.01680 nfunc 40.0 len 527.65 tanfrac 0.0100/0.0100 rot 0.190 geom -0.017
+   b1zero   dA 0.4106 pred 0.0285 gram 0.0408 procres 0.0250 loss 0.01683 nfunc 40.0 len 2741.02 tanfrac 0.0095/0.0095 rot 0.519 geom -0.109
+   proc     dA -0.0078 pred 0.0276 gram 0.0407 procres 0.0250 loss 0.01681 nfunc 40.0 len 521.58 tanfrac 0.0000/0.0098 rot -0.000 geom -0.008
+   proc_m   dA -0.0077 pred 0.0276 gram 0.0407 procres 0.0250 loss 0.01681 nfunc 40.0 len 521.62 tanfrac 0.0000/0.0098 rot -0.000 geom -0.008
+   scalv    dA 0.0002 pred 0.0280 gram 0.0406 procres 0.0249 loss 0.01681 nfunc 40.0 len 497.14 tanfrac 0.0000/0.0000 rot 0.000 geom 0.000
+   scalv_n  dA 0.0003 pred 0.0281 gram 0.0406 procres 0.0250 loss 0.01681 nfunc 40.0 len 522.90 tanfrac 0.0000/0.0000 rot 0.000 geom 0.000
+   sgdm     dA 0.0001 pred 0.0264 gram 0.0394 procres 0.0241 loss 0.01675 nfunc 40.0 len 328.41 tanfrac 0.0000/0.0000 rot 0.000 geom 0.000
+   tanrm    dA -0.0078 pred 0.0276 gram 0.0407 procres 0.0250 loss 0.01681 nfunc 40.0 len 521.58 tanfrac 0.0000/0.0098 rot -0.000 geom -0.008
+   tanrm_n  dA -0.0078 pred 0.0276 gram 0.0407 procres 0.0250 loss 0.01681 nfunc 40.0 len 523.81 tanfrac 0.0000/0.0098 rot -0.000 geom -0.008

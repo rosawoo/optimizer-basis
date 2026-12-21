@@ -1,42 +1,34 @@
-# Skeptical reviewer report on the revised manuscript (second revision, 2026-12-20)
+# Skeptical review of the third revision (one page)
 
-**Title.** "Same Function, Different Neurons: When Does Adam Align Features with Neuron Axes?"
+*Written by the coauthor who ran the revision. It is not an independent review. The previous report is at `paper/original/REVIEWER_REPORT_rev2.md`.*
 
-**Recommendation.** Borderline to weak accept at an ICML main-track standard. This is my assessment, not a prediction of the outcome. The second revision answers the step-size objection with a dedicated protocol (v3.1). It also adds an exact decomposition of Adam's steps into a rotational part and a remainder, which is a partial mechanism, and a ceiling on how much alignment each learned geometry allows. Generality is still the weakest point.
+**What the paper now establishes.** In a tied toy model with exact O(m) symmetry, Adam moves Haar-rotated, exactly equivalent copies of a checkpoint toward the neuron axes. A frozen protocol (v4) removed the orbit-tangent component of every Adam step at matched step length. That abolished the gain in all three configurations tested: 64 of 64 copies in each, with the strongest verdict in each. Prediction drift and Gram drift were unchanged within ±0.001. The finite-step Procrustes control and scalar-second-moment Adam agree. This is the claim I would defend at a review.
 
-## Summary
+**Strongest remaining objection: the causal test is close to definitional.** The endpoint decomposition already showed that a rotation of the starting weights reproduces the gain (99.9% in C2). It is unsurprising that removing the rotational part of the step removes a gain that is a rotation. Three things make the test more than a tautology:
 
-The paper uses a toy model with exact O(m) symmetry and an analytically characterized random-rotation baseline. It shows:
-- **Checkpoint intervention.** Adam rotates prediction-identical Haar copies of a checkpoint back toward the neuron axes. A Procrustes rotation of the starting weights accounts for 99–99.9% of the gain at η_c=0.016.
-- **Mechanism.** About 1% of each Adam step lies along the symmetry orbit, and that part drives the alignment. The non-rotational remainder of the update pulls the measure back toward chance. Early anti-alignment depends on initialization scale and reverses at 4× initialization.
-- **Sign change.** Alignment changes sign with η and T, including under one shared schedule (exploratory phase diagram).
-- **Geometry ceiling.** It explains most of the difference between ratios. Adam nearly saturates it when the geometry is regular: n/m=1, or n/m=2 with antipodal pairs. At n/m=1.5 the ceiling is 0.99 but Adam reaches only half of it.
-- **Noise.** Minibatch noise raises alignment at a fixed η, but mostly by enlarging Adam's steps. Step size accounts for all of the effect in C1 and 87% in C2. The C2 residual, +0.049, is significant but below the practical threshold. Isotropic noise of the same size does not align.
+- The remainder H, which carries 97–99% of each step, could have rotated the representation over many finite steps. It did not.
+- The tangent's removal leaves functional drift unchanged. So the tangent is not a channel through which the function moves, although the function does move.
+- The scalar-second-moment arms and Lemma 2 locate the source in the coordinatewise normalizer.
 
-## Strengths
+What the test does not explain is **why** Adam's tangent points toward the axes once fitting is done. The sign-step argument covers only the early anti-aligning phase, and only in aggregate. Per-column prediction is barely above the majority baseline at the default initialization (69% vs 65%). The late-drift sampling shows *that* the drift favors axes from every C2 start, with 4 seeds and exploratory status. It does not show *why*. A reviewer who wants a mechanism will not get one.
 
-- Exact symmetry. The analytically characterized baseline and the equivariance proposition are checked numerically.
-- Honest disclosure. P1's preregistered failure, the failed C1 stability rule, the corrected P5 statistics and the plug-in bias are all reported.
-- The checkpoint intervention, together with the exact Procrustes decomposition, is the cleanest evidence that Adam picks among functionally equivalent representations.
-- The step-matched noise study was committed before its final seeds and answers the main earlier objection directly. Its result narrows the earlier claim instead of propping it up.
-- Localization versus selectivity has a concrete interpretability consequence: split neurons by sign.
+**Second objection: "same function" remains overstated if read loosely.** Continued training changes predictions by 2–3% (C2, C6) and 9% (C1) under every optimizer. C2 bias drift is 0.75–0.94 relative to a small starting bias. The paper now separates three things: exact equivalence at the start; endpoint reproducibility by a rotation; and trajectory drift comparable to SGD-m. Any sentence that merges them should be cut. In C1 the v3 stability condition failed, and per-copy rotation shares range from 0.73 to 2.09.
 
-## Strongest remaining objection
+**Third objection: generality.** Everything is small (n ≤ 160, m ≤ 80). The untied encoder–decoder transfer is exploratory:
+- The alignment transfers (encoder +0.20, decoder +0.09).
+- The functional stability does not: the product DE changes by 0.93, against 0.04 under SGD-m.
 
-**Generality.** Every result comes from one tied toy model with m ≤ 80, and the clean effects are at m ≤ 20. Alignment, and the share of the ceiling Adam reaches, fall with width at a fixed ratio: 98%, 87%, 62% at m=10, 20, 40 for n/m=2. At m=80 alignment arrives only late in training. No second architecture with an exact symmetry was tested (for example query–key rotations in attention), and there are no transformer results.
+There is no attention model and no transformer. At width 80 the trajectory is still being characterized (App. F). The geometry bounds at four features per neuron are loose: Adam reaches somewhere between 24% and 58% of the attainable alignment. The paper cannot split the gap between ratios more precisely than "at least 0.30 of 0.75–0.79 is geometric".
 
-A reviewer can fairly ask whether the phenomenon matters at realistic widths. The paper says this plainly. It is still the main reason a reviewer could reject it.
+**Statistical hygiene.**
+- The primary p-values are one-sided t-tests. The exact sign test gives 2⁻¹⁶, the floor with 16 seeds.
+- Copies are averaged within checkpoints, and seeds are the bootstrap unit.
+- The v4 protocol was written after a 4-checkpoint pilot and committed before the final runs. It was not registered externally.
+- Smaller analyses are exploratory, with 4–16 seeds: direction, late drift, untied model, ratio, width, phase diagram and from-scratch decomposition.
+- Two table cells were mis-transcribed (+0.003 → +0.002, +0.429 → +0.430). They are now regenerated from logs and tested.
+- The earlier claim that isotropic noise leaves C1 "near zero" was wrong. It is +0.053 above full batch.
+- The anisotropy explanation for the isotropic arm is untested.
 
-## Other objections, in decreasing order of weight
+**Failed or void tests kept visible.** P1 (the reversal) failed under its void-cell rule. The η^aT clock failed. The v3 C1 stability condition failed. P2 and P3 were void.
 
-1. **The mechanism is described, not derived.** The decomposition is exact and the initialization-scale result is clean. But there is no derivation of why the rotational component favors the axes late in training. The η^aT clock failed (â=1.375), and the sharpness proxy was not tested.
-2. **Several new analyses are exploratory.** The mechanism runs, phase diagram, ceiling and ratio sweep use 8 seeds each and were run after reading an external review. Their analyses were logged before their results were seen, but they are not confirmatory.
-3. **The ceiling is a lower bound.** It comes from 32 restarts of gradient ascent on a smoothed surrogate, so "share of ceiling" values are upper bounds.
-4. **Self-written protocols.** Protocols v3 and v3.1 were written by the same team after pilots. They are timestamped in git before the final runs but are not external registry entries.
-5. **Fragile high-rate regime.** A constant η=0.064 destabilizes C2. At η_c=0.064 the checkpoint continuation reorganizes the geometry rather than rotating it (rotation share 37% in C2).
-6. **Bibliography.** Caples & Neuhaus (second author's first name and date) and the Elhage, Lasenby & Olah (2023) author list could not be checked from this environment. Schmidt (2026) could not be found and was removed.
-
-## Minor
-
-- Appendix G reproduces the original figures with their original labels. They use "Study 1/2" names and an η²T axis.
-- The main text uses all 8 pages. Any addition requires a cut.
+**Verdict.** The descriptive claims and the causal-intervention claim are well supported within this toy model. The paper should not claim to know why Adam's late tangent favors the axes, nor that the phenomenon holds in larger or non-symmetric models. Acceptance is not assured: a main-track reviewer could fairly ask for one exactly symmetric non-toy architecture.
