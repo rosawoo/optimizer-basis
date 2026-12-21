@@ -1,0 +1,5 @@
+done results/v41_pilot/C2__s7002.npz 146s
+done results/v41_pilot/C2__s7003.npz 154s
+done results/v41_pilot/C2__s7000.npz 154s
+done results/v41_pilot/C2__s7001.npz 156s
+V41 DONE pilot
