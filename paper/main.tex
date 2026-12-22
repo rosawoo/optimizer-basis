@@ -43,7 +43,7 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Interpretability research often reads meaning from individual neurons, yet a network can compute the same function in many different neuron bases. In a tied toy model of superposition, rotating the linear hidden layer leaves every output unchanged. We split each Adam update into a rotation of the representation and the remaining step, and edit only the rotation. During ordinary training on one uninterrupted schedule, removing the rotational part from one third of training onward leaves features $0.77\ci{0.69}{0.84}$ less localized at the end with two features per neuron, $0.27$ with denser, equally weighted features and $0.03$ with four features per neuron, on 16 independent runs each; removing it from the first step keeps localization at chance throughout. From randomly rotated copies of trained checkpoints, the rotational part, $3\%$ of the squared update, accounts for the whole recovery of localization ($0.302\ci{0.292}{0.312}$), and removing it changes predictions less than resampling the minibatches does. The rotation decides what a neuron-level analysis finds. A replay with Adam's predictions at every step but without its rotation needs @K90R@ instead of @K90A@ hidden coordinates to recover $90\%$ of a feature's effect by activation patching, and its best single neuron detects a feature with average precision @APR@ instead of @APA@, while a dense linear probe is unchanged. Aligned neurons are not single-feature neurons, since each carries a pair of opposite-sign features. Results concern one tied linear-hidden model and an untied variant at small width.
+Interpretability research often reads meaning from individual neurons, yet a network can compute the same function in many different neuron bases. In a tied toy model of superposition, rotating the linear hidden layer leaves every output unchanged. We split each Adam update into a rotation of the representation and the remaining step, and edit only the rotation. During ordinary training on one uninterrupted schedule, removing the rotational part from one third of training onward leaves features $0.77\ci{0.69}{0.84}$ less localized at the end with two features per neuron, $0.27$ with denser, equally weighted features and $0.03$ with four features per neuron, on 16 independent runs each; removing it from the first step keeps localization at chance throughout. From randomly rotated copies of trained checkpoints, the rotational part, $3\%$ of the squared update, accounts for the whole recovery of localization ($0.302\ci{0.292}{0.312}$), and removing it changes predictions less than resampling the minibatches does. The rotation decides what a neuron-level analysis finds. A replay with Adam's predictions at every step but without its rotation needs $8.7$ instead of $1.3$ hidden coordinates to recover $90\%$ of a feature's effect by activation patching, and its best single neuron detects a feature with average precision $0.36$ instead of $0.92$, while a dense linear probe is unchanged. Aligned neurons are not single-feature neurons, since each carries a pair of opposite-sign features. Results concern one tied linear-hidden model and an untied variant at small width.
 \end{abstract}
 
 \section{Introduction}
@@ -66,7 +66,7 @@ Three statements are kept apart throughout. (1) rotated copies are exactly equiv
 \begin{enumerate}\itemsep1pt
 \item \textbf{The orbit part of Adam's step builds localization during ordinary training} (\S\ref{sec:ordinary}). Forking one uninterrupted run and removing the orbit part at matched step length undoes most of the localization that would have formed; removing it from step 0 keeps features at chance. Every unedited fork reproduces the original run bit for bit.
 \item \textbf{It also restores localization after a rotation} (\S\ref{sec:causal}). From Haar copies of trained checkpoints, removal abolishes the gain in three configurations and two frozen protocols, reversal anti-aligns, a random rotation of the same size does not align, and removal changes predictions less than resampling the minibatches. Resetting Adam's moments has almost no effect on this.
-\item \textbf{The rotation changes neuron-level conclusions at a fixed function} (\S\ref{sec:readout}). An aligned replay of Adam's predictions without its rotation needs about twice as many neurons for activation patching and has worse single-neuron detectors, while dense probes are unchanged. In an idealized frame, patching recovery equals a column's squared mass on the patched coordinates, so the same function can need $1$ or $\lceil0.9m\rceil$ coordinates.
+\item \textbf{The rotation changes neuron-level conclusions at a fixed function} (\S\ref{sec:readout}). An aligned replay of Adam's predictions without its rotation needs $8.7$ instead of $1.3$ neurons per feature for activation patching and has far worse single-neuron detectors, while dense probes are unchanged. In an idealized frame, patching recovery equals a column's squared mass on the patched coordinates, so the same function can need $1$ or $\lceil0.9m\rceil$ coordinates.
 \item \textbf{Scope} (\S\S\ref{sec:untied}--\ref{sec:scope}). The localization effect transfers to an untied encoder--decoder but the prediction comparison does not; a curvature proxy adds only a little to smooth geometry in predicting the rotation's direction; localization stalls at width 80; and aligned neurons carry pairs of opposite-sign features.
 \end{enumerate}
 
@@ -86,7 +86,7 @@ where $f(m)$ is the mean of FL over Haar rotations (Lemma~\ref{lem:null}). For a
 \end{equation*}
 since $Q^*W_0$ computes the starting function, the first term is the part of the gain a function-preserving rotation reproduces. The \emph{independent unit} is always the checkpoint. Copies, rotations, windows and inputs are averaged within it before inference, and bootstrap intervals resample checkpoints (10{,}000 resamples). Each study followed a dated protocol written after a pilot on disjoint seeds and committed before its evaluation runs (Appendix~\ref{app:ledger}); none was externally registered. Analyses not named in a protocol are labelled exploratory.
 
-\textbf{Neuron-level readouts.} To ask what an analyst reading neurons would conclude, we use activation patching~\citep{geiger2023das,arora2026sparse}. For feature $i$, a baseline input has one other active feature with amplitude $U[0.2,1]$ and the source adds feature $i$ with amplitude $U[0.2,1]$. Copying the source's hidden activations on a set $S$ of neurons into the baseline gives recovery $R(S)=1-\sum\|y_{\rm patch}-y_{\rm src}\|^2/\sum\|y_{\rm base}-y_{\rm src}\|^2$ over pairs. Neurons are ordered by greedy forward selection on 512 calibration pairs, and $K_{90}$ is the smallest number reaching $R\ge0.9$ on 512 held-out pairs, averaged over represented features; $R_1$ is the held-out recovery of the best single neuron. A \emph{single-neuron detector} predicts whether feature $i$ is present from one hidden coordinate (sign chosen on calibration data), scored by average precision (AP) on held-out data at natural prevalence; a ridge probe on all of $h$, whose penalty is rotation-invariant, measures what is linearly recoverable at all.
+\textbf{Neuron-level readouts.} To see what an analyst reading neurons would conclude, we use activation patching~\citep{geiger2023das,arora2026sparse}. For feature $i$, a baseline input has one other active feature with amplitude $U[0.2,1]$ and the source adds feature $i$ with amplitude $U[0.2,1]$. Copying the source's hidden activations on a set $S$ of neurons into the baseline gives recovery $R(S)=1-\sum\|y_{\rm patch}-y_{\rm src}\|^2/\sum\|y_{\rm base}-y_{\rm src}\|^2$ over pairs. Neurons are ordered by greedy forward selection on 512 calibration pairs, and $K_{90}$ is the smallest number reaching $R\ge0.9$ on 512 held-out pairs, averaged over represented features; $R_1$ is the held-out recovery of the best single neuron. A \emph{single-neuron detector} predicts whether feature $i$ is present from one hidden coordinate (sign chosen on calibration data), scored by average precision (AP) on held-out data at natural prevalence; a ridge probe on all of $h$, whose penalty is rotation-invariant, measures what is linearly recoverable at all.
 
 \begin{proposition}[patching in the ideal frame]\label{prop:patch}
 Let $W=Q[I_m,-I_m]$ with $Q\in O(m)$, $b=0$, source $x=a e_i$ and baseline $0$. Then $R(S)=\sum_{j\in S}W_{ji}^2$ for every $S$.
@@ -148,12 +148,7 @@ Each arm matches its own current proposal's length, so trajectories diverge and 
 
 \textbf{Design (protocols v3, v4, v4.1).} Checkpoints come from 6k Adam steps at $\eta{=}0.064$. Each is copied into four Haar rotations $Q_kW^*$, which compute exactly the checkpoint's function, and every arm resumes from the same copies with reset moments and the same batches for 12k steps at $\eta_c{=}0.016$. In v3 (16 checkpoints, 7100--7115) the rotated copies rose by $+0.288\ci{0.279}{0.299}$ in C2 relative to rotated SGD with momentum, and a single rotation of the start reproduces $99.9\%\ci{99.85}{99.97}$ of the mean gain, while predictions drift $2.1\%$ from the start (SGD-m $1.9\%$); in C1 the rise is $+0.034$ and the drift $8.5\%$ (SGD-m $7.5\%$; Appendix Fig.~\ref{fig:intervene_main}). v4 applied the edits of \S\ref{sec:theory} to the same checkpoints, and v4.1 repeated them on fresh checkpoints 7200--7215 with the reversed, random, second-stream and aligned-replay arms.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figs/fig_v41.pdf}\vspace{-2mm}
-\caption{\textbf{Tangent removal on fresh checkpoints} (protocol v4.1; 16 checkpoints per configuration, 4 Haar copies each, $\eta_c{=}0.016$, 12k steps). (a) C2, mean $\At$ over checkpoints with 95\% bands; the step axis is logarithmic, with step 0 drawn at the left edge (plotted at 0.5); endpoint labels give final means. The aligned replay (dashed) has Adam's function at every step; it ends near the removed and random-tangent arms, which overlap near $0$. (b) Change in $\At$ from the start, one dot per checkpoint (mean of its 4 copies), black tick at the mean, line the 95\% CI. (c) Prediction disagreement with the Adam copy from the same start, $\|Y_{\rm arm}-Y_{\rm Adam}\|_F/\|Y_0\|_F$ on the 16{,}384-input probe, log scale.}
-\label{fig:v41}\vspace{-3mm}
-\end{figure*}
+
 
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{1.5pt}
@@ -178,15 +173,11 @@ Adam, other batch. & $+0.283$ & $1.53$ & $+0.036$ & $6.45$ & $+0.178$ & $1.84$\\
 \multicolumn{7}{@{}l}{\emph{Removed minus other batches, dis.\ (\%), 95\% CI}}\\
  & \multicolumn{2}{l}{$-1.1$} & \multicolumn{2}{l}{$-6.3$} & \multicolumn{2}{l}{$-1.6$}\\
  & \multicolumn{2}{l}{$[-1.2,-0.9]$} & \multicolumn{2}{l}{$[-7.6,-5.2]$} & \multicolumn{2}{l}{$[-1.6,-1.5]$}\\
-\midrule
-\multicolumn{7}{@{}l}{\emph{Gram-matrix difference from Adam} ($\%$ of $\|W_0^\top W_0\|$)}\\
-removed & & $1.0$ & & $0.3$ & & $0.3$\\
-other batches & & $3.1$ & & $11.0$ & & $2.3$\\
 \bottomrule
 \end{tabular}\vspace{-3mm}
 \end{table}
 
-\textbf{Primary result and replication.} In v4 the paired difference in $\Delta\At$, Adam minus tangent removal, is $+0.307\ci{0.297}{0.319}$ (C2), $+0.033\ci{0.032}{0.035}$ (C1) and $+0.181\ci{0.173}{0.188}$ (C6). On the fresh checkpoints of v4.1 it is $+0.302$, $+0.036$ and $+0.187$ (Table~\ref{tab:causal}). In both protocols the difference is positive for every checkpoint and every one of the 64 copies per configuration (smallest copy $0.214$, $0.013$, $0.129$ in v4.1), and each interval's lower end exceeds the protocol's smallest effect of interest ($0.05$, $0.01$, $0.05$). The primary test was a Holm-adjusted one-sided paired $t$-test ($p<10^{-14}$); the exact sign test gives $p{=}2^{-16}$, the smallest value attainable with 16 checkpoints. The represented set never changes, so holding the starting set fixed gives identical values; one C2 checkpoint (7203) starts and stays at 39 of 40 covered features. The fourth-power score gives the same picture ($+0.228$, $+0.024$, $+0.127$; 16 of 16 checkpoints each). Without the tangent the copies drift slightly below their start. Two controls in v4 give the same answer, namely applying $H_t$ without rescaling ($-0.0186$ in C2 against $-0.0187$ rescaled) and a finite-step version that rotates $W+D$ back to the closest orientation of $W$ ($-0.0185$). Scalar-second-moment Adam, whose steps have no tangent (Lemma~\ref{lem:momentum}), stays within $0.001$ of zero, and with $\beta_1{=}0$ Adam still aligns ($+0.50$ in C2), so the coordinatewise normalizer, not momentum, creates the tangent.
+\textbf{Primary result and replication.} In v4 the paired difference in $\Delta\At$, Adam minus tangent removal, is $+0.307\ci{0.297}{0.319}$ (C2), $+0.033\ci{0.032}{0.035}$ (C1) and $+0.181\ci{0.173}{0.188}$ (C6). On the fresh checkpoints of v4.1 it is $+0.302$, $+0.036$ and $+0.187$ (Table~\ref{tab:causal}, Appendix Fig.~\ref{fig:v41}). In both protocols the difference is positive for every checkpoint and every one of the 64 copies per configuration (smallest copy $0.214$, $0.013$, $0.129$ in v4.1), and each interval's lower end exceeds the protocol's smallest effect of interest ($0.05$, $0.01$, $0.05$). The primary test was a Holm-adjusted one-sided paired $t$-test ($p<10^{-14}$); the exact sign test gives $p{=}2^{-16}$, the smallest value attainable with 16 checkpoints. The represented set never changes, so holding the starting set fixed gives identical values; one C2 checkpoint (7203) starts and stays at 39 of 40 covered features. The fourth-power score gives the same picture ($+0.228$, $+0.024$, $+0.127$; 16 of 16 checkpoints each). Without the tangent the copies drift slightly below their start. Two controls in v4 give the same answer, namely applying $H_t$ without rescaling ($-0.0186$ in C2 against $-0.0187$ rescaled) and a finite-step version that rotates $W+D$ back to the closest orientation of $W$ ($-0.0185$). Scalar-second-moment Adam, whose steps have no tangent (Lemma~\ref{lem:momentum}), stays within $0.001$ of zero, and with $\beta_1{=}0$ Adam still aligns ($+0.50$ in C2), so the coordinatewise normalizer, not momentum, creates the tangent.
 
 \textbf{Direction matters.} A rotational step of the same size in a random direction ends where removal does (random minus removed $+0.001\ci{-0.000}{0.003}$, $+0.000\ci{-0.001}{0.002}$, $-0.000\ci{-0.001}{0.001}$), and reversing Adam's tangent drives localization below chance on every checkpoint. Persistence is not what matters either. Replaying Adam's own rotation sequence on the frozen start reproduces the gain, while the same sequence under one fixed random change of axes, with equal length and temporal structure, gives $+0.007$ in C2 (exploratory, 8 new checkpoints; Appendix~\ref{app:untied2}).
 
@@ -194,7 +185,39 @@ other batches & & $3.1$ & & $11.0$ & & $2.3$\\
 
 \textbf{How small the tangent is.} Per copy, $\sum_t\|T_t\|_F^2/\sum_t\|D_t\|_F^2$ is $3.0\%$ (C2), $0.7\%$ (C1) and $1.0\%$ (C6) in v4.1, averaged over copies ($8\%$ in C2's first 10 steps); the ratio of pooled sums agrees to four digits. A step-level attribution can exceed the net change, because the remainder pulls back (Appendix~\ref{app:new}).
 
-@READOUT@
+\section{What a neuron-level analysis would find}
+\label{sec:readout}
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{2.2pt}
+\caption{Neuron-level readouts at step 18k of the uninterrupted run (protocol v7; means over 16 lineages). The aligned and reversed replays and the rotations compute Adam's function exactly; the last row is a separate run with the tangent removed from step 0. $K_{90}$ is the number of neurons needed to recover $90\%$ of a feature's effect by patching, $R_1$ the recovery from the best single neuron, AP$_1$ the average precision of the best signed single-neuron detector, AP$_{\rm d}$ that of a ridge probe on all neurons, and abl.\ the share of features for which zeroing the chosen neuron removes at least half of that feature's output and of some other feature's.}
+\label{tab:readout}\vspace{-1mm}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+C2 (two features per neuron) & $\At$ & $K_{90}$ & $R_1$ & AP$_1$ & AP$_{\rm d}$ & abl.\\
+\midrule
+Adam & $0.89$ & $1.3$ & $0.93$ & $0.92$ & $0.985$ & $0.93$\\
+signed permutation of Adam & $0.89$ & $1.3$ & $0.93$ & $0.92$ & $0.985$ & $0.93$\\
+aligned replay & $0.00$ & $8.7$ & $0.27$ & $0.36$ & $0.985$ & $0.01$\\
+reversed replay & $0.00$ & $8.6$ & $0.27$ & $0.37$ & $0.985$ & $0.00$\\
+Haar rotation of Adam & $-0.01$ & $8.9$ & $0.26$ & $0.35$ & $0.985$ & $0.01$\\
+removed from step 0 & $-0.03$ & $9.1$ & $0.25$ & $0.33$ & $0.986$ & $0.00$\\
+\midrule
+C6, Adam & $0.98$ & $1.1$ & $0.98$ & $0.95$ & $0.965$ & $1.00$\\
+C6, aligned replay & $-0.03$ & $9.2$ & $0.24$ & $0.29$ & $0.965$ & $0.00$\\
+C1, Adam & $0.13$ & $5.0$ & $0.39$ & $0.31$ & $0.788$ & $0.61$\\
+C1, aligned replay & $0.02$ & $5.6$ & $0.34$ & $0.27$ & $0.788$ & $0.51$\\
+\bottomrule
+\end{tabular}\vspace{-3mm}
+\end{table}
+
+\textbf{Same function, different neurons.} The aligned replay has Adam's predictions at every step (largest difference $6{\times}10^{-8}$) and Adam's bias, but not its rotation. At 18k, patching needs $K_{90}=1.3$ neurons per feature in Adam's model and $8.7$ in the replay (Table~\ref{tab:readout}). The primary contrast, replay minus Adam, is $7.47\ci{7.23}{7.70}$ neurons in C2 and $8.10\ci{7.91}{8.29}$ in C6 (16 of 16 lineages, Holm $p<10^{-18}$), well above the smallest effect of interest of one neuron; in C1 it is $0.60\ci{0.48}{0.71}$, which is detectable but below that threshold. The best single neuron recovers $93\%$ of a feature's effect in Adam's model and $27\%$ in the replay, and as a detector its average precision is $0.92$ against $0.36$; $77\%$ of C2 features and $92\%$ of C6 features have a single-neuron detector with AP${}\ge0.9$ under Adam and none under the replay. A dense probe is identical ($0.985$), so the information is equally present and only its arrangement over neurons differs. A signed permutation changes nothing, the reversed replay and a Haar rotation look like the aligned replay, and the run without the tangent from step 0 looks like a random rotation. The Haar value, $8.9$, is close to the ideal-frame value of $9.8$ from Proposition~\ref{prop:patch}.
+
+\textbf{Aligned is not single-feature.} Zeroing the neuron that best detects a feature also removes at least half of another feature's output for $93\%$ of C2 features and all C6 features under Adam, against at most $1\%$ in the replay, because Adam's aligned neurons each carry an antipodal pair. An analyst would find a sparse, causally sufficient neuron for nearly every feature, and that neuron would not be specific to it.
+
+\textbf{Edits and rotated starts.} At the 6k fork, closed-loop removal ends with $K_{90}=7.7$ and reversal with $14.5$, against Adam's $1.3$ in C2; in C6 removal ends at $2.0$, because most of C6's localization had formed before the fork. On the rotated starts of v4.1 (a pre-specified secondary on stored runs), Adam's continuation lowers $K_{90}$ to $4.5$ in C2 against $9.5$ for its aligned replay ($-4.96\ci{-5.05}{-4.87}$), and to $6.2$ against $9.6$ in C6.
+
+
 \section{Transfer to an untied encoder--decoder}
 \label{sec:untied}
 
@@ -228,7 +251,7 @@ After warmup, Adam raised $\At$ from all 48 rotated C2 starts of four fitted che
 \textbf{Limitations.} \emph{Scope.} one tied model with a linear hidden layer ($m\le80$), and an untied variant; no attention model or language model, and no width sweep of the patching result. \emph{Mechanism.} the curvature evidence is directional and short-horizon, and nothing derives the rate of drift. \emph{Function.} continued training moves predictions $2$--$21\%$ from its start, so ``the same function throughout'' is not claimed; the replays match Adam's function exactly but are never fed back to the optimizer. \emph{Design.} the readout uses synthetic features with known identities; in C1 functional contrasts are imprecise; protocols were frozen but not externally registered; exploratory analyses use 4--16 checkpoints. Noise acts mostly through Adam's step size (Appendix~\ref{app:noise}).
 
 \section*{Impact Statement}
-This paper studies how a common optimizer shapes the neuron-level structure that interpretability methods inspect. Its main implication is methodological. Neuron-level interpretations can depend on optimizer details even when the function is nearly fixed, and a localized feature need not mean a single-feature neuron, since neurons here carry pairs of opposite-sign features. Audits that label neurons, compare neurons across training runs or optimizers, or argue that a model is interpretable because its features are axis-aligned should therefore include rotation-matched controls. Our evidence comes from toy models, so how large these effects are in production networks remains open. We see no direct negative societal impact.
+This paper studies how a common optimizer shapes the neuron-level structure that interpretability methods inspect. Its main implication is methodological. In our toy model the same function needs about one neuron per feature or about nine for an activation-patching experiment, depending only on the orientation Adam's rotational updates select. Neuron-level interpretations can depend on optimizer details even when the function is nearly fixed, and a localized feature need not mean a single-feature neuron, since neurons here carry pairs of opposite-sign features. Audits that label neurons, compare neurons across training runs or optimizers, or argue that a model is interpretable because its features are axis-aligned should therefore include rotation-matched controls. Our evidence comes from toy models, so how large these effects are in production networks remains open. We see no direct negative societal impact.
 
 \section*{AI Disclosure Statement}
 An AI coding and writing assistant was used substantively. It implemented the audit, intervention and analysis code, ran the experiments, produced the figures, and drafted and revised the text under the authors' direction. All numbers come from the released scripts and logs.
@@ -323,6 +346,12 @@ In the ReLU autoencoder $h=\mathrm{ReLU}(W_1x+b_1)$, $\hat x=\mathrm{ReLU}(W_2h+
 
 \section{Checkpoint intervention and tangent removal}
 \label{app:new}
+\begin{figure*}[h]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_v41.pdf}\vspace{-2mm}
+\caption{\textbf{Tangent removal on fresh checkpoints} (protocol v4.1; 16 checkpoints per configuration, 4 Haar copies each, $\eta_c{=}0.016$, 12k steps). (a) C2, mean $\At$ over checkpoints with 95\% bands; the step axis is logarithmic, with step 0 drawn at the left edge (plotted at 0.5); endpoint labels give final means. The aligned replay (dashed) has Adam's function at every step; it ends near the removed and random-tangent arms, which overlap near $0$. (b) Change in $\At$ from the start, one dot per checkpoint (mean of its 4 copies), black tick at the mean, line the 95\% CI. (c) Prediction disagreement with the Adam copy from the same start, $\|Y_{\rm arm}-Y_{\rm Adam}\|_F/\|Y_0\|_F$ on the 16{,}384-input probe, log scale.}
+\label{fig:v41}\vspace{-3mm}
+\end{figure*}
 \begin{figure}[h]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_intervene_main.pdf}

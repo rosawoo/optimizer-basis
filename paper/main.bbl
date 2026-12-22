@@ -1,9 +1,15 @@
-\begin{thebibliography}{11}
+\begin{thebibliography}{13}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Arora et~al.(2026)Arora, Wu, Steinhardt, and
+  Schwettmann]{arora2026sparse}
+Arora, A., Wu, Z., Steinhardt, J., and Schwettmann, S.
+\newblock Language model circuits are sparse in the neuron basis.
+\newblock \emph{arXiv preprint arXiv:2601.22594}, 2026.
 
 \bibitem[Caples \& Neuhaus(2024)Caples and Neuhaus]{caples2024adam}
 Caples, D. and Neuhaus, R.
@@ -32,6 +38,13 @@ Elhage, N., Lasenby, R., and Olah, C.
 \newblock Privileged bases in the transformer residual stream.
 \newblock Transformer Circuits Thread, 2023.
 \newblock \url{https://transformer-circuits.pub/2023/privileged-basis/}.
+
+\bibitem[Geiger et~al.(2023)Geiger, Wu, Potts, Icard, and
+  Goodman]{geiger2023das}
+Geiger, A., Wu, Z., Potts, C., Icard, T., and Goodman, N.~D.
+\newblock Finding alignments between interpretable causal variables and
+  distributed neural representations.
+\newblock \emph{arXiv preprint arXiv:2303.02536}, 2023.
 
 \bibitem[Li et~al.(2025)Li, Wen, and Lyu]{li2025adamsharp}
 Li, X., Wen, H., and Lyu, K.

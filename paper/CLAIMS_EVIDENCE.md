@@ -1,4 +1,4 @@
-# Source-to-result ledger (sixth revision, 2026-12-22)
+# Source-to-result ledger (seventh revision, 2026-12-22; rows H1-H19 from the sixth revision, R1-R12 new)
 
 Previous ledgers: `paper/original/CLAIMS_EVIDENCE_rev5.md` and earlier. Discrepancy log for this revision:
 `results/rev6_audit/AUDIT.md`. Deviations: `plans/DEVIATIONS.md`.
@@ -37,3 +37,31 @@ rotations, windows and inputs are averaged within it first. Intervals: 95% perce
 D1 exclusion-rule description wrong (now corrected); D2 Table rounding note, half-width convention, "780 pairs" is a
 pooled norm; D3 late-drift design described wrongly in the appendix (fresh skew per strength; 52 vs 48 starts);
 D4 baseline estimates; D5 sign conventions verified; D6 geometry wording; D7 kappa deviation in v6c.
+
+## Seventh revision (protocol v7 and audit)
+
+Rebuild everything below with:
+`python scripts/run_v7.py final 4 && NPROC=4 python analysis/analyze_v7.py final && python analysis/readout_v7.py final && python analysis/readout_v7.py final_v41 && python analysis/primary_v7.py && python analysis/figs_v7.py all`
+
+| # | Claim (location) | Exact output | Script -> data | Unit, n | Status | Verdict / limitation |
+|---|---|---|---|---|---|---|
+| R1 | Unedited forks reproduce the uninterrupted run (§4) | max diff 0.0 on 192 forks | `results/v7_final/fork_reproduction.json` | fork | check | exact |
+| R2 | P1: Adam minus removal, 6k fork to 18k (abstract, §4) | C2 0.766 [0.695, 0.841]; C6 0.265 [0.242, 0.287]; C1 0.029 [0.019, 0.038]; Holm p 3.5e-12, 8.3e-13, 1.2e-5; sign 16/16, 16/16, 13/16 | `analysis/primary_v7.py` -> `results/v7_final/primary.json` | 16 lineages/config | protocol v7 primary | supported, all three |
+| R3 | Removal from step 0 keeps localization at chance (abstract, §4) | C2 -0.03, C6 -0.03 at 18k vs Adam 0.89, 0.98 | `results/v7_final/dbase.csv` | 16 | v7 secondary | loss 4.2e-3 vs 3.8e-3 (C2) |
+| R4 | Prediction disagreement during ordinary training (§4, Fig. 2c) | C2 8.9% vs 6.5% (rm - alt +2.4 pp [-0.0, 5.2]); C6 1.0 vs 3.3; C1 5.8 vs 14.5 | `results/v7_final/analysis.json` | 16 | v7 secondary | C2 removal is not closer than resampling |
+| R5 | Conditions A, B, C and restart R (§4) | C2 0.300, 0.268, 0.265; R(6k) 0.248; B-C <= 0.003 | same | 16 | v7 secondary | — |
+| R6 | P2: K90 aligned replay minus Adam at 18k (abstract, §6, Table 2) | C2 7.47 [7.23, 7.70]; C6 8.10 [7.91, 8.29]; C1 0.60 [0.48, 0.71] | `analysis/readout_v7.py final` -> `results/v7_readout/`; `primary.json` | 16 | protocol v7 primary | supported in C2 and C6; not supported in C1 (below 1 neuron) |
+| R7 | Single-neuron AP 0.92 vs 0.36; dense AP 0.985 for both (abstract, §6) | `results/v7_readout/lineages.csv` | same | 16 | v7 secondary | synthetic features with known identities |
+| R8 | Ablation is nonspecific for 93% of C2 features under Adam (§6) | `nonspecific` column | same | 16 | v7 secondary | the threshold of 0.5 was fixed in code before the final runs |
+| R9 | Rotated starts: K90 4.5 vs 9.5 (C2), 6.2 vs 9.6 (C6) (§6) | `results/v7_readout_v41/analysis.json` | `readout_v7.py final_v41` | 16 | v7 pre-specified secondary on v4.1 runs | — |
+| R10 | Proposition 1: patching identity; Haar K90 ~ 0.445 m (§2) | proof; `tests/test_v7.py::test_patching_identity_ideal_frame`; Monte Carlo 9.8 at m = 20 | — | theory | — | ideal frame, zero baseline only |
+| R11 | Reversed replay keeps Gram and step lengths (§3) | `tests/test_v7.py` | — | theory | — | offline only, never fed back |
+| R12 | Untied denominators: encoder 0.228 / 0.233 / 0.170, decoder 0.182 / 0.234 / 0.153 (§7) | `results/untied_rm_final_analysis/denominators.json` | `analysis/review/untied_denominators.py` | 16 | exploratory | — |
+
+**Audit (rev7).**
+- f(3) example: corrected.
+- Hard-coded f(10) and f(20): match the paper.
+- C6 curvature gain: stated as tested against zero, and below the 0.01 threshold.
+- v6c: the C2 checkpoints 7710-7720 were first run at kappa = 1.0 and then reused at 0.3. This is disclosed.
+- Sign-test convention: exact one-sided binomial test, alongside the Holm-adjusted one-sided t-test, with the configurations as the family.
+- C2 reversal of the eta-T sweep: the all-run contrast is primary here. The plan's rule marks the cell as not analysable.
