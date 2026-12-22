@@ -276,4 +276,4 @@ if __name__ == '__main__':
         s = analyze(phase, float(tau), train)
         for cid in ['C2', 'C6', 'C1']:
             print(cid, {k: round(v['mean'], 3) for k, v in s[cid].items() if isinstance(v, dict) and 'mean' in v})
-            print('  heldout', {k: (round(v['mean'], 3), round(v['lo'], 3), round(v['hi'], 3)) for k, v in s[cid]['heldout'].items()})
+            print('  heldout', {k: (round(v['mean'], 3), round(v['lo'], 3), round(v['hi'], 3)) for k, v in s[cid]['heldout'].items() if isinstance(v, dict) and 'mean' in v})
