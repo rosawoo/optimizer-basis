@@ -42,3 +42,4 @@ done results/v7_final/C6__AC__s7802.npz 284s
 done results/v7_final/C6__Dbase__s7806.npz 53s
 done results/v7_final/C6__AC__s7803.npz 292s
 done results/v7_final/C6__Dbase__s7807.npz 67s
+done results/v7_final/C6__AC__s7804.npz 336s
