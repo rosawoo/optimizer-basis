@@ -130,8 +130,8 @@ def fig_opening():
     y0 = np.maximum(W0.T @ W0 @ x + b0, 0); y1 = np.maximum(W1.T @ W1 @ x + b1, 0)
     b1T = Z['b'][-1, k1].astype(float)
     y1T = np.maximum(W1T.T @ W1T @ x + b1T, 0)
-    fig = plt.figure(figsize=(6.75, 2.3))
-    gs = fig.add_gridspec(1, 4, width_ratios=[1, 1, 0.85, 1], wspace=0.45)
+    fig = plt.figure(figsize=(6.75, 1.75))
+    gs = fig.add_gridspec(1, 4, width_ratios=[1, 1, 0.7, 1], wspace=0.4)
     v = np.abs(W0).max()
     T1 = dict(fontsize=10, loc='left', pad=4)
 
@@ -303,7 +303,7 @@ def fig_intervene_main():
     """Primary continuation rate only (eta_c = 0.016), plus the exact Procrustes decomposition."""
     d = pd.read_csv('results/intervene_final/geometry.csv')
     pdc = pd.read_csv('results/review/procrustes_decomp.csv')
-    fig, axs = plt.subplots(1, 3, figsize=(6.75, 2.15), gridspec_kw=dict(wspace=0.42, width_ratios=[1, 1, 1.2]))
+    fig, axs = plt.subplots(1, 3, figsize=(6.75, 1.65), gridspec_kw=dict(wspace=0.42, width_ratios=[1, 1, 1.2]))
     arms = [('reset_I', 'Adam, original orientation', BLUE, '-'), ('reset_H', 'Adam, rotated copies', ORANGE, '-'),
             ('sgd_H1', 'SGD-m, rotated copy', AQUA, '-')]
     T1 = dict(fontsize=10, loc='left', pad=4)
@@ -325,9 +325,8 @@ def fig_intervene_main():
         if j == 0:
             ax.set_ylabel('alignment $\\tilde A$')
         ax.set_ylim(-0.05, 0.9 if c == 'C2' else 0.15)
-        if c == 'C1':
-            ax.set_yticks([-0.05, 0, 0.05, 0.10, 0.15])
-    axs[0].legend(frameon=False, fontsize=8, loc='upper left', bbox_to_anchor=(0.0, 1.38), ncol=3,
+        ax.set_yticks([0, 0.4, 0.8] if c == 'C2' else [0, 0.05, 0.10, 0.15])
+    axs[0].legend(frameon=False, fontsize=8, loc='upper left', bbox_to_anchor=(0.0, 1.5), ncol=3,
                   handlelength=1.5, columnspacing=1.2)
     ax = axs[2]
     f = pdc[(pdc.t == pdc.t.max()) & pdc.arm.str.startswith('reset_H')]
@@ -341,13 +340,12 @@ def fig_intervene_main():
             ax.bar(x, r, width=0.75, color=ORANGE, label='reproduced' if x == 0 else None)
             ax.bar(x, q, width=0.75, bottom=r if q >= 0 else 0, color=GREY, label='not reproduced' if x == 0 else None)
             xs.append(x); labels.append(('4', '16*', '64')[k])
-        ax.text(gi * 3.6 + 1, -0.23, c, transform=ax.get_xaxis_transform(), ha='center', fontsize=9.5)
+        ax.text(gi * 3.6 + 1, -0.3, c, transform=ax.get_xaxis_transform(), ha='center', fontsize=9.5)
     ax.axhline(0, color='#888888', lw=0.7)
     ax.set_xticks(xs); ax.set_xticklabels(labels, fontsize=8.5)
-    ax.set_ylabel('gain of rotated copies')
+    ax.set_ylabel('gain in $\\tilde A$')
     ax.set_title('(c) Gain reproduced\n', **T1)
     ax.text(0, 1.01, 'by rotating the start', transform=ax.transAxes, **sub)
-    ax.text(0.5, -0.37, 'learning rate ($\\times10^{-3}$)', transform=ax.transAxes, ha='center', fontsize=7.5, color='#444444')
     ax.legend(frameon=False, fontsize=8, loc='upper left', handlelength=1)
     fig.savefig(f'{OUT}/fig_intervene_main.pdf'); fig.savefig(f'{OUT}/fig_intervene_main.png', dpi=200)
 
