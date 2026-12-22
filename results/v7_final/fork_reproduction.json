@@ -1,0 +1,1538 @@
+[
+{
+"file": "C1__Dfork12000__s7800.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7801.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7802.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7803.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7804.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7805.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7806.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7807.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7808.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7809.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7810.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7811.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7812.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7813.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7814.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork12000__s7815.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7800.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7801.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7802.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7803.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7804.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7805.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7806.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7807.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7808.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7809.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7810.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7811.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7812.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7813.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7814.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork1500__s7815.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7800.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7801.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7802.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7803.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7804.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7805.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7806.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7807.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7808.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7809.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7810.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7811.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7812.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7813.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7814.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork3000__s7815.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7800.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7801.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7802.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7803.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7804.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7805.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7806.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7807.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7808.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7809.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7810.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7811.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7812.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7813.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7814.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C1__Dfork6000__s7815.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7800.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7801.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7802.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7803.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7804.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7805.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7806.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7807.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7808.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7809.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7810.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7811.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7812.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7813.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7814.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork12000__s7815.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7800.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7801.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7802.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7803.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7804.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7805.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7806.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7807.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7808.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7809.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7810.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7811.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7812.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7813.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7814.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork1500__s7815.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7800.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7801.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7802.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7803.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7804.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7805.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7806.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7807.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7808.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7809.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7810.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7811.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7812.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7813.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7814.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork3000__s7815.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7800.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7801.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7802.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7803.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7804.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7805.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7806.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7807.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7808.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7809.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7810.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7811.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7812.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7813.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7814.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C2__Dfork6000__s7815.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7800.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7801.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7802.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7803.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7804.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7805.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7806.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7807.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7808.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7809.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7810.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7811.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7812.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7813.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7814.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork12000__s7815.npz",
+"fork": 12000,
+"n_common": 8,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7800.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7801.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7802.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7803.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7804.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7805.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7806.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7807.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7808.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7809.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7810.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7811.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7812.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7813.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7814.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork1500__s7815.npz",
+"fork": 1500,
+"n_common": 12,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7800.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7801.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7802.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7803.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7804.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7805.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7806.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7807.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7808.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7809.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7810.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7811.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7812.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7813.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7814.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork3000__s7815.npz",
+"fork": 3000,
+"n_common": 11,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7800.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7801.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7802.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7803.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7804.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7805.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7806.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7807.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7808.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7809.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7810.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7811.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7812.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7813.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7814.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+},
+{
+"file": "C6__Dfork6000__s7815.npz",
+"fork": 6000,
+"n_common": 10,
+"last": 18000,
+"max_W": 0.0,
+"max_b": 0.0
+}
+]
