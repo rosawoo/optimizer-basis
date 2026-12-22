@@ -1,0 +1,8 @@
+done results/v7_final/C2__Dbase__s7801.npz 55s
+done results/v7_final/C2__Dbase__s7800.npz 56s
+done results/v7_final/C2__Dbase__s7802.npz 50s
+done results/v7_final/C2__Dbase__s7803.npz 49s
+done results/v7_final/C2__AC__s7800.npz 479s
+done results/v7_final/C2__AC__s7801.npz 504s
+done results/v7_final/C2__Dbase__s7804.npz 167s
+done results/v7_final/C2__AC__s7802.npz 608s

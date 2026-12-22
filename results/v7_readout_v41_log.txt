@@ -1,0 +1,8 @@
+readout results/v41_final/C1__s7206.npz
+readout results/v41_final/C1__s7203.npz
+readout results/v41_final/C1__s7200.npz
+readout results/v41_final/C1__s7209.npz
+readout results/v41_final/C1__s7204.npz
+readout results/v41_final/C1__s7201.npz
+readout results/v41_final/C1__s7210.npz
+readout results/v41_final/C1__s7207.npz
