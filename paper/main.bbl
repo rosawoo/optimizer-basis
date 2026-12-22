@@ -1,4 +1,4 @@
-\begin{thebibliography}{9}
+\begin{thebibliography}{11}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -47,16 +47,29 @@ Marcotte, S., Gribonval, R., and Peyr{\'e}, G.
 \newblock In \emph{International Conference on Machine Learning}, 2024.
 \newblock arXiv:2405.12888.
 
+\bibitem[Shirodkar(2026)]{shirodkar2026dead}
+Shirodkar, T.~P.
+\newblock Dead-direction conditioners: Gauge-equivariant preconditioning for
+  deep networks.
+\newblock \emph{arXiv preprint arXiv:2606.29176}, 2026.
+
 \bibitem[Singh(2026)]{singh2026loss}
 Singh, D.
 \newblock The loss does not see the basis, but {Adam} does.
 \newblock \emph{arXiv preprint arXiv:2608.05136}, 2026.
+\newblock version 2.
 
 \bibitem[Xie et~al.(2025)Xie, Mohamadi, and Li]{xie2024linf}
 Xie, S., Mohamadi, M.~A., and Li, Z.
 \newblock Adam exploits $\ell_\infty$-geometry of loss landscape via
   coordinate-wise adaptivity.
 \newblock In \emph{International Conference on Learning Representations}, 2025.
+
+\bibitem[Zhai et~al.(2020)Zhai, Yang, Liao, Wright, and Ma]{zhai2020l4}
+Zhai, Y., Yang, Z., Liao, Z., Wright, J., and Ma, Y.
+\newblock Complete dictionary learning via $\ell^4$-norm maximization over the
+  orthogonal group.
+\newblock \emph{Journal of Machine Learning Research}, 21, 2020.
 
 \bibitem[Zhang et~al.(2025)Zhang, Maes, Milligan, Jolicoeur-Martineau,
   Mitliagkas, Scieur, Lacoste-Julien, and Guille-Escuret]{zhang2024rotation}

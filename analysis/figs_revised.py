@@ -338,7 +338,7 @@ def fig_intervene_main():
             g = f[(f.cid == c) & (f.eta_c == e)]
             r, q = g.rot_part.mean(), g.remainder.mean()
             ax.bar(x, r, width=0.75, color=ORANGE, label='reproduced' if x == 0 else None)
-            ax.bar(x, q, width=0.75, bottom=r if q >= 0 else 0, color=GREY, label='not reproduced' if x == 0 else None)
+            ax.bar(x, q, width=0.75, bottom=r if q >= 0 else 0, color=GREY, label='remainder' if x == 0 else None)
             xs.append(x); labels.append(('4', '16*', '64')[k])
         ax.text(gi * 3.6 + 1, -0.3, c, transform=ax.get_xaxis_transform(), ha='center', fontsize=9.5)
     ax.axhline(0, color='#888888', lw=0.7)

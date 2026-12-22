@@ -1,0 +1,17 @@
+done results/untied_rm_final/s9910.npz 348s
+done results/untied_rm_final/s9912.npz 357s
+done results/untied_rm_final/s9911.npz 361s
+done results/untied_rm_final/s9913.npz 299s
+done results/untied_rm_final/s9914.npz 293s
+done results/untied_rm_final/s9915.npz 289s
+done results/untied_rm_final/s9917.npz 306s
+done results/untied_rm_final/s9916.npz 311s
+done results/untied_rm_final/s9918.npz 310s
+done results/untied_rm_final/s9919.npz 291s
+done results/untied_rm_final/s9921.npz 293s
+done results/untied_rm_final/s9920.npz 298s
+done results/untied_rm_final/s9922.npz 280s
+done results/untied_rm_final/s9923.npz 278s
+done results/untied_rm_final/s9924.npz 280s
+done results/untied_rm_final/s9925.npz 235s
+UNTIED RM DONE final

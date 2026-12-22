@@ -10,6 +10,36 @@ tail-class advantage in Zipfian associative memory (Paper B).
   figures: `analysis/`.
 - Results: `results/RESULTS.md`. Figures: `results/figs/`.
 
+## Sixth revision (2026-12-22): audit, smooth comparators, anchored curvature, untied transfer
+
+Paper: `paper/main.tex` / `paper/main.pdf`. Ledger: `paper/CLAIMS_EVIDENCE.md`. Discrepancy log:
+`results/rev6_audit/AUDIT.md`. Mock review: `paper/REVIEWER_REPORT.md`. Change log: `paper/CHANGELOG_rev6.md`.
+Environment: `results/rev6_audit/env.txt` (Python 3.13, torch 2.16 CPU, numpy 2.5, scipy 1.18, matplotlib 3.11).
+All runs use single-thread CPU workers.
+
+```bash
+python -m pytest -q tests                                   # 66 tests
+python analysis/review/audit_rev6.py                        # exclusion rule, reversal contrasts -> results/rev6_audit/
+python analysis/review/curvature_math_rev6.py               # algebra checks -> results/rev6_audit/curvature_math.json
+python analysis/review/bound_slack_rev6.py                  # approximate-bound slack
+python scripts/run_rev6_direction.py pilot                  # tau selection (7290-7291)
+python scripts/run_rev6_direction.py v5seeds                # exploratory reanalysis of 7300-7315
+python scripts/run_rev6_direction.py confirm                # protocol v6, 7400-7415
+python analysis/review/direction_rev6.py confirm
+python analysis/review/report_v6.py                         # registered primary with Holm
+python scripts/run_untied_removal.py final 3                # protocol v6b, 9910-9925 (about 1.3 CPU-h)
+python scripts/run_untied_removal.py analyze_final
+python analysis/review/untied_primary.py
+python scripts/run_anchored.py final 1                      # protocol v6c, 7710-7725, kappa 0.3
+python analysis/review/analyze_anchored.py
+python scripts/run_conj_replay.py 2                         # exploratory, 7600-7607
+python analysis/figs_rev6.py                                # paper/figs/fig_compare.pdf
+cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+```
+
+Protocols: `plans/PROTOCOL_v6.md`, `PROTOCOL_v6b.md`, `PROTOCOL_v6c.md` (each committed before its evaluation run).
+Deviation: the first v6c attempt used kappa = 1.0; those files are in `results/anchored_final_kappa1_deviation/`.
+
 ## Fifth revision (2026-12-22): which part of Adam's update localizes features, and in which direction
 
 Paper: `paper/main.tex` / `paper/main.pdf`, titled "Same Function, Different Neurons: Adam Aligns Features with Neuron Axes Through Rotational Updates" (the rev4 title, restored). Rev4 sources: `paper/original/main_rev4.*`. Ledger: `paper/CLAIMS_EVIDENCE.md`; internal review:

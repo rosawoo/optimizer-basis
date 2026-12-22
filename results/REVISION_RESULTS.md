@@ -1,3 +1,25 @@
+# Sixth revision (2026-12-22)
+
+**Audit** (`results/rev6_audit/AUDIT.md`). The eta-T sweep's exclusion rule was misdescribed in the draft; the committed
+plan's rule (3x the median of the eta = 0.004 cell, same config and T) reproduces every logged decision. In C2's high
+cell the 9 excluded runs are exactly the 9 that lost features; under the plan the cell is not analysable. All-run
+reversal contrast +0.510 [0.501, 0.520] (primary here); retained +0.519 [0.509, 0.531]; leave C2 out +0.416
+[0.406, 0.427]. 720 = 648 grid + 72 control runs. Table 1 reproduces from unrounded values (+0.30234 etc.).
+
+**Protocol v6, incremental prediction (checkpoints 7400-7415).** Held-out cosine gain from adding the curvature
+direction to geometry + past motion: C2 +0.0225 [0.0191, 0.0261], C1 +0.0360 [0.0300, 0.0418] (meaningful),
+C6 +0.0019 [0.0012, 0.0026] (detectable, below 0.01). Smooth localization alone: cos 0.539 / 0.333 / 0.715
+vs curvature 0.609 / 0.382 / 0.744.
+
+**Protocol v6b, untied removal (9910-9925).** Encoder localization contrast 0.240 [0.225, 0.257]: supported.
+Functional contrast F = +0.007 [-0.012, 0.027]: not supported (removal 4.3%, other batches 3.6%).
+
+**Protocol v6c, anchored curvature (7710-7725, kappa 0.3).** c = 0.592 [0.581, 0.602] (C2), 0.621 [0.608, 0.634]
+(C6): both supported. Deviation: a first attempt at kappa = 1.0 (11 C2 checkpoints, 0.502) kept separately.
+
+**Exploratory conjugation replay (7600-7607).** Adam's own generators on the frozen start: C2 +0.295; fixed random
+conjugation +0.007; fresh conjugation +0.009 (equal path length).
+
 # Fifth revision (2026-12-22)
 
 **Audit (`results/v5_audit/`).** Table 2 is regenerated from unrounded records and every value matches the paper. Adam minus removed, 95% CI, checkpoint as the unit (n = 16):

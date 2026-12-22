@@ -154,3 +154,8 @@ outcomes were read only to check the run was progressing (per-file 'done' lines 
 showed prediction changes near 10%, the pilot's kappa = 1 level). The run was stopped, its files are kept unchanged in
 `results/anchored_final_kappa1_deviation/`, and the final phase was restarted from scratch at kappa = 0.3 as registered,
 writing to `results/anchored_final/`. The kappa = 1.0 files are reported only as a labelled sensitivity check.
+Addendum (same day): a pool worker of the stopped kappa = 1.0 run finished one more job (C2 checkpoint 7720) and wrote it
+into the new `results/anchored_final/` directory at 14:28:46 UTC, before the restarted run reached that checkpoint; the
+restarted run skipped it because the file existed. Found during analysis (the kappa field of the rows). The file was
+moved to `results/anchored_final_kappa1_deviation/` and checkpoint 7720 was rerun at kappa = 0.3. The deviation folder
+therefore holds 11 C2 checkpoints at kappa = 1.0 (7710-7720). Every file in `results/anchored_final/` has kappa = 0.3.
