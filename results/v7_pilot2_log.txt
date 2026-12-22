@@ -1,0 +1,8 @@
+done results/v7_pilot2/C2__Dbase__s7791.npz 45s
+done results/v7_pilot2/C2__Dbase__s7793.npz 48s
+done results/v7_pilot2/C2__Dbase__s7792.npz 55s
+done results/v7_pilot2/C2__Dbase__s7790.npz 57s
+done results/v7_pilot2/C2__Dfork6000__s7790.npz 82s
+done results/v7_pilot2/C2__Dfork6000__s7793.npz 83s
+done results/v7_pilot2/C2__Dfork6000__s7791.npz 84s
+done results/v7_pilot2/C2__Dfork6000__s7792.npz 84s
