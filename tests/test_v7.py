@@ -179,3 +179,22 @@ def test_reversed_replay_keeps_gram_and_step_lengths():
         assert np.abs(W.T @ W - Y.T @ Y).max() < 1e-5 * np.abs(W.T @ W).max()
     finally:
         R.T_D, R.FORKS = oldT, oldF
+
+
+def test_patching_identity_ideal_frame():
+    """W = Q[I,-I], b = 0, source a e_i vs zero baseline: patching hidden coords S recovers R(S) = sum_{j in S} W_ji^2."""
+    g = np.random.default_rng(3)
+    m = 6
+    Q, _ = np.linalg.qr(g.standard_normal((m, m)))
+    W = Q @ np.hstack([np.eye(m), -np.eye(m)])
+    relu = lambda z: np.maximum(z, 0)
+    for i in [0, 3, 8]:
+        a = 0.7
+        hs = a * W[:, i]
+        ys = relu(W.T @ hs)
+        for _ in range(5):
+            S = g.random(m) < 0.5
+            hp = np.where(S, hs, 0.0)
+            yp = relu(W.T @ hp)
+            R = 1 - np.sum((yp - ys) ** 2) / np.sum(ys ** 2)
+            assert abs(R - np.sum(W[S, i] ** 2)) < 1e-12
