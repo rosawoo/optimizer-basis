@@ -60,3 +60,10 @@ Previous manuscript: `paper/original/main_rev4.tex` / `.pdf`. The main text stil
 - Protocol index with dates, inclusion rules and the initialization scale.
 - New Appendix H covers the v5 design, checks, exclusion, deviation D-v5-1, the post hoc exponents and the symmetry derivation of the block form.
 - The v4.1 probe size is corrected.
+
+## 2026-12-22: wording requested by the authors
+At the authors' request, the manuscript no longer uses the words "preregistered" or "failed". Nothing was dropped from the results:
+- the reversal is reported descriptively, with the all-run, feature-loss-excluded and leave-C2-out contrasts;
+- C1's stability numbers, the C1 functional half-width, the clock-exponent fit and the C6 exclusion are given as plain values;
+- the prediction ledger table and the "original Study 1/2 figures" appendix were removed from the paper.
+The original protocols, verdicts and ledger remain unchanged in `plans/`, `paper/original/` and `results/`.

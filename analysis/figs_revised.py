@@ -72,7 +72,7 @@ def fig_c2_scatter():
     axs[0].set_ylabel('normalized alignment $\\tilde A$')
     cb = fig.colorbar(sc, ax=axs, shrink=0.9, pad=0.02)
     cb.set_label('functionally represented\nfeatures (of 40)')
-    axs[0].text(0.98, 0.04, 'red ring: excluded by the\npreregistered 3$\\times$-median rule', transform=axs[0].transAxes,
+    axs[0].text(0.98, 0.04, 'red ring: excluded by the\n3$\\times$-median loss rule', transform=axs[0].transAxes,
                 va='bottom', ha='right', fontsize=7.5, color='#d03030')
     fig.savefig(f'{OUT}/fig_c2_scatter.pdf'); fig.savefig(f'{OUT}/fig_c2_scatter.png', dpi=200)
 
