@@ -27,3 +27,23 @@ readout results/v41_final/C2__s7211.npz
 readout results/v41_final/C2__s7214.npz
 readout results/v41_final/C2__s7209.npz
 readout results/v41_final/C6__s7201.npz
+readout results/v41_final/C2__s7212.npz
+readout results/v41_final/C2__s7215.npz
+readout results/v41_final/C2__s7210.npz
+readout results/v41_final/C6__s7202.npz
+readout results/v41_final/C2__s7213.npz
+readout results/v41_final/C6__s7200.npz
+readout results/v41_final/C6__s7204.npz
+readout results/v41_final/C6__s7203.npz
+readout results/v41_final/C6__s7207.npz
+readout results/v41_final/C6__s7210.npz
+readout results/v41_final/C6__s7205.npz
+readout results/v41_final/C6__s7213.npz
+readout results/v41_final/C6__s7208.npz
+readout results/v41_final/C6__s7211.npz
+readout results/v41_final/C6__s7206.npz
+readout results/v41_final/C6__s7214.npz
+readout results/v41_final/C6__s7209.npz
+readout results/v41_final/C6__s7212.npz
+readout results/v41_final/C6__s7215.npz
+READOUT DONE final_v41
