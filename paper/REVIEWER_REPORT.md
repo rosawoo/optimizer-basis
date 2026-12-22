@@ -2,7 +2,7 @@
 
 *Written by the authors' assistant as an internal adversarial review. Previous versions: `paper/original/REVIEWER_REPORT_rev4.md` and earlier.*
 
-**Paper:** "Which Part of Adam's Update Localizes Features in a Toy Model of Superposition?"
+**Paper:** "Same Function, Different Neurons: Adam Aligns Features with Neuron Axes Through Rotational Updates"
 
 ## What the paper now establishes
 1. **Causal component (strong).** Removing the orbit-tangent part of Adam's proposed step, at matched step length and with each arm's own moments, removes the alignment gain from functionally identical rotated starts. The paired effect is +0.302 [0.292, 0.312] in C2 on 16 fresh checkpoints, positive in all 64 copies, and replicated across C1, C6 and an earlier cohort. Reversing the tangent anti-aligns, and randomizing it does nothing. Removal moves predictions less than resampling minibatches does. Robust to holding the represented set fixed and to a smooth concentration score.

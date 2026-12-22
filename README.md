@@ -12,8 +12,7 @@ tail-class advantage in Zipfian associative memory (Paper B).
 
 ## Fifth revision (2026-12-22): which part of Adam's update localizes features, and in which direction
 
-Paper: `paper/main.tex` / `paper/main.pdf`, retitled "Which Part of Adam's Update Localizes Features in a Toy Model of
-Superposition?". Rev4 sources: `paper/original/main_rev4.*`. Ledger: `paper/CLAIMS_EVIDENCE.md`; internal review:
+Paper: `paper/main.tex` / `paper/main.pdf`, titled "Same Function, Different Neurons: Adam Aligns Features with Neuron Axes Through Rotational Updates" (the rev4 title, restored). Rev4 sources: `paper/original/main_rev4.*`. Ledger: `paper/CLAIMS_EVIDENCE.md`; internal review:
 `paper/REVIEWER_REPORT.md`; change log: `paper/CHANGELOG_rev5.md`; corrections: `plans/DEVIATIONS.md` (2026-12-22).
 
 ```bash

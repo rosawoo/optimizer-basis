@@ -2,7 +2,7 @@
 
 Previous manuscript: `paper/original/main_rev4.tex` / `.pdf`. The main text still ends on page 8.
 
-**Title and abstract.** The title is now "Which Part of Adam's Update Localizes Features in a Toy Model of Superposition?". The abstract leads with C2's paired removal contrast and its CI, names the other two configurations' effects, and states the direct prediction comparison and the directional test. It labels the curvature result as an association that does not single out the square-root proxy, and keeps the failed preregistered test visible.
+**Title and abstract.** The title was briefly changed to "Which Part of Adam's Update Localizes Features in a Toy Model of Superposition?" and then restored to the rev4 title, "Same Function, Different Neurons: Adam Aligns Features with Neuron Axes Through Rotational Updates". The abstract leads with C2's paired removal contrast and its CI, names the other two configurations' effects, and states the direct prediction comparison and the directional test. It labels the curvature result as an association that does not single out the square-root proxy, and keeps the failed preregistered test visible.
 
 **§1 Introduction.**
 - States the question.
