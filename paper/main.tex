@@ -76,12 +76,12 @@ Three statements are kept apart throughout. (1) the rotated starting copies are 
 
 \textbf{Measures.} A feature $i$ is \emph{represented} if $\|W_{:,i}\|>0.5\max_k\|W_{:,k}\|$, and \emph{functionally covered} if $\mathrm{ReLU}((W^\top W)_{ii}+b_i)\ge 0.5$ (unit input, probe amplitude $1$). With $\mathcal R$ the represented set,
 \begin{align*}
-\mathrm{FL}(W)&=\tfrac{1}{|\mathcal R|}\textstyle\sum_{i\in\mathcal R}\max_j W_{ji}^2\big/\sum_j W_{ji}^2,\\
-\At(W)&=\bigl(\mathrm{FL}(W)-f(m)\bigr)/\bigl(1-f(m)\bigr),
+\mathrm{FL}(W)&=\tfrac{1}{|\mathcal R|}\textstyle\sum_{i\in\mathcal R}\max_j W_{ji}^2\big/\sum_j W_{ji}^2\\
+\At(W)&=\bigl(\mathrm{FL}(W)-f(m)\bigr)/\bigl(1-f(m)\bigr)
 \end{align*}
 where $f(m)$ is the mean of FL over Haar rotations (Lemma~\ref{lem:null}). For a single column $w=(0.9,0.3,0.3)$, FL $=0.82$; under a random rotation in $m{=}3$ its expected value is $f(3)\approx0.61$. The \emph{fourth-power score} $s_4=\mathrm{mean}_{i\in\mathcal R}\sum_ju_{ji}^4$ of unit columns is a smooth alternative, recentered on its exact Haar mean $3/(m{+}2)$. \emph{Prediction disagreement} between two models is $\|\hat Y_A-\hat Y_B\|_F/\|\hat Y_0\|_F$ on a fixed probe of 16{,}384 inputs, with $\hat Y_0$ the start's predictions; \emph{drift} is the same with $B$ the start. Gram drift is $\|W_T^\top W_T-W_0^\top W_0\|_F/\|W_0^\top W_0\|_F$. The \emph{Procrustes rotation} $Q^*=\arg\min_{Q\in O(m)}\|W_T-QW_0\|_F$ (SVD of $W_TW_0^\top$) splits the endpoint change exactly as
 \begin{equation*}
-\Delta\At=\underbrace{\At(Q^*W_0)-\At(W_0)}_{\text{rotation of the start}}+\underbrace{\At(W_T)-\At(Q^*W_0)}_{\text{remainder}};
+\Delta\At=\underbrace{\At(Q^*W_0)-\At(W_0)}_{\text{rotation of the start}}+\underbrace{\At(W_T)-\At(Q^*W_0)}_{\text{remainder}}
 \end{equation*}
 since $Q^*W_0$ computes the starting function, the first term is the part of the gain a function-preserving rotation reproduces. The \emph{independent unit} is always the checkpoint. Copies, rotations, windows and inputs are averaged within it before inference, and bootstrap intervals resample checkpoints (10{,}000 resamples). Each study followed a dated protocol written after a pilot on disjoint seeds and committed before its evaluation runs (Appendix~\ref{app:ledger}); none was externally registered. Analyses not named in a protocol are labelled exploratory.
 
@@ -179,11 +179,11 @@ Removal shows that the tangent's direction matters. What sets that direction? Af
 
 \textbf{An idealized frame.} Let $W{=}[I_m,-I_m]$ and the block of each column of pair $k$ (sign $s$) be $B_{ks}=a_{ks}I+(b_{ks}-a_{ks})e_ke_k^\top$, $a,b\ge0$. With $t_{jk}=R_{jk}^2$ the rotated diagonal is $d_{ksj}=a_{ks}+(b_{ks}-a_{ks})t_{jk}$, and
 \begin{equation*}
-\textstyle\sum_{ksj}d_{ksj}^2=\text{const}+\sum_k\bigl[\sum_s(b_{ks}-a_{ks})^2\bigr]\sum_jR_{jk}^4,
+\textstyle\sum_{ksj}d_{ksj}^2=\text{const}+\sum_k\bigl[\sum_s(b_{ks}-a_{ks})^2\bigr]\sum_jR_{jk}^4
 \end{equation*}
 so in this frame the convex sum of squared diagonals \emph{is} a weighted fourth-power localization score, which explains why convex functionals of the diagonal point opposite to concave ones (Fig.~\ref{fig:compare}). For the square root, writing $p{=}\sqrt a$, $q{=}\sqrt b$ and $c_k=\sum_s(p-q)^2/(2\max(p,q))$ (zero if $a{=}b{=}0$),
 \begin{align*}
-\Phi(RW)-\Phi(W)&\ge\textstyle\sum_kc_k\bigl(1-\sum_jR_{jk}^4\bigr)\\&\ge m\min_kc_k\bigl(1-\mathrm{FL}(RW)\bigr),
+\Phi(RW)-\Phi(W)&\ge\textstyle\sum_kc_k\bigl(1-\sum_jR_{jk}^4\bigr)\\&\ge m\min_kc_k\bigl(1-\mathrm{FL}(RW)\bigr)
 \end{align*}
 so a small proxy gap forces high localization when every pair is anisotropic. Equality in the first step needs each constrained column of $R$ to be a signed basis vector; anisotropy in $m{-}1$ pairs suffices for a minimum at signed permutations, a single anisotropic block does not (the $m{=}3$ example). Proofs are in Appendix~\ref{app:math}. Trained checkpoints are far from this frame, since the fitted blocks deviate by $30$--$35\%$, and an approximate version of the bound has an error term ($51$ in C2, $137$ in C6) far larger than the $0.5$ range of $\Phi$ over Haar rotations, so it is vacuous. The algebra explains why curvature and localization can agree; it does not predict Adam's motion.
 
@@ -343,7 +343,7 @@ In the ReLU autoencoder $h=\mathrm{ReLU}(W_1x+b_1)$, $\hat x=\mathrm{ReLU}(W_2h+
 
 \textbf{Square-root gap.} With $p=\sqrt a$, $q=\sqrt b$ and $\ell(t)=(1-t)p+tq$, one has $d-\ell^2=t(1-t)(p-q)^2$, so $\sqrt d-\ell\ge c\,t(1-t)$ with $c=(p-q)^2/(2\max(p,q))$. Summing over rows, signs and pairs,
 \begin{equation*}
-\Phi(RW)-\Phi(W)\ \ge\ \textstyle\sum_kc_k\bigl(1-\sum_jR_{jk}^4\bigr)\ \ge\ m\min_kc_k\bigl(1-\mathrm{FL}(RW)\bigr).
+\Phi(RW)-\Phi(W)\ \ge\ \textstyle\sum_kc_k\bigl(1-\sum_jR_{jk}^4\bigr)\ \ge\ m\min_kc_k\bigl(1-\mathrm{FL}(RW)\bigr)
 \end{equation*}
 If $m{-}1$ pairs are anisotropic, the minimum is attained exactly at signed permutations. A single anisotropic block is not enough. In $m{=}3$ with blocks $\mathrm{diag}(4,1,1)$ and five identities, a rotation of axes 2 and 3 with cosine $0.8$ keeps $\Phi{=}19$ while FL falls from $1$ to $0.76$. On trained checkpoints the fitted blocks deviate by $30$--$35\%$ and the approximation error bound is vacuous, so these statements concern the idealization only.
 
