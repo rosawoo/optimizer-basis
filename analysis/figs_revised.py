@@ -87,11 +87,11 @@ def fig_geometry():
         W, b = load_W(f'{c}__adam__T{T}', r.seed, lr)
         o = order_features(W)
         W = W[:, o] / np.abs(W).max()
-        heat(axs[0, j], W, f'{c}: $\\eta$={lr}, T={T/1000:g}k\n$\\tilde A$={r.At:+.2f}', vmax=1)
+        heat(axs[0, j], W, f'{c}, $\\eta$={lr}, T={T/1000:g}k\n$\\tilde A$={r.At:+.2f}', vmax=1)
         axs[0, j].set_xlabel(f'features ({W.shape[1]})', fontsize=7.5)
         if j == 0:
             axs[0, j].set_ylabel('neurons', fontsize=8)
-        heat(axs[1, j], gram(W), f'antipodal pairs: {int(r.antipodal_pairs)}', vmax=1)
+        heat(axs[1, j], gram(W), f'{int(r.antipodal_pairs)} antipodal pairs', vmax=1)
         axs[1, j].title.set_fontsize(8)
         axs[1, j].set_aspect('equal')
         if j == 0:

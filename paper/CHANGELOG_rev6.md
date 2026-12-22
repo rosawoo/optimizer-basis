@@ -32,3 +32,7 @@ Starting point: commit 41bb7be ("main (12).pdf", 20 pages). Result: 23 pages, ma
 - **Bibliography**: added Shirodkar 2026 and Zhai et al. 2020 (verified on arxiv.org); Singh 2026 marked version 2.
 - **Wording**: no "preregistered" or "failed" (authors' instruction); the plan's verdicts are stated as plain values
   and the C2 high cell as "not analysable under the plan's rule".
+
+## Follow-up edits (wording and appendix length, at the author's request)
+- Removed the word "asks" and rewrote every prose colon in the main text, captions and appendix. Colons remain only in mathematics, the title, the template's correspondence line and cited titles. Figure 6 panel labels no longer use colons.
+- Shortened the appendix from 15 pages to 6. It now keeps the proof, a protocol summary with logged deviations, the sweep table and exclusion rule, the ReLU note, the intervention design and step attribution, geometry bounds and antipodal pairs, the curvature derivations and test designs, the untied and replay results, and a noise summary. Granular details (per-study seeds, wall times, file paths, secondary outcomes, the Study 1 and clock-exponent audits, and nine secondary figures) were removed from the paper only; all of them remain in `results/`, `plans/`, `results/REVISION_RESULTS.md`, `results/rev6_audit/AUDIT.md` and the earlier PDF in git history.
