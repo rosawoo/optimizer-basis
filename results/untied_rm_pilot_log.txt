@@ -1,0 +1,3 @@
+done results/untied_rm_pilot/s9900.npz 253s
+done results/untied_rm_pilot/s9901.npz 270s
+UNTIED RM DONE pilot
