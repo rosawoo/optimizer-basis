@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 import numpy as np, torch
 CONFIGS = {'C1': (40, 10, 0.99, 0.97), 'C2': (40, 20, 0.99, 0.97), 'C6': (40, 20, 0.95, 1.0)}
 PLAN = {'pilot': dict(cids=['C2'], seeds=[7700, 7701, 7702, 7703], kappas=(0.3, 1.0)),
-        'final': dict(cids=['C2', 'C6'], seeds=list(range(7710, 7726)), kappas=(1.0,))}
+        'final': dict(cids=['C2', 'C6'], seeds=list(range(7710, 7726)), kappas=(0.3,))}  # per PROTOCOL_v6c; kappa=1.0 was used by mistake in a first attempt (see plans/DEVIATIONS.md)
 
 
 def run(job):

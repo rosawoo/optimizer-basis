@@ -146,3 +146,11 @@ either cell. The earlier rows are retained in `paper/original/` and in git histo
   - The C2 antipodal-pair sentence ("18.3–20 in C2 (5 in its shortest runs)") is replaced by the exact per-cell description from `results/audit/confirm_runs.csv`. The sentence "names 32 at a share of 27%" had no defined denominator in the paper and is deleted.
   - The general concavity argument for the sharpness proxy is withdrawn (counterexample, §6); replaced by a conditional lemma and the v5 test.
 - **Not run:** the untied joint-projection tangent-removal study (brief item 4); no attention model.
+
+## 2026-12-22 — anchored-curvature final (PROTOCOL_v6c): wrong kappa in first attempt
+The driver `scripts/run_anchored.py` set `kappas=(1.0,)` for the final phase, while PROTOCOL_v6c (committed before the
+final runs) fixes kappa = 0.3. Nine C2 checkpoints (7710-7718) were run at kappa = 1.0 before this was noticed. The
+outcomes were read only to check the run was progressing (per-file 'done' lines and the first file's fields, which
+showed prediction changes near 10%, the pilot's kappa = 1 level). The run was stopped, its files are kept unchanged in
+`results/anchored_final_kappa1_deviation/`, and the final phase was restarted from scratch at kappa = 0.3 as registered,
+writing to `results/anchored_final/`. The kappa = 1.0 files are reported only as a labelled sensitivity check.

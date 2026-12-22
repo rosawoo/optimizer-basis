@@ -1,0 +1,10 @@
+done results/anchored_final/C2__s7710.json 21s
+done results/anchored_final/C2__s7711.json 20s
+done results/anchored_final/C2__s7712.json 20s
+done results/anchored_final/C2__s7713.json 20s
+done results/anchored_final/C2__s7714.json 20s
+done results/anchored_final/C2__s7715.json 32s
+done results/anchored_final/C2__s7716.json 31s
+done results/anchored_final/C2__s7717.json 21s
+done results/anchored_final/C2__s7718.json 19s
+done results/anchored_final/C2__s7719.json 21s
