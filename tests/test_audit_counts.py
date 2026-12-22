@@ -41,6 +41,13 @@ def test_cells_table_matches_manuscript():
     d = raw_runs()
     g = d[(d.arm == 'adam') & (d.B == 512)].groupby(['lr', 'T', 'cid']).At.mean()
     tex = open(os.path.join(ROOT, 'paper/main.tex')).read()
+    if '\\label{tab:cells}' not in tex:
+        # The nine-cell table was moved out of the paper; check the reversal
+        # contrast the paper reports from the same cell means instead.
+        cids = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6']
+        rev = sum(g[(0.064, 24000, c)] - g[(0.004, 1500, c)] for c in cids) / 6
+        assert f'+{rev:.3f}' in tex, rev
+        return
     i = tex.index('\\label{tab:cells}')
     block = tex[i:tex.index('\\bottomrule', i)]
     if '\\input{tab_cells_rows}' in block:
