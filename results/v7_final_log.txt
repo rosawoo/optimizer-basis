@@ -6,3 +6,14 @@ done results/v7_final/C2__AC__s7800.npz 479s
 done results/v7_final/C2__AC__s7801.npz 504s
 done results/v7_final/C2__Dbase__s7804.npz 167s
 done results/v7_final/C2__AC__s7802.npz 608s
+done results/v7_final/C2__Dbase__s7805.npz 136s
+done results/v7_final/C2__AC__s7803.npz 741s
+done results/v7_final/C2__Dbase__s7806.npz 113s
+done results/v7_final/C2__Dbase__s7807.npz 105s
+done results/v7_final/C2__AC__s7804.npz 715s
+done results/v7_final/C2__AC__s7805.npz 677s
+done results/v7_final/C2__Dbase__s7808.npz 138s
+done results/v7_final/C2__Dbase__s7809.npz 143s
+done results/v7_final/C2__AC__s7806.npz 692s
+done results/v7_final/C2__AC__s7807.npz 738s
+done results/v7_final/C2__Dbase__s7810.npz 161s
