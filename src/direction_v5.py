@@ -67,6 +67,20 @@ def phi(Bs, R=None):
     return float(np.sqrt(np.clip(d, 0, None)).sum()), int((d < 0).sum()), float(-d[d < 0].sum())
 
 
+EXTRA_Q = ()     # exploratory (post hoc, not in protocol v5): other diagonal functionals sum_ij f(d_ij), see grad_phi_q
+
+
+def grad_phi_q(Bs, q, floor_rel=1e-12):
+    """Orbit gradient of sum_ij d_ij^q (q > 0) or of sum_ij log d_ij (q == 'log'); d = diag of rotated blocks."""
+    d = np.einsum('ijj->ij', Bs)
+    fl = floor_rel * max(d.max(), 1e-300)
+    dd = np.maximum(d, fl)
+    w = (1.0 / dd) if q == 'log' else q * dd ** (q - 1)
+    w = np.where(d > fl, w, 0.0)
+    G = 2 * np.einsum('ij,ilj->jl', w, Bs)
+    return 0.5 * (G - G.T)
+
+
 def grad_phi(Bs, floor_rel=1e-12):
     """Skew G with dPhi = <G, Omega> for W -> (I + Omega) W."""
     d = np.einsum('ijj->ij', Bs)
@@ -210,7 +224,10 @@ def run_v5(cfg, seed, snaps=SNAPS, nrot=2, fd_check=True, n_rand=N_RAND):
                                     f'cos_T_r4_{tag}': cos(Tn, r4),
                                     f'dphi_T_{tag}': dphi_T, f'dphi_rev_{tag}': dphi_rev, f'dphi_rand_{tag}': float(np.mean(dr)),
                                     f'nP_{tag}': float(np.linalg.norm(Pd))})
-                        pend[t]['slots'].setdefault(k, {})[tag] = (Pd, rr, Bs, ph)
+                        pend[t]['slots'].setdefault(k, {})[tag] = (Pd, rr, Bs, ph, r4)
+                        if tag == 'gn':
+                            for q in EXTRA_Q:
+                                pend[t]['slots'][k][f'q{q}'] = -tangent_of(Wn, grad_phi_q(Bs, q))[0]
                     pend[t]['slots'][k]['L'] = (Lf, L4, rep)
                     rows.append(row)
                     if fd_check and t == snaps[0]:
@@ -233,11 +250,13 @@ def close_window(P, W_end):
         row['dFL_win'] = fl(W_end[k], rep) - row['FL']
         row['dS4_win'] = s4(W_end[k], rep) - row['S4']
         row.update(cosw_T_L=cos(Tw, Lf), cosw_T_L4=cos(Tw, L4))
+        for q in EXTRA_Q:
+            row[f'cosw_T_q{q}'] = cos(Tw, P['slots'][k][f'q{q}'])
         E = expm_skew(Om)
         row['dFL_win_rot'] = fl(E @ W0, rep) - row['FL']
         for tag in ('gn', 'ex'):
-            Pd, rr, Bs, ph = P['slots'][k][tag]
-            row.update({f'cosw_T_P_{tag}': cos(Tw, Pd), f'cosw_T_r_{tag}': cos(Tw, rr),
+            Pd, rr, Bs, ph, r4 = P['slots'][k][tag]
+            row.update({f'cosw_T_P_{tag}': cos(Tw, Pd), f'cosw_T_r_{tag}': cos(Tw, rr), f'cosw_T_r4_{tag}': cos(Tw, r4),
                         f'dphiw_T_{tag}': phi(Bs, E)[0] - ph, f'dphiw_rev_{tag}': phi(Bs, E.T)[0] - ph})
 
 

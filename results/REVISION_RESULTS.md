@@ -1,3 +1,37 @@
+# Fifth revision (2026-12-22)
+
+**Audit (`results/v5_audit/`).** Table 2 is regenerated from unrounded records and every value matches the paper. Adam minus removed, 95% CI, checkpoint as the unit (n = 16):
+- C2: +0.3023 [0.2922, 0.3124]
+- C1: +0.0356 [0.0335, 0.0378]
+- C6: +0.1871 [0.1822, 0.1918]
+
+All 64 copies are positive in each configuration (minimum +0.214, +0.013, +0.129). Other checks:
+- **Represented set:** it changed in 0 copies.
+- **Smooth score s4:** +0.228, +0.024, +0.127, with 16/16 checkpoints positive in each configuration.
+- **Coverage:** checkpoint 7203 is at 39/40 in every arm.
+- **Step-length fallbacks:** 0 activations.
+- **Tangent share:** the mean of per-copy ratios equals the pooled ratio (0.0305, 0.0067, 0.0099).
+
+**Protocol v5, directional test (`results/v5_final/summary.json`).** cos(T_win, P_GN):
+- C2: 0.602 [0.591, 0.615]
+- C6: 0.748 [0.739, 0.755], n = 15
+- C1: 0.393 [0.368, 0.418]
+
+Every checkpoint is positive. With the localization-ascent part removed (r) the cosine is 0.489, 0.558 and 0.288. P beats L by 0.248, 0.246 and 0.125. All six tests clear their thresholds. One C6 checkpoint was excluded by the prespecified derivative-check rule.
+
+**Post hoc (`results/v5_explore_q/`).** Concave diagonal functionals all fit equally well (C2: 0.587–0.609). Convex ones point the opposite way (−0.45 to −0.51).
+
+**Block fit (`results/v5_blockfit/`).**
+- Median relative block residual: 0.28–0.39 (C2), 0.30–0.32 (C6).
+- Median anisotropy b/a: 14–20 (C2), 5–7 (C6).
+- Held-out relative error of the predicted ΔΦ under rotation: 0.69–0.76 (C2), 0.47–0.56 (C6).
+
+**Counterexample (`analysis/review/check_adam_sharpness.py`).**
+- FL falls from 1 to 0.64.
+- Φ falls from 8.377709 to 7.904694.
+- The Hessian trace is 9.6 in both frames.
+- The symmetrized probe reverses the order (8.637 < 8.754).
+
 # Fourth revision results (2026-12-21)
 
 Nothing earlier was changed; the third-revision manuscript, ledger and review are in `paper/original/*_rev3.*`. The new protocol is `plans/PROTOCOL_v4.1.md`, committed in 5bee40e at 05:05 UTC; the final result files are dated 05:08–05:48 UTC. It is not an external preregistration.

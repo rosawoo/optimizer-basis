@@ -1,14 +1,53 @@
-# Claim-to-evidence ledger (fourth revision, 2026-12-21)
+# Claim-to-evidence ledger (fifth revision, 2026-12-22)
 
-Previous ledgers: `paper/original/CLAIMS_EVIDENCE_rev3.md` (third revision) and `paper/original/CLAIMS_EVIDENCE_rev2.md`.
+Previous ledgers: `paper/original/CLAIMS_EVIDENCE_rev4.md`, `_rev3.md`, `_rev2.md`. The tables below the
+abstract table are carried over from the fourth revision, with the corrections listed in `plans/DEVIATIONS.md`
+(2026-12-22).
 
 **Status key**
-- **confirmatory-old**: a prediction preregistered in `plans/PLAN.md` or `plans/CONFIRMATORY.md`, with its verdict as originally recorded.
-- **protocol v3 / v3.1 / v4 / v4.1**: a primary test in `plans/PROTOCOL_v3.md`, `plans/PROTOCOL_v3.1.md`, `plans/PROTOCOL_v4.md` or `plans/PROTOCOL_v4.1.md`. We wrote each protocol after its pilots and committed it before any final-seed run. None of them is an external preregistration.
-- **post hoc**: a new analysis of existing data.
-- **exploratory**: new runs that no protocol specified.
+- **confirmatory-old**: preregistered in `plans/PLAN.md` or `plans/CONFIRMATORY.md`, verdict as originally recorded.
+- **protocol v3 / v3.1 / v4 / v4.1 / v5**: a prespecified test in `plans/PROTOCOL_v*.md`. Each protocol was written
+  after a pilot on disjoint seeds and committed before any evaluation run ("frozen"); none was externally registered.
+- **post hoc**: a new analysis of data already seen. **exploratory**: runs that no protocol specified.
 
-All intervals are 95% seed-bootstrap intervals (10,000 resamples, seed as the unit) unless stated otherwise. Ã is normalized localization measured against the exact Haar mean f(m).
+Unit of inference everywhere: the checkpoint (or seed). Copies of a checkpoint are averaged before inference.
+
+## Abstract claims
+
+| # | Abstract claim | Figure / table | Script (output) | Independent n | Status | Main limitation |
+|---|---|---|---|---|---|---|
+| A1 | Rotated copies of a checkpoint compute the same function. | Fig. 1c | `tests/test_revision.py` | identity | exact + numerical | float32 round-off 4e-7 |
+| A2 | Adam moves rotated copies toward the neuron axes. | Fig. 2 | `scripts/run_intervention.py` (`results/intervention_final/`) | 16 seeds per config | protocol v3 | C1 stability condition failed as written |
+| A3 | Removing the orbit part lowers the C2 gain by 0.302 [0.292, 0.312] (Adam +0.283); C1 0.036, C6 0.187. | Table 2, Fig. 3b | `scripts/run_v41.py`, `analysis/analyze_v41.py`, `analysis/review/audit_v5.py` (`results/v41_final/`, `results/v5_audit/table2.csv`) | 16 fresh checkpoints per config (64 copies, 4 per checkpoint) | protocol v4.1 (replicates v4 on checkpoints 7100–7115) | total effect over training, not per step; toy model only |
+| A4 | Reversing the orbit part anti-aligns; a random orbit step does nothing. | Table 2, Fig. 3b | same | 16 per config | protocol v4.1 secondary | — |
+| A5 | Removal moves predictions 0.2–0.5% from Adam's, less than other minibatches (1.5–6.5%). | Table 2, Fig. 3c | same (16,384-input probe) | 16 per config | protocol v4.1 primary 2 | C1 missed its precision target (half-width 0.013 vs 0.002) |
+| A6 | Adam's net rotation points down concave diagonal-curvature functionals (cos 0.39–0.75) more than up localization. | Fig. 4a | `scripts/run_v5.py`, `analysis/analyze_v5.py` (`results/v5_final/summary.json`) | 16 (C2, C1), 15 (C6; one excluded by the prespecified check) | protocol v5 | association, not intervention; window of 250 steps |
+| A7 | ... not specific to the square-root proxy. | Fig. 4b | `scripts/run_v5_explore.py` (`results/v5_explore_q/`) | same checkpoints | post hoc | — |
+| A8 | Early runs end less aligned than chance; the preregistered reversal test failed. | Fig. 5a, Table 5 | `analysis/audit/*` (`results/audit/`) | 12 seeds per cell | confirmatory-old (FAILED) | sensitivity analyses do not replace the verdict |
+
+## Directional test (protocol v5) in detail
+
+| Quantity | C2 | C6 (n=15) | C1 |
+|---|---|---|---|
+| cos(T_win, P_GN), primary | 0.602 [0.591, 0.615] | 0.748 [0.739, 0.755] | 0.393 [0.368, 0.418] |
+| cos(T_win, r_GN), P minus its part along L | 0.489 [0.480, 0.498] | 0.558 [0.546, 0.571] | 0.288 [0.266, 0.309] |
+| cos(T_win, P) − cos(T_win, L) | 0.248 [0.240, 0.256] | 0.246 [0.233, 0.259] | 0.125 [0.107, 0.143] |
+| exact blocks (clipped) | 0.551 | 0.748 | 0.344 |
+| smooth score: cos(T_win, r4) | 0.295 | 0.212 | 0.182 |
+| single step cos(T, P) | 0.065 | 0.053 | 0.007 |
+| ΔΦ under exp(ΣΩ) vs reversed | −0.088 vs +0.093 (16/16) | −0.049 vs +0.049 | −0.004 vs +0.004 |
+| clipped diagonal entries (of 800 / 400) | 14.4 | 0 | 1.7 |
+| Spearman(window gain, start FL) vs (window gain, FL rate along P) | 0.80 vs 0.79 | 0.39 vs 0.55 | −0.11 vs 0.42 |
+
+Random-direction s.d. of the cosine: 0.073 (m=20), 0.149 (m=10). Holm-adjusted p < 1e-13 for all six tests.
+
+## Curvature lemma and counterexample
+
+| Claim | Evidence | Status |
+|---|---|---|
+| Concavity of √ does not imply that lower Φ means more localized columns. | `analysis/review/check_adam_sharpness.py`; `tests/test_direction_v5.py::test_counterexample_and_symmetrized_reversal` | exact computation |
+| Lemma 3: in an ideal antipodal frame with blocks aI+(b−a)e eᵀ, Φ is minimized exactly at signed permutations. | proof in §6; `tests/test_direction_v5.py::test_conditional_lemma_signed_permutation_minimises_proxy` | proof + numerical check |
+| The block form holds only roughly in trained checkpoints. | `analysis/review/block_fit_v5.py` (`results/v5_blockfit/summary.json`), 8 checkpoints per config | exploratory |
 
 ## The three observations kept apart
 
@@ -73,7 +112,7 @@ All on new checkpoints 7200–7215 (16 per configuration, 4 Haar copies each). S
 | R3 | The ordering survives a shared schedule. | `results/phase/runs.csv` | The crossing comes earlier as η grows. There is no crossing within 24k steps at η ≤ 0.008 (C1) or 0.004 (C2). | exploratory |
 | R4 | A sign-like step that grows a column cannot raise its localization; one that shrinks it cannot lower it, as long as no coordinate changes sign. | derivation in §6 | dφ = ±(2a\|w_k\|/‖w‖²)(1 − \|w_k\|‖w‖₁/‖w‖²), and the bracket is ≤ 0. | elementary result |
 | R5 | The sign approximation predicts the aggregate early direction, not individual columns. | `results/direction/early_summary.json` | First 300 steps. **Default init:** Ã falls (−0.144 C1, −0.059 C2); cos(d, sign w) is +0.44 / +0.25; per-column sign agreement 69% / 65%, against a majority baseline of 65% / 60%. **Init ×4:** Ã rises (+0.150, +0.104); cos −0.74 / −0.73; agreement 94% / 98%. The tangent accounts for −0.027 of the −0.144 change in C1. | exploratory (8 seeds) |
-| R6 | Late drift favors the axes from any starting orientation. | `results/direction/late_runs.csv`, `late_summary.json` | **C2,** 1,000 post-warmup steps at constant η=0.016: Adam +0.083 on average, positive from all 52 starts (min +0.043), slope −0.026; scalar second moment +0.000. **C1:** +0.004, 33 of 52 starts positive. **One step:** \|ΔÃ\| < 1e-4. | exploratory (4 seeds) |
+| R6 | Late drift raises alignment from all tested C2 orientations. | `results/direction/late_runs.csv`; recount `results/v5_audit/late_starts.txt` | **C2,** 1,000 post-warmup steps at constant η=0.016: Adam +0.085 on average, positive from all 48 distinct starts (min +0.043); scalar second moment +0.0004. **C1:** +0.004, 31 of 48 starts positive. (Corrected 2026-12-22: the earlier count of 52 double-counted the unrotated start.) **One step:** \|ΔÃ\| < 1e-4. | exploratory (4 seeds) |
 | R7 | From-scratch decomposition, a separate cohort (η=0.064, bias rate 0.3η, 24k steps). | `results/mechanism/summary.json` | Rotational vs the rest: C1 +0.28 / −0.17; C2 +3.6 / −2.6. | exploratory. In the appendix and not combined with v4. |
 
 ## Geometry

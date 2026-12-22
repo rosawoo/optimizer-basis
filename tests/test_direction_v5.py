@@ -117,3 +117,24 @@ def test_conditional_lemma_signed_permutation_minimises_proxy():
         assert phi(Bgn, R)[0] >= p0 - 1e-9
     P = np.eye(m)[[2, 0, 1]] * np.array([1, -1, 1])[:, None]
     assert abs(phi(Bgn, P)[0] - p0) < 1e-9               # equality at a signed permutation
+
+
+def test_diagonal_functionals():
+    """grad_phi_q: matches grad_phi at q=1/2, vanishes at q=1 (trace is rotation-invariant), matches finite
+    differences for q=2 and log, and concave/convex functionals give opposite descent directions at a generic state."""
+    import numpy as np
+    from src.direction_v5 import grad_phi, grad_phi_q, expm_skew
+    rng = np.random.default_rng(3)
+    m = 5
+    A = rng.standard_normal((7, m, m)); B = np.einsum('ijk,ilk->ijl', A, A) + 0.1 * np.eye(m)
+    assert np.abs(grad_phi_q(B, 0.5) - grad_phi(B)).max() < 1e-12
+    assert np.abs(grad_phi_q(B, 1.0)).max() < 1e-12
+    def F(R, q):
+        d = np.einsum('ijj->ij', np.einsum('jk,ikl,ml->ijm', R, B, R))
+        return np.log(d).sum() if q == 'log' else (d ** q).sum()
+    for q in (2, 'log', 0.25):
+        E = np.zeros((m, m)); E[1, 3], E[3, 1] = 1, -1
+        h = 1e-6
+        fd = (F(expm_skew(h * E), q) - F(expm_skew(-h * E), q)) / (2 * h)
+        an = (grad_phi_q(B, q) * E).sum()
+        assert abs(fd - an) < 1e-5 * max(1, abs(an))

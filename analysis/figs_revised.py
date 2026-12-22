@@ -338,15 +338,16 @@ def fig_intervene_main():
             x = gi * 3.6 + k
             g = f[(f.cid == c) & (f.eta_c == e)]
             r, q = g.rot_part.mean(), g.remainder.mean()
-            ax.bar(x, r, width=0.75, color=ORANGE, label='a rotation' if x == 0 else None)
-            ax.bar(x, q, width=0.75, bottom=r if q >= 0 else 0, color=GREY, label='the rest' if x == 0 else None)
+            ax.bar(x, r, width=0.75, color=ORANGE, label='reproduced' if x == 0 else None)
+            ax.bar(x, q, width=0.75, bottom=r if q >= 0 else 0, color=GREY, label='not reproduced' if x == 0 else None)
             xs.append(x); labels.append(('4', '16*', '64')[k])
         ax.text(gi * 3.6 + 1, -0.23, c, transform=ax.get_xaxis_transform(), ha='center', fontsize=9.5)
     ax.axhline(0, color='#888888', lw=0.7)
     ax.set_xticks(xs); ax.set_xticklabels(labels, fontsize=8.5)
     ax.set_ylabel('gain of rotated copies')
-    ax.set_title('(c) Source of the gain\n', **T1)
-    ax.text(0, 1.01, 'learning rate ($\\times10^{-3}$)', transform=ax.transAxes, **sub)
+    ax.set_title('(c) Gain reproduced\n', **T1)
+    ax.text(0, 1.01, 'by rotating the start', transform=ax.transAxes, **sub)
+    ax.text(0.5, -0.37, 'learning rate ($\\times10^{-3}$)', transform=ax.transAxes, ha='center', fontsize=7.5, color='#444444')
     ax.legend(frameon=False, fontsize=8, loc='upper left', handlelength=1)
     fig.savefig(f'{OUT}/fig_intervene_main.pdf'); fig.savefig(f'{OUT}/fig_intervene_main.png', dpi=200)
 

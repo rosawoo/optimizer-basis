@@ -8,7 +8,10 @@ import torch
 
 CONFIGS = {'C1': (40, 10, 0.99, 0.97), 'C2': (40, 20, 0.99, 0.97), 'C6': (40, 20, 0.95, 1.0)}
 PLAN = {'pilot': dict(cids=['C2', 'C6', 'C1'], seeds=[7290, 7291]),
-        'final': dict(cids=['C2', 'C6', 'C1'], seeds=list(range(7300, 7316)))}
+        'final': dict(cids=['C2', 'C6', 'C1'], seeds=list(range(7300, 7316))),
+        # deviation D-v5-1: rerun of the same checkpoints after adding cos(T_win, r4), a protocol sensitivity outcome
+        # the first run's code omitted. Every other outcome must reproduce the first run (checked by analyze_v5.py).
+        'final_r4': dict(cids=['C2', 'C6', 'C1'], seeds=list(range(7300, 7316)))}
 
 
 def run(job):

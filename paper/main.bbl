@@ -5,11 +5,6 @@
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
 
-\bibitem[Brown et~al.(2023)Brown, Vyas, and Bansal]{brown2023privileged}
-Brown, D., Vyas, N., and Bansal, Y.
-\newblock On privileged and convergent bases in neural network representations.
-\newblock \emph{arXiv preprint arXiv:2307.12941}, 2023.
-
 \bibitem[Caples \& Neuhaus(2024)Caples and Neuhaus]{caples2024adam}
 Caples, D. and Neuhaus, R.
 \newblock Adam optimizer causes privileged basis in transformer {LM} residual
@@ -43,6 +38,14 @@ Li, X., Wen, H., and Lyu, K.
 \newblock Adam reduces a unique form of sharpness: Theoretical insights near
   the minimizer manifold.
 \newblock In \emph{Advances in Neural Information Processing Systems}, 2025.
+
+\bibitem[Marcotte et~al.(2024)Marcotte, Gribonval, and
+  Peyr{\'e}]{marcotte2024momentum}
+Marcotte, S., Gribonval, R., and Peyr{\'e}, G.
+\newblock Keep the momentum: Conservation laws beyond {E}uclidean gradient
+  flows.
+\newblock In \emph{International Conference on Machine Learning}, 2024.
+\newblock arXiv:2405.12888.
 
 \bibitem[Singh(2026)]{singh2026loss}
 Singh, D.

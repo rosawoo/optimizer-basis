@@ -89,7 +89,7 @@ def fig_causal(phase='final'):
         ax.fill_between(tt, st.lo, st.hi, color=ARMCOL[a], alpha=0.2, lw=0)
     h = g[(g.arm == 'adam') & (g['copy'] == 0)].groupby('t').A.mean()
     ax.plot(np.maximum(h.index.values, 0.5), h.values, color=ORANGE, lw=1.1, ls='--', label='Adam, unrotated')
-    ax.set_xscale('log'); ax.set_xlim(0.5, 13000)
+    ax.set_xscale('log'); ax.set_xlim(0.5, 2.5e5)
     ax.set_xticks([1, 10, 100, 1000, 10000]); ax.set_xticklabels(['0', '10', '100', '1k', '10k'])
     ax.set_xlabel('continuation step'); ax.set_ylabel('$\\tilde A$ (Haar copies)')
     ax.set_title('(a) C2: alignment', loc='left')
@@ -165,60 +165,74 @@ def fig_causal(phase='final'):
 
 
 def fig_v41(phase='final'):
-    """Protocol v4.1: fresh checkpoints. (a) C2 alignment trajectories incl. the exact replay; (b) change in
-    A~ per checkpoint for every arm and configuration; (c) direct prediction disagreement with the Adam arm."""
+    """Protocol v4.1: fresh checkpoints. (a) C2 alignment trajectories incl. the exact replay, endpoint-labelled;
+    (b) change in A~ per arm: one dot per checkpoint (mean of its 4 copies), black tick = mean, line = 95% CI;
+    (c) direct prediction disagreement with the Adam arm on the 16,384-input probe, same encoding, log scale."""
     D = f'results/v41_{phase}'
     tr = pd.read_csv(f'{D}/traj.csv')
     s = pd.read_csv(f'{D}/seeds.csv')
     cids = ['C2', 'C1', 'C6']
     col = {'adam': ORANGE, 'replay': '#b8860b', 'tanrm_n': BLUE, 'tanrand_n': AQUA, 'tanrev_n': PURPLE,
            'adam_alt': RED, 'sgdm': GREY}
-    lab = {'adam': 'Adam', 'replay': 'Adam, exact replay', 'tanrm_n': 'tangent removed', 'tanrand_n': 'tangent randomized',
+    lab = {'adam': 'Adam', 'replay': 'exact replay', 'tanrm_n': 'tangent removed', 'tanrand_n': 'tangent randomized',
            'tanrev_n': 'tangent reversed', 'adam_alt': 'Adam, other batches', 'sgdm': 'SGD-m'}
-    fig, axs = plt.subplots(1, 3, figsize=(6.9, 2.5), gridspec_kw=dict(width_ratios=[1.15, 1.25, 1.1], wspace=0.48))
+    fig, axs = plt.subplots(1, 3, figsize=(6.9, 2.6), gridspec_kw=dict(width_ratios=[1.35, 1.2, 1.05], wspace=0.42))
     ax = axs[0]
     g = tr[tr.cid == 'C2']
-    for a in ['adam', 'replay', 'tanrm_n', 'tanrand_n', 'tanrev_n', 'sgdm']:
+    ends = {}
+    for a in ['tanrm_n', 'tanrand_n', 'sgdm', 'replay', 'tanrev_n', 'adam']:
         h = g[g.arm == a].groupby(['t', 'seed']).A.mean().reset_index()
         st = h.groupby('t').A.apply(lambda v: pd.Series(_ci(v.values), index=['m', 'lo', 'hi'])).unstack()
         tt = np.maximum(st.index.values, 0.5)
-        ax.plot(tt, st.m, color=col[a], lw=1.5 if a != 'replay' else 1.2, ls='--' if a == 'replay' else '-', label=lab[a])
+        ax.plot(tt, st.m, color=col[a], lw=1.6 if a in ('adam', 'tanrev_n') else 1.1, ls='--' if a == 'replay' else '-')
         ax.fill_between(tt, st.lo, st.hi, color=col[a], alpha=0.18, lw=0)
-    ax.set_xscale('log'); ax.set_xlim(0.5, 13000)
-    ax.set_xticks([1, 10, 100, 1000, 10000]); ax.set_xticklabels(['0', '10', '100', '1k', '10k'])
-    ax.set_xlabel('continuation step'); ax.set_ylabel('$\\tilde A$ (Haar copies)')
+        ends[a] = st.m.values[-1]
+    ax.set_xscale('log'); ax.set_xlim(0.5, 2.5e5)
+    ax.set_xticks([0.5, 10, 100, 1000, 10000]); ax.set_xticklabels(['0', '10', '100', '1k', '10k'])
+    ax.set_xlabel('further training steps (log scale)', fontsize=8)
+    ax.set_ylabel('alignment $\\tilde A$')
     ax.set_title('(a) C2, fresh checkpoints', loc='left')
-    ax.legend(frameon=False, fontsize=5.6, loc='upper left', handlelength=1.4)
-    ax.set_ylim(-0.25, 0.62)
+    ax.text(15000, ends['adam'], f"Adam\n{ends['adam']:+.2f}", color=col['adam'], fontsize=7, va='center')
+    ax.text(15000, ends['tanrev_n'], f"reversed\n{ends['tanrev_n']:+.2f}", color=col['tanrev_n'], fontsize=7, va='center')
+    ax.text(15000, 0.0, 'other\narms\n$\\approx$0', color=TXT, fontsize=6.4, va='center')
+    ax.set_ylim(-0.25, 0.42)
+    for spine in ('top', 'right'): ax.spines[spine].set_visible(False)
+
+    def dots(ax, vals, x, c):
+        jit = np.random.default_rng(int(abs(x) * 1000)).uniform(-0.035, 0.035, len(vals))
+        ax.scatter(x + jit, vals, s=4, color=c, alpha=0.75, lw=0, zorder=3)
+        m_, lo, hi = _ci(vals)
+        ax.plot([x - 0.05, x + 0.05], [m_, m_], color=TXT, lw=1.2, zorder=4)
+        ax.plot([x + 0.065, x + 0.065], [lo, hi], color=TXT, lw=0.7, zorder=4)
+
     ax = axs[1]
     arms = ['adam', 'adam_alt', 'tanrm_n', 'tanrand_n', 'tanrev_n', 'sgdm']
-    w = 0.13
+    w = 0.14
     for j, a in enumerate(arms):
         for i, cid in enumerate(cids):
-            v = s[(s.cid == cid) & (s.arm == a)].dA.values
-            m_, lo, hi = _ci(v)
-            x = i + (j - 2.5) * w
-            ax.bar(x, m_, w * 0.9, color=col[a], label=lab[a] if i == 0 else None)
-            ax.errorbar(x, m_, yerr=[[m_ - lo], [hi - m_]], color=TXT, lw=0.7)
-        if a == 'adam':
-            for i, cid in enumerate(cids):
-                v = s[(s.cid == cid) & (s.arm == 'adam')].dA_replay.values
-                ax.scatter(i + (j - 2.5) * w, v.mean(), marker='_', s=60, color='#b8860b', zorder=4)
-    ax.axhline(0, color=GREY, lw=0.8)
+            v = s[(s.cid == cid) & (s.arm == a)].sort_values('seed').dA.values
+            dots(ax, v, i + (j - 2.5) * w, col[a])
+    ax.axhline(0, color=GREY, lw=0.6, zorder=0)
     ax.set_xticks(range(3)); ax.set_xticklabels(cids)
     ax.set_ylabel('change in $\\tilde A$ over 12k steps')
     ax.set_title('(b) change, every arm', loc='left')
+    ax.set_ylim(-0.24, 0.40)
+    for spine in ('top', 'right'): ax.spines[spine].set_visible(False)
+    from matplotlib.lines import Line2D
+    hd = [Line2D([], [], color=col[a], marker='o', ls='', ms=4) for a in ['adam', 'adam_alt', 'tanrm_n', 'tanrand_n', 'tanrev_n', 'sgdm']]
+    hd.append(Line2D([], [], color=col['replay'], ls='--', lw=1.2))
+    fig.legend(hd, [lab[a] for a in ['adam', 'adam_alt', 'tanrm_n', 'tanrand_n', 'tanrev_n', 'sgdm']] + ['exact replay (a)'],
+               loc='upper center', ncol=7, frameon=False, fontsize=6.8, bbox_to_anchor=(0.5, 1.07), handletextpad=0.2,
+               columnspacing=0.8)
     ax = axs[2]
     for j, a in enumerate(['tanrm_n', 'tanrand_n', 'tanrev_n', 'sgdm', 'adam_alt']):
         for i, cid in enumerate(cids):
-            v = 100 * s[(s.cid == cid) & (s.arm == a)].pair.values
-            m_, lo, hi = _ci(v)
-            x = i + (j - 2) * 0.15
-            ax.bar(x, m_, 0.135, color=col[a], label=lab[a] if i == 0 else None)
-            ax.errorbar(x, m_, yerr=[[m_ - lo], [hi - m_]], color=TXT, lw=0.7)
+            v = 100 * s[(s.cid == cid) & (s.arm == a)].sort_values('seed').pair.values
+            dots(ax, v, i + (j - 2) * 0.17, col[a])
+    ax.set_yscale('log'); ax.set_ylim(0.08, 20)
+    ax.set_yticks([0.1, 1, 10]); ax.set_yticklabels(['0.1', '1', '10'])
     ax.set_xticks(range(3)); ax.set_xticklabels(cids)
-    ax.set_ylabel('disagreement with Adam (% of $\\|Y_0\\|$)')
-    ax.set_title('(c) disagreement', loc='left')
-    ax.set_ylim(0, 12.5)
-    ax.legend(frameon=False, fontsize=5.6, loc='upper left', handlelength=1, ncol=2, columnspacing=0.6)
+    ax.set_ylabel('disagreement with Adam (% of $\\|Y_0\\|$)', fontsize=8)
+    ax.set_title('(c) predictions vs Adam', loc='left')
+    for spine in ('top', 'right'): ax.spines[spine].set_visible(False)
     fig.savefig(f'{OUT}/fig_v41.pdf', bbox_inches='tight'); fig.savefig(f'{OUT}/fig_v41.png', dpi=200, bbox_inches='tight')

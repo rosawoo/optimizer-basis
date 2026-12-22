@@ -10,6 +10,27 @@ tail-class advantage in Zipfian associative memory (Paper B).
   figures: `analysis/`.
 - Results: `results/RESULTS.md`. Figures: `results/figs/`.
 
+## Fifth revision (2026-12-22): which part of Adam's update localizes features, and in which direction
+
+Paper: `paper/main.tex` / `paper/main.pdf`, retitled "Which Part of Adam's Update Localizes Features in a Toy Model of
+Superposition?". Rev4 sources: `paper/original/main_rev4.*`. Ledger: `paper/CLAIMS_EVIDENCE.md`; internal review:
+`paper/REVIEWER_REPORT.md`; change log: `paper/CHANGELOG_rev5.md`; corrections: `plans/DEVIATIONS.md` (2026-12-22).
+
+```bash
+NPROC=4 python analysis/review/audit_v5.py          # regenerate Table 2 from unrounded records + robustness checks
+python analysis/review/check_adam_sharpness.py      # counterexample to the concavity argument (needs torch)
+python scripts/run_v5.py pilot 4                    # protocol v5 pilot (checkpoints 7290-7291)
+python scripts/run_v5.py final 4                    # protocol v5 evaluation (7300-7315), ~5 min on 4 CPUs
+python scripts/run_v5.py final_r4 4                 # rerun adding the r4 sensitivity outcome (deviation D-v5-1)
+python analysis/analyze_v5.py                       # -> results/v5_final/{checkpoints.csv,summary.json}
+python scripts/run_v5_explore.py                    # post hoc: other diagonal functionals
+python analysis/review/block_fit_v5.py              # block-form fit on checkpoints 7280-7287
+python analysis/figs_v5.py                          # Fig. 4
+python -c "from analysis import figs_v4 as f; f.fig_v41()"              # Fig. 3
+python -c "from analysis import figs_revised as f; f.fig_intervene_main()"   # Fig. 2
+python -m pytest -q tests/                          # 52 tests
+```
+
 ## Fourth revision (2026-12-21): fresh-checkpoint replication, direct comparisons, exact replay
 
 - Protocol: `plans/PROTOCOL_v4.1.md`, committed in 5bee40e before any final run (not an external preregistration).
