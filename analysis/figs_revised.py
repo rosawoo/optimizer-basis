@@ -303,9 +303,11 @@ def fig_intervene_main():
     """Primary continuation rate only (eta_c = 0.016), plus the exact Procrustes decomposition."""
     d = pd.read_csv('results/intervene_final/geometry.csv')
     pdc = pd.read_csv('results/review/procrustes_decomp.csv')
-    fig, axs = plt.subplots(1, 3, figsize=(6.75, 2.3), gridspec_kw=dict(wspace=0.5, width_ratios=[1, 1, 1.15]))
-    arms = [('reset_I', 'Adam, unrotated', BLUE, '-'), ('reset_H', 'Adam, 4 Haar copies', ORANGE, '-'),
-            ('sgd_H1', 'SGD-m, Haar copy', AQUA, '-')]
+    fig, axs = plt.subplots(1, 3, figsize=(6.75, 2.15), gridspec_kw=dict(wspace=0.42, width_ratios=[1, 1, 1.2]))
+    arms = [('reset_I', 'Adam, original orientation', BLUE, '-'), ('reset_H', 'Adam, rotated copies', ORANGE, '-'),
+            ('sgd_H1', 'SGD-m, rotated copy', AQUA, '-')]
+    T1 = dict(fontsize=10, loc='left', pad=4)
+    sub = dict(fontsize=9, color='#444444', va='bottom')
     for j, c in enumerate(['C2', 'C1']):
         ax = axs[j]
         g = d[(d.cid == c) & (d.eta_c == 0.016)].copy()
@@ -313,31 +315,39 @@ def fig_intervene_main():
         for a, lab, col, ls in arms:
             h = g[g.armg == a].groupby(['seed', 't']).At.mean().reset_index()
             st = h.groupby('t').At.apply(lambda s: _ci(s.values)).apply(pd.Series)
-            ax.plot(st.index / 1000, st[0], color=col, ls=ls, lw=1.8, label=lab)
+            ax.plot(st.index / 1000, st[0], color=col, ls=ls, lw=2, label=lab)
             ax.fill_between(st.index / 1000, st[1], st[2], color=col, alpha=0.2, lw=0)
         ax.axhline(0, color='#bbbbbb', lw=0.7, zorder=0)
-        ax.set_title(f'({"ab"[j]}) {c} ({"n/m=2" if c == "C2" else "n/m=4"}), $\\eta_c$=0.016', loc='left')
-        ax.set_xlabel('continuation step (k)')
+        ax.set_title(f'({"ab"[j]}) {c}\n', **T1)
+        ax.text(0, 1.01, 'two features per neuron' if c == 'C2' else 'four features per neuron',
+                transform=ax.transAxes, **sub)
+        ax.set_xlabel('further training steps (k)')
         if j == 0:
-            ax.set_ylabel('$\\tilde A$'); ax.legend(frameon=False, fontsize=7, loc='center right')
+            ax.set_ylabel('alignment $\\tilde A$')
         ax.set_ylim(-0.05, 0.9 if c == 'C2' else 0.15)
+        if c == 'C1':
+            ax.set_yticks([-0.05, 0, 0.05, 0.10, 0.15])
+    axs[0].legend(frameon=False, fontsize=8, loc='upper left', bbox_to_anchor=(0.0, 1.38), ncol=3,
+                  handlelength=1.5, columnspacing=1.2)
     ax = axs[2]
     f = pdc[(pdc.t == pdc.t.max()) & pdc.arm.str.startswith('reset_H')]
     f = f.groupby(['cid', 'eta_c', 'seed'])[['rot_part', 'remainder']].mean().reset_index()
-    labels, x = [], 0
-    for c in ['C1', 'C2']:
-        for e in [0.004, 0.016, 0.064]:
+    xs, labels = [], []
+    for gi, c in enumerate(['C1', 'C2']):
+        for k, e in enumerate([0.004, 0.016, 0.064]):
+            x = gi * 3.6 + k
             g = f[(f.cid == c) & (f.eta_c == e)]
             r, q = g.rot_part.mean(), g.remainder.mean()
-            ax.bar(x, r, width=0.7, color=ORANGE, label='rotation of $W_0$ (same function)' if x == 0 else None)
-            ax.bar(x, q, width=0.7, bottom=r if q >= 0 else 0, color=GREY, label='remainder' if x == 0 else None)
-            labels.append(f'{c}\n{str(e)[1:]}'); x += 1
+            ax.bar(x, r, width=0.75, color=ORANGE, label='a rotation' if x == 0 else None)
+            ax.bar(x, q, width=0.75, bottom=r if q >= 0 else 0, color=GREY, label='the rest' if x == 0 else None)
+            xs.append(x); labels.append(('4', '16*', '64')[k])
+        ax.text(gi * 3.6 + 1, -0.23, c, transform=ax.get_xaxis_transform(), ha='center', fontsize=9.5)
     ax.axhline(0, color='#888888', lw=0.7)
-    ax.set_xticks(range(x)); ax.set_xticklabels(labels, fontsize=6.5)
-    ax.set_xlabel('config. and $\\eta_c$', fontsize=7.5)
-    ax.set_ylabel('$\\Delta\\tilde A$ of Haar copies')
-    ax.set_title('(c) rotation vs remainder', loc='left')
-    ax.legend(frameon=False, fontsize=6.5, loc='upper left')
+    ax.set_xticks(xs); ax.set_xticklabels(labels, fontsize=8.5)
+    ax.set_ylabel('gain of rotated copies')
+    ax.set_title('(c) Source of the gain\n', **T1)
+    ax.text(0, 1.01, 'learning rate ($\\times10^{-3}$)', transform=ax.transAxes, **sub)
+    ax.legend(frameon=False, fontsize=8, loc='upper left', handlelength=1)
     fig.savefig(f'{OUT}/fig_intervene_main.pdf'); fig.savefig(f'{OUT}/fig_intervene_main.png', dpi=200)
 
 
