@@ -1,0 +1,5 @@
+done results/anchored_pilot/C2__s7700.json 28s
+done results/anchored_pilot/C2__s7701.json 33s
+done results/anchored_pilot/C2__s7702.json 27s
+done results/anchored_pilot/C2__s7703.json 32s
+ANCHORED DONE pilot
