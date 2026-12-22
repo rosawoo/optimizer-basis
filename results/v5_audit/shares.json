@@ -1,0 +1,32 @@
+{
+ "v4.1|C1": {
+  "mean_of_copy_ratios": 0.006737730714373032,
+  "ratio_of_pooled_sums": 0.006737880299964083,
+  "n_copies": 64
+ },
+ "v4.1|C2": {
+  "mean_of_copy_ratios": 0.030520787632448785,
+  "ratio_of_pooled_sums": 0.030521873144620546,
+  "n_copies": 64
+ },
+ "v4.1|C6": {
+  "mean_of_copy_ratios": 0.009927483773411202,
+  "ratio_of_pooled_sums": 0.009927456487094803,
+  "n_copies": 64
+ },
+ "v4|C1": {
+  "mean_of_copy_ratios": 0.006725863199135919,
+  "n_copies": 64,
+  "note": "per-copy ratio of sums over 12k steps, averaged over Haar copies; pooled sums not stored in copies.csv"
+ },
+ "v4|C2": {
+  "mean_of_copy_ratios": 0.030306822183100195,
+  "n_copies": 64,
+  "note": "per-copy ratio of sums over 12k steps, averaged over Haar copies; pooled sums not stored in copies.csv"
+ },
+ "v4|C6": {
+  "mean_of_copy_ratios": 0.009974326876995825,
+  "n_copies": 64,
+  "note": "per-copy ratio of sums over 12k steps, averaged over Haar copies; pooled sums not stored in copies.csv"
+ }
+}

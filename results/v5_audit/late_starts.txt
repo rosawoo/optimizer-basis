@@ -1,0 +1,17 @@
+Late-drift runs (results/direction/late__*.npz): rotation list and arm counts per file
+late__C1__s9710.npz arms {'adam': 13, 'scalv': 12} s_grid [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2.0, 3.0, -1.0, -1.0] rot ids per arm {'adam': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'scalv': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+late__C1__s9711.npz arms {'adam': 13, 'scalv': 12} s_grid [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2.0, 3.0, -1.0, -1.0] rot ids per arm {'adam': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'scalv': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+late__C1__s9712.npz arms {'adam': 13, 'scalv': 12} s_grid [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2.0, 3.0, -1.0, -1.0] rot ids per arm {'adam': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'scalv': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+late__C1__s9713.npz arms {'adam': 13, 'scalv': 12} s_grid [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2.0, 3.0, -1.0, -1.0] rot ids per arm {'adam': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'scalv': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+late__C2__s9710.npz arms {'adam': 13, 'scalv': 12} s_grid [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2.0, 3.0, -1.0, -1.0] rot ids per arm {'adam': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'scalv': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+late__C2__s9711.npz arms {'adam': 13, 'scalv': 12} s_grid [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2.0, 3.0, -1.0, -1.0] rot ids per arm {'adam': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'scalv': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+late__C2__s9712.npz arms {'adam': 13, 'scalv': 12} s_grid [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2.0, 3.0, -1.0, -1.0] rot ids per arm {'adam': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'scalv': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+late__C2__s9713.npz arms {'adam': 13, 'scalv': 12} s_grid [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2.0, 3.0, -1.0, -1.0] rot ids per arm {'adam': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'scalv': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+
+Post-warmup change d_post (steps 200-1200), all listed starts vs distinct starts (rot 0 dropped: identical to s=0)
+C1 adam listed n=52 mean 0.0039 min -0.0068 pos 33 | distinct n=48 mean 0.0041 min -0.0068 pos 31
+   rot0 vs rot1 (s=0) identical: 0.0
+C1 scalv listed n=48 mean -0.0021 min -0.0130 pos 16 | distinct n=48 mean -0.0021 min -0.0130 pos 16
+C2 adam listed n=52 mean 0.0829 min 0.0430 pos 52 | distinct n=48 mean 0.0846 min 0.0430 pos 48
+   rot0 vs rot1 (s=0) identical: 0.0
+C2 scalv listed n=48 mean 0.0004 min -0.0035 pos 37 | distinct n=48 mean 0.0004 min -0.0035 pos 37
