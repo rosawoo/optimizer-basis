@@ -46,8 +46,12 @@ out = {'P1': test(v1, SES1)}
 rd = 'results/v7_readout/lineages.csv'
 if os.path.exists(rd):
     R = pd.read_csv(rd)
+    r = R[R.kind == 'Dbase']
+    Q = lambda c, m: r[(r.cid == c) & (r.model == m)].set_index('seed').sort_index()
+    v2 = {c: (Q(c, 'replay')['k90'] - Q(c, 'adam')['k90']).values for c in ['C2', 'C6', 'C1']}
+    out['P2'] = test(v2, {'C2': 1.0, 'C6': 1.0, 'C1': 1.0})
     out['P2_source'] = rd
-    out['readout_columns'] = list(R.columns)
 json.dump(out, open('results/v7_final/primary.json', 'w'), indent=1)
-for c, r in out['P1'].items():
-    print('P1', c, {k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items() if k != 'values'})
+for P in [k for k in ('P1', 'P2') if k in out]:
+  for c, r in out[P].items():
+    print(P, c, {k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items() if k != 'values'})
