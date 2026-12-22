@@ -5,3 +5,4 @@ paper/*.aux
 paper/*.log
 paper/*.blg
 paper/*.out
+results/rev6_dir_*_analysis/store.pkl

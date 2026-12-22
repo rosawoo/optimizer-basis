@@ -1,0 +1,24 @@
+{
+ "counterexample": {
+  "phi_I": 19.0,
+  "phi_R": 19.0,
+  "FL_I": 1.0,
+  "FL_R": 0.7600000000000001
+ },
+ "identity_max_relerr": 4.440481569571401e-16,
+ "chord_identity_max_abserr": 3.673276960380889e-16,
+ "bound_min_slack": {
+  "gap_minus_middle": 4.384176474918409e-06,
+  "middle_minus_FLbound": 3.703755807102226e-05,
+  "min_gap_over_middle": 1.0761791392363378
+ },
+ "equality": {
+  "signed_perm_gap": 0.0,
+  "min_haar_gap": 0.05067928305369662
+ },
+ "metric": {
+  "<G,OmW>_F": 1.1368683772161603e-13,
+  "<D,OmW>_M": -2.2737367544323206e-13,
+  "<D,OmW>_F": -965.1524595346175
+ }
+}

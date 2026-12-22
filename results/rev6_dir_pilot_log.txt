@@ -1,0 +1,7 @@
+done results/rev6_dir_pilot/C1__s7290.npz 19s
+done results/rev6_dir_pilot/C1__s7291.npz 20s
+done results/rev6_dir_pilot/C6__s7290.npz 22s
+done results/rev6_dir_pilot/C2__s7290.npz 22s
+done results/rev6_dir_pilot/C6__s7291.npz 22s
+done results/rev6_dir_pilot/C2__s7291.npz 23s
+REV6 DIR DONE pilot
