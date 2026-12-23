@@ -26,6 +26,14 @@ from .optimizers import lr_factor
 from .continuation import eig_S, skew_solve, procrustes_R
 
 ARMS7 = ['adam', 'adam_alt', 'rm', 'rm_u', 'rev', 'rand', 'half', 'neghalf']
+# Protocol v8 arms (added in revision 8; the v7 arms above are unchanged):
+#   proc    finite Procrustes removal: B = W + D, apply R B with R = argmin_{R in O(m)} ||R B - W||_F
+#           (exactly B's Gram matrix and outputs for the same bias; the step is generally shorter; not rescaled)
+#   scalv   Adam with the W second moment replaced by one scalar per slot (running mean of g^2 over W's entries)
+#   b1zero  Adam with beta1 = 0 on W and b (second moments as Adam)
+#   sgdm    SGD with heavy-ball momentum 0.9 on W and b, lr = SGD_RATIO * Adam's lr (buffers in MW, Mb)
+ARMS8 = ['proc', 'scalv', 'b1zero', 'sgdm']
+SGD_RATIO = 25.0                                        # 1.6 / 0.064, the momentum-SGD rate used since v4
 COEF = {'rm': 0.0, 'rm_u': 0.0, 'rev': -1.0, 'half': 0.5, 'neghalf': -0.5}
 
 
@@ -41,6 +49,8 @@ def run_slots(cfg, n_seeds, sl, T, gen_main, gen_alt, gen_rand, snap_t, save_sta
     is_adam = torch.tensor([a == 'adam' for a in arm])
     plain = msk({'adam', 'adam_alt'})
     is_rmu, is_rand = msk({'rm_u'}), msk({'rand'})
+    is_proc, is_scal, is_b1z, is_sgd = msk({'proc'}), msk({'scalv'}), msk({'b1zero'}), msk({'sgdm'})
+    plain = plain | is_scal | is_b1z | is_sgd             # arms whose own step is applied as proposed
     coef = torch.tensor([COEF.get(a, 1.0) for a in arm], dtype=torch.float64).view(-1, 1, 1)
     W, b = sl['W'].clone().float(), sl['b'].clone().float()
     MW, VW, Mb, Vb = (sl[k].clone().float() for k in ['MW', 'VW', 'Mb', 'Vb'])
@@ -51,7 +61,8 @@ def run_slots(cfg, n_seeds, sl, T, gen_main, gen_alt, gen_rand, snap_t, save_sta
     Y = W.double().clone()
     G = torch.eye(cfg.m, dtype=torch.float64).repeat(K, 1, 1)
     acc = {k: torch.zeros(K, dtype=torch.float64) for k in ['len', 'lensq', 'tsq', 'tsq_prop', 'sq_prop', 'fallback',
-                                                            'len_stored', 'len_rev', 'gram_rev']}
+                                                            'len_stored', 'len_rev', 'gram_rev', 'gram_proc',
+                                                            'out_proc']}
     snaps = dict(t=[], W=[], b=[], Z=[], Y=[], acc=[])
     states = {}
 
@@ -77,15 +88,21 @@ def run_slots(cfg, n_seeds, sl, T, gen_main, gen_alt, gen_rand, snap_t, save_sta
         gW, gb = torch.autograd.grad(loss_per_model(cfg, y, x).sum(), [Wg, bg])
         lr = (peak * torch.tensor([lr_factor(off[k] + t, Tsch[k]) for k in range(K)], dtype=torch.float32)).view(-1, 1, 1)
         with torch.no_grad():
-            MW = 0.9 * MW + 0.1 * gW
-            Mb = 0.9 * Mb + 0.1 * gb
-            VW = 0.999 * VW + 0.001 * gW * gW
+            sg = is_sgd.float()
+            MW = torch.where(is_sgd, 0.9 * MW + gW, 0.9 * MW + 0.1 * gW)
+            Mb = torch.where(is_sgd.view(-1, 1, 1), 0.9 * Mb + gb, 0.9 * Mb + 0.1 * gb)
+            VW = torch.where(is_scal, 0.999 * VW + 0.001 * (gW * gW).mean((1, 2), keepdim=True),
+                             0.999 * VW + 0.001 * gW * gW)  # same operation order as protocol v7 (bit-exact)
             Vb = 0.999 * Vb + 0.001 * gb * gb
             tbc = tbc + 1
             bc1 = (1 - 0.9 ** tbc).float().view(-1, 1, 1)
             bc2 = (1 - 0.999 ** tbc).float().view(-1, 1, 1)
-            D = -lr * (MW / bc1) / ((VW / bc2).sqrt() + 1e-8)
-            Db = -lr * (Mb / bc1) / ((Vb / bc2).sqrt() + 1e-8)
+            mW = torch.where(is_b1z, gW, MW / bc1)
+            mb = torch.where(is_b1z.view(-1, 1, 1), gb, Mb / bc1)
+            D = -lr * mW / ((VW / bc2).sqrt() + 1e-8)
+            Db = -lr * mb / ((Vb / bc2).sqrt() + 1e-8)
+            D = torch.where(is_sgd, -SGD_RATIO * lr * MW, D)
+            Db = torch.where(is_sgd.view(-1, 1, 1), -SGD_RATIO * lr * Mb, Db)
             Wd, Dd = W.double(), D.double()
             s, U = eig_S(Wd)
             TD = skew_solve(Wd, Dd, s, U) @ Wd
@@ -100,7 +117,22 @@ def run_slots(cfg, n_seeds, sl, T, gen_main, gen_alt, gen_rand, snap_t, save_sta
             ok = nV > 1e-8 * nD
             Vn = V * torch.where(ok, nD / nV.clamp_min(1e-300), torch.ones_like(nV)).view(-1, 1, 1)
             step = torch.where(plain, Dd, torch.where(is_rmu, H, Vn))
-            acc['fallback'] += ((~ok) & ~plain.view(-1) & ~is_rmu.view(-1)).double()
+            if bool(is_proc.any()):
+                Bp = Wd + Dd
+                Rp = procrustes_R(Wd, Bp)
+                Wp = Rp @ Bp
+                gB = Bp.transpose(1, 2) @ Bp
+                gp = (Wp.transpose(1, 2) @ Wp - gB).flatten(1).norm(dim=1) / gB.flatten(1).norm(dim=1).clamp_min(1e-300)
+                xo = x.double()
+                bo = (b + Db).double()
+                yB = torch.relu(Bp.transpose(1, 2) @ (Bp @ xo) + bo)
+                yP = torch.relu(Wp.transpose(1, 2) @ (Wp @ xo) + bo)
+                go = (yP - yB).flatten(1).norm(dim=1) / yB.flatten(1).norm(dim=1).clamp_min(1e-300)
+                pm = is_proc.view(-1)
+                acc['gram_proc'] = torch.where(pm, torch.maximum(acc['gram_proc'], gp), acc['gram_proc'])
+                acc['out_proc'] = torch.where(pm, torch.maximum(acc['out_proc'], go), acc['out_proc'])
+                step = torch.where(is_proc, Wp - Wd, step)
+            acc['fallback'] += ((~ok) & ~plain.view(-1) & ~is_rmu.view(-1) & ~is_proc.view(-1)).double()
             Om = skew_solve(Wd, step, s, U)
             acc['tsq'] += (Om @ Wd).flatten(1).norm(dim=1) ** 2
             acc['tsq_prop'] += nT ** 2

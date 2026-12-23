@@ -1,0 +1,3 @@
+done results/v8_pilot/C2__F6000__s7791.npz 197s
+done results/v8_pilot/C2__F6000__s7790.npz 203s
+V8 DONE pilot
