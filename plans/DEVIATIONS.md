@@ -159,3 +159,11 @@ into the new `results/anchored_final/` directory at 14:28:46 UTC, before the res
 restarted run skipped it because the file existed. Found during analysis (the kappa field of the rows). The file was
 moved to `results/anchored_final_kappa1_deviation/` and checkpoint 7720 was rerun at kappa = 0.3. The deviation folder
 therefore holds 11 C2 checkpoints at kappa = 1.0 (7710-7720). Every file in `results/anchored_final/` has kappa = 0.3.
+
+## Revision 8 (protocol v8)
+* Part F predictor `prev`: the frozen protocol (commit b71aef6) defined it as F(R W_0) - F(W_0). During the code check
+  on one origin (C2, lineage 7800, step 6000) this applies the whole 500-step rotation again and overshoots; it was
+  replaced by the first-order direction <grad F, A W_0>, A = (R - R^T)/2, before any forecast job was run. The single
+  checked origin is part of the v7-state forecast set.
+* Engine: an operation-order change in the second-moment update broke bit-exact reproduction in the first pilot;
+  fixed and tested before the protocol was frozen; the pilot was rerun.
