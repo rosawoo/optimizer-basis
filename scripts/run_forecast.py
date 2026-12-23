@@ -62,7 +62,7 @@ def one(job):
     R = procrustes_R(W[None], Wp[None])[0]          # argmin ||R W_prev - W_origin||
     F0 = float(Fsm(W, rep))
     pred = dict(state=float((PgF * Ds).sum()), expect=float((PgF * De).sum()), sign=float((PgF * -torch.sign(gm)).sum()),
-                prev=float((gF * (0.5 * (R - R.T)) @ W).sum()), geom=float((PgF * PgF).sum()))
+                prev=float((gF * ((0.5 * (R - R.T)) @ W)).sum()), geom=float((PgF * PgF).sum()))
     rows = []
     Rcum = 0.0
     Wc, bc_ = W.clone(), b.clone()
