@@ -1,4 +1,4 @@
-\begin{thebibliography}{13}
+\begin{thebibliography}{15}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -9,7 +9,8 @@
   Schwettmann]{arora2026sparse}
 Arora, A., Wu, Z., Steinhardt, J., and Schwettmann, S.
 \newblock Language model circuits are sparse in the neuron basis.
-\newblock \emph{arXiv preprint arXiv:2601.22594}, 2026.
+\newblock In \emph{International Conference on Machine Learning}, 2026.
+\newblock arXiv:2601.22594.
 
 \bibitem[Caples \& Neuhaus(2024)Caples and Neuhaus]{caples2024adam}
 Caples, D. and Neuhaus, R.
@@ -66,11 +67,25 @@ Shirodkar, T.~P.
   deep networks.
 \newblock \emph{arXiv preprint arXiv:2606.29176}, 2026.
 
+\bibitem[Silverstein et~al.(2026)Silverstein, Kunin, and
+  Shyam]{silverstein2026symmetry}
+Silverstein, E., Kunin, D., and Shyam, V.
+\newblock Symmetry breaking in transformers for efficient and interpretable
+  training.
+\newblock \emph{arXiv preprint arXiv:2601.22257}, 2026.
+
 \bibitem[Singh(2026)]{singh2026loss}
 Singh, D.
 \newblock The loss does not see the basis, but {Adam} does.
 \newblock \emph{arXiv preprint arXiv:2608.05136}, 2026.
 \newblock version 2.
+
+\bibitem[Tanaka \& Kunin(2021)Tanaka and Kunin]{tanaka2021noether}
+Tanaka, H. and Kunin, D.
+\newblock Noether's learning dynamics: Role of symmetry breaking in neural
+  networks.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2021.
+\newblock arXiv:2105.02716.
 
 \bibitem[Xie et~al.(2025)Xie, Mohamadi, and Li]{xie2024linf}
 Xie, S., Mohamadi, M.~A., and Li, Z.

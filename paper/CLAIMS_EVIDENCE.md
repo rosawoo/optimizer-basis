@@ -65,3 +65,16 @@ Rebuild everything below with:
 - v6c: the C2 checkpoints 7710-7720 were first run at kappa = 1.0 and then reused at 0.3. This is disclosed.
 - Sign-test convention: exact one-sided binomial test, alongside the Holm-adjusted one-sided t-test, with the configurations as the family.
 - C2 reversal of the eta-T sweep: the all-run contrast is primary here. The plan's rule marks the cell as not analysable.
+
+## Revision 8 additions
+
+| Claim (location) | Evidence | Unit, n | Status |
+|---|---|---|---|
+| Finite exact edit removes localization during ordinary training (abstract, §4) | `results/v8_final/analysis.json`, `scripts/run_v8.py`, `analysis/analyze_v8.py`; reproduced bit for bit from stored slots | lineage, 16 per config, fresh 7900–7915 | Supported (prespecified Q1) |
+| Finite edit changes predictions less than another stream (§4) | same, `pair_proc_minus_alt` | lineage, 16 | C6 and C1 supported; C2 inconclusive (−0.8 [−3.5, 1.8] pp) |
+| Momentum SGD does not localize from the fork; scalar-v2 and β1=0 arms unstable (§4, App. B) | same, arms sgdm/scalv/b1zero | lineage, 16 | Exploratory |
+| K90 difference robust to background; mass curve predicts K90; direction patching exact (§6) | `results/v8_readout/summary.json`, `analysis/readout_v8.py` | lineage, 16 (v7) | Exploratory |
+| Sign of first rotation (Prop. 2) | `paper/THEORY_NOTE_rev8.md` §1, `tests/test_theory_rev8.py` | proof + numerical check | Proved |
+| No state predictor beats the base rate at 250 steps (§8, Table 4) | `results/forecast_v7/`, `results/forecast_v8/` scores.json | lineage, 16 per origin | Exploratory, predictors fixed in advance |
+| Width-80 orientation test (§9, App. F) | `results/w80/summary.json`, `scripts/run_w80.py` | seed, 8 | Exploratory |
+| No effect in attention value space (§9) | `paper/ATTN_REPORT_rev8.md`, `results/attn_final/` | seed, 8 per setting | Prespecified (v8attn), null |

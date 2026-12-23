@@ -7,6 +7,18 @@ from src.ordinary import run_slots
 from src.continuation import procrustes_R
 
 
+
+import pytest as _pytest
+import torch as _torch
+
+@_pytest.fixture(autouse=True)
+def _float32_default():
+    """Other test modules switch torch's default dtype to float64; these tests need float32."""
+    old = _torch.get_default_dtype()
+    _torch.set_default_dtype(_torch.float32)
+    yield
+    _torch.set_default_dtype(old)
+
 def _slots(cfg, arms, seed=0):
     g = torch.Generator().manual_seed(seed)
     K = len(arms)
