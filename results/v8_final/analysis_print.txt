@@ -1,0 +1,114 @@
+C1_tf0
+   adam {'dA': 0.11811, 'pair': 0.0, 'nfunc': 39.9375, 'nfunc0': 1.25, 'tshare': 0.00791, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   adam_alt {'dA': 0.11338, 'pair': 0.64678, 'nfunc': 39.9375, 'nfunc0': 1.25, 'tshare': 0.00777, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   b1zero {'dA': 0.05067, 'pair': 2.06872, 'nfunc': 3.3125, 'nfunc0': 1.25, 'tshare': 0.02766, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   proc {'dA': -0.00041, 'pair': 0.61129, 'nfunc': 39.875, 'nfunc0': 1.25, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rev {'dA': -0.15662, 'pair': 0.62577, 'nfunc': 40.0, 'nfunc0': 1.25, 'tshare': 0.00807, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm {'dA': 0.01296, 'pair': 0.61045, 'nfunc': 39.9375, 'nfunc0': 1.25, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm_u {'dA': -0.00017, 'pair': 0.60279, 'nfunc': 39.9375, 'nfunc0': 1.25, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   scalv {'dA': -0.00247, 'pair': 0.82652, 'nfunc': 37.625, 'nfunc0': 1.25, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   sgdm {'dA': -0.00891, 'pair': 0.6296, 'nfunc': 40.0, 'nfunc0': 1.25, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   adam_minus_proc 0.1185 [0.098, 0.1381] 16 / 16
+   adam_minus_rm 0.1052 [0.0872, 0.122] 16 / 16
+   adam_minus_rm_u 0.1183 [0.102, 0.1345] 16 / 16
+   adam_minus_rev 0.2747 [0.253, 0.2953] 16 / 16
+   adam_minus_scalv 0.1206 [0.1011, 0.1408] 16 / 16
+   adam_minus_b1zero 0.0674 [0.0372, 0.0918] 15 / 16
+   adam_minus_sgdm 0.127 [0.1094, 0.1441] 16 / 16
+   pair_proc_minus_alt -0.0355 [-0.0514, -0.0188] 2 / 16
+   pair_rm_minus_alt -0.0363 [-0.0541, -0.0193] 4 / 16
+C1_tf6000
+   adam {'dA': 0.01051, 'pair': 0.0, 'nfunc': 39.9375, 'nfunc0': 39.875, 'tshare': 0.00705, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': 0.0}
+   adam_alt {'dA': 0.00738, 'pair': 0.13963, 'nfunc': 39.9375, 'nfunc0': 39.875, 'tshare': 0.00705, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   b1zero {'dA': 0.14067, 'pair': 0.96128, 'nfunc': 3.9375, 'nfunc0': 39.875, 'tshare': 0.03772, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   proc {'dA': -0.01818, 'pair': 0.04242, 'nfunc': 39.9375, 'nfunc0': 39.875, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rev {'dA': -0.16223, 'pair': 0.08101, 'nfunc': 39.9375, 'nfunc0': 39.875, 'tshare': 0.00756, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm {'dA': -0.01996, 'pair': 0.05918, 'nfunc': 39.9375, 'nfunc0': 39.875, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm_u {'dA': -0.01706, 'pair': 0.05223, 'nfunc': 39.9375, 'nfunc0': 39.875, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   scalv {'dA': -0.02431, 'pair': 0.13634, 'nfunc': 39.8125, 'nfunc0': 39.875, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   sgdm {'dA': -0.00257, 'pair': 0.10562, 'nfunc': 39.9375, 'nfunc0': 39.875, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   adam_minus_proc 0.0287 [0.0193, 0.0391] 15 / 16
+   adam_minus_rm 0.0305 [0.0219, 0.0402] 15 / 16
+   adam_minus_rm_u 0.0276 [0.0201, 0.0345] 15 / 16
+   adam_minus_rev 0.1727 [0.1543, 0.1903] 16 / 16
+   adam_minus_scalv 0.0348 [0.0222, 0.0478] 14 / 16
+   adam_minus_b1zero -0.1302 [-0.2667, -0.0174] 5 / 16
+   adam_minus_sgdm 0.0131 [0.0053, 0.0211] 13 / 16
+   pair_proc_minus_alt -0.0972 [-0.1258, -0.0684] 1 / 16
+   pair_rm_minus_alt -0.0805 [-0.1081, -0.0528] 2 / 16
+C2_tf0
+   adam {'dA': 0.88311, 'pair': 0.0, 'nfunc': 38.4375, 'nfunc0': 18.125, 'tshare': 0.02567, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   adam_alt {'dA': 0.8552, 'pair': 0.36854, 'nfunc': 38.8125, 'nfunc0': 18.125, 'tshare': 0.02602, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   b1zero {'dA': 0.07887, 'pair': 1.27593, 'nfunc': 5.3125, 'nfunc0': 18.125, 'tshare': 0.02564, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   proc {'dA': -0.03377, 'pair': 0.39785, 'nfunc': 38.4375, 'nfunc0': 18.125, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rev {'dA': -0.1969, 'pair': 0.47155, 'nfunc': 37.1875, 'nfunc0': 18.125, 'tshare': 0.02191, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm {'dA': -0.03044, 'pair': 0.39026, 'nfunc': 38.375, 'nfunc0': 18.125, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm_u {'dA': -0.02932, 'pair': 0.37759, 'nfunc': 38.8125, 'nfunc0': 18.125, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   scalv {'dA': -0.0107, 'pair': 0.86074, 'nfunc': 25.625, 'nfunc0': 18.125, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   sgdm {'dA': 0.00361, 'pair': 0.28578, 'nfunc': 40.0, 'nfunc0': 18.125, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   adam_minus_proc 0.9169 [0.8832, 0.9474] 16 / 16
+   adam_minus_rm 0.9135 [0.8735, 0.9494] 16 / 16
+   adam_minus_rm_u 0.9124 [0.8796, 0.9413] 16 / 16
+   adam_minus_rev 1.08 [1.0455, 1.1108] 16 / 16
+   adam_minus_scalv 0.8938 [0.8541, 0.9305] 16 / 16
+   adam_minus_b1zero 0.8042 [0.7577, 0.8509] 16 / 16
+   adam_minus_sgdm 0.8795 [0.8416, 0.9156] 16 / 16
+   pair_proc_minus_alt 0.0293 [-0.0155, 0.0738] 8 / 16
+   pair_rm_minus_alt 0.0217 [-0.0436, 0.0908] 9 / 16
+C2_tf6000
+   adam {'dA': 0.54509, 'pair': 0.0, 'nfunc': 38.4375, 'nfunc0': 38.375, 'tshare': 0.01796, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': 0.0}
+   adam_alt {'dA': 0.53124, 'pair': 0.07358, 'nfunc': 38.375, 'nfunc0': 38.375, 'tshare': 0.01845, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   b1zero {'dA': -0.24637, 'pair': 0.68574, 'nfunc': 21.0625, 'nfunc0': 38.375, 'tshare': 0.10568, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   proc {'dA': -0.19892, 'pair': 0.06571, 'nfunc': 38.3125, 'nfunc0': 38.375, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rev {'dA': -0.53532, 'pair': 0.08796, 'nfunc': 38.375, 'nfunc0': 38.375, 'tshare': 0.02305, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm {'dA': -0.22599, 'pair': 0.07064, 'nfunc': 38.375, 'nfunc0': 38.375, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm_u {'dA': -0.22409, 'pair': 0.06257, 'nfunc': 38.4375, 'nfunc0': 38.375, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   scalv {'dA': -0.22328, 'pair': 0.3389, 'nfunc': 34.0625, 'nfunc0': 38.375, 'tshare': 1e-05, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   sgdm {'dA': 0.00796, 'pair': 0.04965, 'nfunc': 38.4375, 'nfunc0': 38.375, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   adam_minus_proc 0.744 [0.6961, 0.7906] 16 / 16
+   adam_minus_rm 0.7711 [0.7286, 0.8098] 16 / 16
+   adam_minus_rm_u 0.7692 [0.7192, 0.8251] 16 / 16
+   adam_minus_rev 1.0804 [1.0468, 1.1116] 16 / 16
+   adam_minus_scalv 0.7684 [0.7239, 0.8091] 16 / 16
+   adam_minus_b1zero 0.7915 [0.7342, 0.8289] 16 / 16
+   adam_minus_sgdm 0.5371 [0.4417, 0.6221] 16 / 16
+   pair_proc_minus_alt -0.0079 [-0.0346, 0.018] 4 / 16
+   pair_rm_minus_alt -0.0029 [-0.0287, 0.0191] 6 / 16
+C6_tf0
+   adam {'dA': 0.94145, 'pair': 0.0, 'nfunc': 40.0, 'nfunc0': 18.125, 'tshare': 0.00524, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   adam_alt {'dA': 0.97146, 'pair': 0.19757, 'nfunc': 40.0, 'nfunc0': 18.125, 'tshare': 0.00537, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   b1zero {'dA': 0.25953, 'pair': 0.96503, 'nfunc': 20.125, 'nfunc0': 18.125, 'tshare': 0.0537, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   proc {'dA': -0.0453, 'pair': 0.06191, 'nfunc': 40.0, 'nfunc0': 18.125, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rev {'dA': -0.21376, 'pair': 0.11011, 'nfunc': 40.0, 'nfunc0': 18.125, 'tshare': 0.00617, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm {'dA': -0.03628, 'pair': 0.06779, 'nfunc': 40.0, 'nfunc0': 18.125, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm_u {'dA': -0.03797, 'pair': 0.06162, 'nfunc': 40.0, 'nfunc0': 18.125, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   scalv {'dA': 0.00713, 'pair': 0.2067, 'nfunc': 40.0, 'nfunc0': 18.125, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   sgdm {'dA': 0.00728, 'pair': 0.21188, 'nfunc': 40.0, 'nfunc0': 18.125, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   adam_minus_proc 0.9867 [0.9622, 1.0086] 16 / 16
+   adam_minus_rm 0.9777 [0.9524, 0.9992] 16 / 16
+   adam_minus_rm_u 0.9794 [0.9535, 1.0008] 16 / 16
+   adam_minus_rev 1.1552 [1.1295, 1.1771] 16 / 16
+   adam_minus_scalv 0.9343 [0.9048, 0.9608] 16 / 16
+   adam_minus_b1zero 0.6819 [0.5688, 0.7844] 16 / 16
+   adam_minus_sgdm 0.9342 [0.9071, 0.9582] 16 / 16
+   pair_proc_minus_alt -0.1357 [-0.162, -0.1077] 0 / 16
+   pair_rm_minus_alt -0.1298 [-0.1547, -0.1028] 0 / 16
+C6_tf6000
+   adam {'dA': 0.13048, 'pair': 0.0, 'nfunc': 40.0, 'nfunc0': 40.0, 'tshare': 0.00182, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': 0.0}
+   adam_alt {'dA': 0.12935, 'pair': 0.03294, 'nfunc': 40.0, 'nfunc0': 40.0, 'tshare': 0.00182, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   b1zero {'dA': -0.48226, 'pair': 0.60426, 'nfunc': 25.875, 'nfunc0': 40.0, 'tshare': 0.13599, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   proc {'dA': -0.12493, 'pair': 0.00995, 'nfunc': 40.0, 'nfunc0': 40.0, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rev {'dA': -1.00045, 'pair': 0.0206, 'nfunc': 40.0, 'nfunc0': 40.0, 'tshare': 0.00802, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm {'dA': -0.12333, 'pair': 0.00971, 'nfunc': 40.0, 'nfunc0': 40.0, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   rm_u {'dA': -0.12149, 'pair': 0.00972, 'nfunc': 40.0, 'nfunc0': 40.0, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   scalv {'dA': -0.0176, 'pair': 0.02148, 'nfunc': 40.0, 'nfunc0': 40.0, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   sgdm {'dA': 0.00788, 'pair': 0.02319, 'nfunc': 40.0, 'nfunc0': 40.0, 'tshare': 0.0, 'gram_proc': 0.0, 'out_proc': 0.0, 'repro': nan}
+   adam_minus_proc 0.2554 [0.238, 0.2745] 16 / 16
+   adam_minus_rm 0.2538 [0.2345, 0.2745] 16 / 16
+   adam_minus_rm_u 0.252 [0.2348, 0.2718] 16 / 16
+   adam_minus_rev 1.1309 [1.1047, 1.1536] 16 / 16
+   adam_minus_scalv 0.1481 [0.1291, 0.1713] 16 / 16
+   adam_minus_b1zero 0.6127 [0.5718, 0.6509] 16 / 16
+   adam_minus_sgdm 0.1226 [0.1025, 0.1473] 16 / 16
+   pair_proc_minus_alt -0.023 [-0.0239, -0.0221] 0 / 16
+   pair_rm_minus_alt -0.0232 [-0.0242, -0.0222] 0 / 16

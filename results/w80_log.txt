@@ -1,0 +1,17 @@
+done results/w80/r24__s9500.npz 466
+done results/w80/l48__s9500.npz 412
+done results/w80/r24__s9501.npz 415
+done results/w80/l48__s9501.npz 494
+done results/w80/r24__s9502.npz 458
+done results/w80/l48__s9502.npz 464
+done results/w80/r24__s9503.npz 429
+done results/w80/l48__s9503.npz 472
+done results/w80/r24__s9504.npz 512
+done results/w80/l48__s9504.npz 582
+done results/w80/r24__s9505.npz 577
+done results/w80/l48__s9505.npz 496
+done results/w80/r24__s9506.npz 471
+done results/w80/l48__s9506.npz 528
+done results/w80/r24__s9507.npz 482
+done results/w80/l48__s9507.npz 437
+W80 DONE
