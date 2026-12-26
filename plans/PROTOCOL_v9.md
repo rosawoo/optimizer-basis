@@ -65,7 +65,8 @@ Configurations:
 - **Learning rate.** The peak rate is 0.016 for all parameters, with warmup 200 and cosine to 0.1 over 18k steps.
   - The pilot also tried 0.064, the toy-model rate.
   - At that rate the head did not learn the retrieval: attention on the queried position reached 0.73–0.80, only 7 of
-    40 features were represented, and evaluation outputs contained NaN values.
+    40 features were represented, and every evaluation output was exactly zero at the 6k fork and at 18k (all output
+    ReLUs inactive). The prediction comparison is therefore undefined, shown as NaN in `two64.json`.
   - The 0.064 configurations are dropped. This is reported as a pilot outcome, not run on final seeds.
 - **Smallest effects of interest (P1).** 0.05 in both configurations, the value used for C2 and C6 in v7 and v8.
   - It is fixed by that precedent, not by the pilot effects, which were 0.097 (two) and 0.038 (dense).
@@ -78,3 +79,7 @@ Configurations:
 - **Exploratory, noted before the final runs.** In the pilot's step-0 runs, removal and the finite edit ended with
   lower evaluation loss than Adam in the dense configuration (0.023–0.024 against 0.039). The final runs report the
   step-0 losses for all arms. No test of this was planned.
+
+### Correction (2026-12-26, same day, before any final result was read)
+The first frozen text said the 0.064 pilot's evaluation outputs "contained NaN values". In fact they were exactly zero,
+and the NaN came from dividing by a zero output norm. The wording was corrected. No design field changed.
