@@ -11,7 +11,10 @@ import torch
 from src import attn_sparse as A
 
 CONFIGS = {'two': dict(n=40, m=20, S=0.99, imp=0.97),      # two features per value coordinate (cf. C2)
-           'dense': dict(n=40, m=20, S=0.95, imp=1.0)}      # 5% active, equal importance (cf. C6)
+           'dense': dict(n=40, m=20, S=0.95, imp=1.0),      # 5% active, equal importance (cf. C6)
+           # secondary: the peak rate of the toy-model studies (the primary rate 0.016 is the attention default)
+           'two64': dict(n=40, m=20, S=0.99, imp=0.97, lr=0.064),
+           'dense64': dict(n=40, m=20, S=0.95, imp=1.0, lr=0.064)}
 SEEDS = {'pilot': [9600, 9601], 'final': list(range(9620, 9636))}
 FORK, T = 6000, 18000
 FORK_ARMS = ['adam', 'adam_alt', 'rm', 'rev', 'proc']
@@ -35,6 +38,9 @@ def eval_set(cfg, seeds, n=4096):
 def tr(trace):
     keys = [k for k in trace[0] if k != 't']
     return dict(t=[r['t'] for r in trace], **{k: torch.stack([r[k] for r in trace], 1).tolist() for k in keys})
+
+
+PRIMARY = ['two', 'dense']
 
 
 def main(phase, names):

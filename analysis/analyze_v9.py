@@ -27,7 +27,7 @@ def main(phase):
     D = f'results/v9_{phase}'
     rng = np.random.default_rng(2041)
     out = {}
-    for name in ['two', 'dense']:
+    for name in ['two', 'dense', 'two64', 'dense64']:
         f = f'{D}/{name}.json'
         if not os.path.exists(f):
             continue
@@ -71,13 +71,14 @@ def main(phase):
         res['base_A_V_6k'] = float(np.mean([R['base']['trace']['A_V'][k][-1] for k in range(S)]))
         out[name] = res
     names = [n for n in ['two', 'dense'] if n in out]
+    sec = [n for n in ['two64', 'dense64'] if n in out]
     p1 = [out[n]['fork_A_V_adam_minus_proc']['p_t_greater'] for n in names]
     p2 = [out[n]['P2_p'] for n in names]
     if S > 1:
         for n, a, b in zip(names, holm(p1), holm(p2)):
             out[n]['P1_holm'] = a; out[n]['P2_holm'] = b
     json.dump(out, open(f'{D}/analysis.json', 'w'), indent=1)
-    for n in names:
+    for n in names + sec:
         r = out[n]
         print(n, 'base loss', round(r['base_loss'], 5), 'A_V@6k', round(r['base_A_V_6k'], 3))
         print('  fork A_V start/end', {a: (round(r['fork_A_V_start'][a], 3), round(r['fork_A_V_end'][a], 3)) for a in r['fork_A_V_end']})

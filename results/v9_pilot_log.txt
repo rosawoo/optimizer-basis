@@ -1,0 +1,8 @@
+two base done 61 s
+two fork done 393 s
+two zero done 715 s
+two saved 715 s
+dense base done 60 s
+dense fork done 389 s
+dense zero done 745 s
+dense saved 745 s
