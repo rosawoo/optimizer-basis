@@ -1,7 +1,7 @@
 # Protocol v9: positive control in an attention head with superposed sparse features
 
-Status: DRAFT, written during the pilot (seeds 9600–9601). The pilot-dependent fields (learning rate, smallest
-effects of interest, seed count) are filled in and the protocol is committed before any final seed (9620–9635) runs.
+Status: FROZEN 2026-12-26 (UTC), after the pilot on seeds 9600–9601 and before any final seed (9620–9635) has run.
+Pilot outputs: `results/v9_pilot/` (configurations two, dense, two64; dense64 stopped after its base run, see below).
 
 ## Question
 Revision 8's attention study (protocol v8attn) found no localization effect in attention value spaces trained on
@@ -60,3 +60,21 @@ Configurations:
 - None planned.
 - A seed whose base run ends with loss above 2× the pilot's mean base loss at 6k is reported and kept in the primary
   analysis. A sensitivity analysis drops it.
+
+## Fields fixed after the pilot
+- **Learning rate.** The peak rate is 0.016 for all parameters, with warmup 200 and cosine to 0.1 over 18k steps.
+  - The pilot also tried 0.064, the toy-model rate.
+  - At that rate the head did not learn the retrieval: attention on the queried position reached 0.73–0.80, only 7 of
+    40 features were represented, and evaluation outputs contained NaN values.
+  - The 0.064 configurations are dropped. This is reported as a pilot outcome, not run on final seeds.
+- **Smallest effects of interest (P1).** 0.05 in both configurations, the value used for C2 and C6 in v7 and v8.
+  - It is fixed by that precedent, not by the pilot effects, which were 0.097 (two) and 0.038 (dense).
+  - With SESOI 0.05 the dense configuration may be detectable but below the threshold. Both are reported.
+- **Margin (P2).** 1 percentage point of ‖Y_fork‖, as in v8.
+- **Seeds.** 16 final seeds, 9620–9635.
+  - Pilot paired SDs of the P1 contrast were below 0.03 (two) and 0.001 (dense).
+  - So 16 seeds give 95% half-widths well under 0.02, enough to place the lower bound relative to 0.05.
+- **Compute.** About 1.5 CPU-hours per configuration on 4 cores.
+- **Exploratory, noted before the final runs.** In the pilot's step-0 runs, removal and the finite edit ended with
+  lower evaluation loss than Adam in the dense configuration (0.023–0.024 against 0.039). The final runs report the
+  step-0 losses for all arms. No test of this was planned.

@@ -1,0 +1,4 @@
+two64 base done 58 s
+two64 fork done 357 s
+two64 zero done 673 s
+two64 saved 673 s
