@@ -66,6 +66,9 @@ def main(phase, names):
             res[lab] = dict(arm=r['arm'], sidx=r['sidx'].tolist(), trace=tr(r['trace']),
                             acc={k: v.tolist() for k, v in r['acc'].items()},
                             loss_eval=r['loss_eval'].tolist(), attn_j=r['attn_j'].tolist())
+        torch.save(dict(fork_end={k: v.float() for k, v in fk['end']['P'].items()},
+                        zero_end={k: v.float() for k, v in zr['end']['P'].items()}, Zr=zr['Zr'].float()),
+                   f'{out}/{name}_params.pt')                       # small copy for the repository
         torch.save(dict(Yfork=Yfork, Yfork_eval=fk['Yeval'], Yzero_eval=zr['Yeval'],
                         fork_end={k: v for k, v in fk['end']['P'].items()},
                         zero_end={k: v for k, v in zr['end']['P'].items()}, Zr=zr['Zr']), f'{out}/{name}_tensors.pt')
