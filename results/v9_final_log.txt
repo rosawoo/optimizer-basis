@@ -3,3 +3,4 @@ two fork done 4086 s
 two zero done 7141 s
 two saved 7141 s
 dense base done 322 s
+dense fork done 3472 s
