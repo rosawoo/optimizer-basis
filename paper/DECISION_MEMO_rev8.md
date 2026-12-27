@@ -67,3 +67,30 @@ Per the brief's decision rules ("reliable toy theory with weak or absent transfo
 - A positive control for attention, i.e. an attention task with sparse superposed value features.
 
 **Highest-priority next experiment:** an attention or MLP setting with superposed sparse features, where some orientations of the same function are much more localized than others. That test decides whether the effect transfers beyond the toy model.
+
+## Revision 9 update: attention positive control (protocol v9)
+Protocol v9 was frozen after the pilot on seeds 9600–9601. The final runs used 16 new seeds, 9620–9635.
+
+**Configuration `two`** (two features per value coordinate):
+- P1 supported. Adam minus the finite edit is 0.114 [0.105, 0.124], 16 of 16 seeds, Holm p = 3e-13.
+- From step 0, Adam ends at 0.16 and the edit at −0.07.
+- Weight-based patching count: 6.1 coordinates per feature under Adam against 10.4 for its rotation-removed replay.
+- P2 not supported (Holm p = 0.53). On 13 of 16 seeds the edit stays closer to Adam's predictions than another
+  stream does. On the other 3, the edit reached a different solution with lower loss. This split is exploratory.
+
+**Configuration `dense`** (5% active, equal importance):
+- P1 detectable but below the threshold: 0.039 [0.035, 0.043], 16 of 16 seeds, lower bound below SESOI 0.05.
+- P2 supported: −2.0 [−2.4, −1.6] percentage points.
+
+**Pilot only:** at the toy-model learning rate of 0.064, the head did not learn the task, so that rate was dropped.
+
+**Verdict under the frozen rule:** the effect transfers to an attention head when its value space holds sparse
+superposed features. It is weaker than in the tied model and was absent with dense value codes.
+
+The paper's §9, abstract, contributions and limitations were updated accordingly. The title stays scoped to
+superposition models, which now covers the attention result.
+
+Still not run:
+- MLP neurons (no exact continuous symmetry).
+- Natural-text transformers.
+- Generator shuffles.

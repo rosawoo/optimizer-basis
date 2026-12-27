@@ -3,6 +3,7 @@
 ## Three strongest remaining objections
 
 1. **The scope is limited to models with an exact continuous hidden rotation symmetry and sparse superposed features.**
+   - Revision 9 update: a positive control in an attention head with sparse superposed value features shows the effect: 0.114 [0.105, 0.124] in `two`, and 0.039 in `dense`, below SESOI. MLP neurons remain untested.
    - The only test outside the toy model, the attention value space, found nothing. Value codes stayed at the random-rotation level in every arm.
    - Response: the paper now scopes the title and states the boundary. The positive control that would settle the question (attention or MLP with superposed sparse features) was not run.
 
@@ -18,7 +19,7 @@
    - Response: the abstract and §4 claim an ordering only where it is established: C6, C1, and the rotated-start design.
 
 ## Prioritized unresolved issues
-1. A positive control for attention, or an MLP superposition test.
+1. ~~A positive control for attention~~ (done in revision 9). An MLP superposition test remains.
 2. A dynamical account of late drift.
 3. Generator-shuffle controls (not run).
 4. External registration: protocols were committed in the repository but not registered externally.

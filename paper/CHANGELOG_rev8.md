@@ -34,3 +34,16 @@
   - Arora changed to ICML 2026 inproceedings.
   - Kunstner changed to an arXiv preprint.
 - **tests/test_v8.py** Autouse fixture pins float32, so the full suite passes regardless of test order (158 pass).
+
+## Revision 9
+- §9: the attention paragraph now reports protocol v9, the positive control with sparse superposed value features,
+  next to the v8attn null. The width-80 paragraph is shortened.
+- Abstract: the last sentence now states where the attention effect appears.
+- Contributions: the boundary bullet is updated.
+- Limitations: rewritten.
+- Appendix B: v9 row added to the protocol ledger.
+- New files:
+  - `src/attn_sparse.py`, `tests/test_attn_sparse.py` (4 tests)
+  - `scripts/run_v9.py`, `analysis/analyze_v9.py`
+  - `plans/PROTOCOL_v9.md`
+  - `results/v9_pilot/`, `results/v9_final/`

@@ -78,3 +78,4 @@ Rebuild everything below with:
 | No state predictor beats the base rate at 250 steps (§8, Table 4) | `results/forecast_v7/`, `results/forecast_v8/` scores.json | lineage, 16 per origin | Exploratory, predictors fixed in advance |
 | Width-80 orientation test (§9, App. F) | `results/w80/summary.json`, `scripts/run_w80.py` | seed, 8 | Exploratory |
 | No effect in attention value space (§9) | `paper/ATTN_REPORT_rev8.md`, `results/attn_final/` | seed, 8 per setting | Prespecified (v8attn), null |
+| Effect appears in an attention head with sparse superposed value features (abstract, §9) | `results/v9_final/analysis.json`, `scripts/run_v9.py`, `analysis/analyze_v9.py`, `plans/PROTOCOL_v9.md` | seed, 16 per config (9620–9635) | `two`: supported (P1); `dense`: detectable, below SESOI; P2 supported in dense only |
